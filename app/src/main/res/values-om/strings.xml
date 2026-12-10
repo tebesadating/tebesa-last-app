@@ -212,7 +212,7 @@
     <string name="month">ji\'a</string>
     <string name="months">ji\'oota</string>
     <string name="continue_price">Itti fufi · %1$s</string>
-    <string name="recurring">Kaffaltii yeroo tokkoo. Irra deebitee bituun guyyoota dabalataa ida\'a.</string>
+    <string name="recurring">Telebirr kaffaltii yeroo tokkoo dha. Karoorri kaardii torbanii fi ji\'aa ofumaan haaromu; yeroo kamiyyuu dhiisuu dandeessa.</string>
     <string name="welcome_plus_title">Baga gara Tebesa Plus dhufte</string>
     <string name="welcome_plus_body">Faayidaawwan kee amma hojii irra jiru. Gosa yaalii: kaffaltiin tokkollee hin fudhatamne.</string>
     <string name="start_swiping">Harkisuu jalqabi</string>
@@ -461,4 +461,22 @@
     <string name="match_percent">Walsimannaa %1$d%%</string>
     <string name="no_one_new_title">Amma namni haaraan hin jiru</string>
     <string name="no_one_new_body">Namoota calaltuu kee wajjin walsiman hunda argiteetta. Booda deebi\'ii ilaali, ykn namoota dabalataa argachuuf calaltuu kee bal\'isi.</string>
+    <string name="pay_tele_once">Kaffaltii yeroo tokkoo. Irra deebitee bituun guyyoota dabalataa ida\'a.</string>
+    <string name="pay_method_telebirr">Telebirr</string>
+    <string name="pay_method_card">Kaardii (USD)</string>
+    <string name="pay_card_renews_week">Torban hunda ofumaan haaromsama. Yeroo kamiyyuu dhiisuu dandeessa.</string>
+    <string name="pay_card_renews_month">Ji\'a hunda ofumaan haaromsama. Yeroo kamiyyuu dhiisuu dandeessa.</string>
+    <string name="pay_card_once">Kaffaltii yeroo tokkoo. Hin haaromu.</string>
+    <string name="pay_card_step1">Kaardiin kaffali</string>
+    <string name="pay_card_step1_body">Doolaara Ameerikaatiin fuula kaffaltii amansiisaa Polar irratti kaffalta; fuulli kun biraawzarii keetti banama.</string>
+    <string name="pay_card_btn">%1$s kaardiin kaffali</string>
+    <string name="pay_card_secure">Kaffaltiin Polar\'n raawwatama. Sway odeeffannoo kaardii kee gonkumaa hin argu.</string>
+    <string name="pay_card_step2">Achiis as deebi\'i</string>
+    <string name="pay_card_step2_body">Erga kaffaltee booda gara Sway deebi\'ii “Kaffaleera” tuqi. Akkuma kaffaltiin mirkanaa\'een Tebesa Plus ni bananna.</string>
+    <string name="pay_card_help">Kaffaltii keetiin rakkoon jira? Telegraam irratti %1$s\'f ergaa ergi.</string>
+    <string name="pay_card_confirm">Kaffaleera</string>
+    <string name="pay_card_note">Kaffaltiin kee erga mirkanaa\'ee booda Tebesa Plus ni banama.</string>
+    <string name="pay_card_note_first">Dura fuula kaffaltii olitti banii, achii as deebi\'ii asitti tuqi.</string>
+    <string name="pay_checking_title">Kaffaltii kee mirkaneessaa jirra</string>
+    <string name="pay_checking_body">Kun yeroo baay\'ee sekondii muraasa fudhata. Akkuma kaffaltiin mirkanaa\'een Tebesa Plus ni banama. Beeksisni siif dhufa.</string>
 </resources>

@@ -212,7 +212,7 @@
     <string name="month">شهر</string>
     <string name="months">أشهر</string>
     <string name="continue_price">متابعة · %1$s</string>
-    <string name="recurring">دفعة واحدة. الشراء مجددًا يضيف أيامًا أخرى.</string>
+    <string name="recurring">telebirr دفعة واحدة. خطط البطاقة الأسبوعية والشهرية تتجدد تلقائيًا ويمكنك إلغاؤها في أي وقت.</string>
     <string name="welcome_plus_title">مرحبًا بك في Tebesa Plus</string>
     <string name="welcome_plus_body">مزاياك مفعّلة الآن. نسخة تجريبية: لم يتم أخذ أي دفعة.</string>
     <string name="start_swiping">ابدأ السحب</string>
@@ -461,4 +461,22 @@
     <string name="match_percent">توافق %1$d%%</string>
     <string name="no_one_new_title">لا يوجد أحد جديد الآن</string>
     <string name="no_one_new_body">لقد رأيت كل من يطابق عوامل التصفية لديك. عُد لاحقًا، أو وسّع عوامل التصفية للتعرف على المزيد من الأشخاص.</string>
+    <string name="pay_tele_once">دفعة واحدة. الشراء مجددًا يضيف أيامًا أخرى.</string>
+    <string name="pay_method_telebirr">telebirr</string>
+    <string name="pay_method_card">بطاقة (USD)</string>
+    <string name="pay_card_renews_week">يتجدد تلقائيًا كل أسبوع. يمكنك الإلغاء في أي وقت.</string>
+    <string name="pay_card_renews_month">يتجدد تلقائيًا كل شهر. يمكنك الإلغاء في أي وقت.</string>
+    <string name="pay_card_once">دفعة واحدة. لا يتجدد.</string>
+    <string name="pay_card_step1">ادفع بالبطاقة</string>
+    <string name="pay_card_step1_body">ستدفع بالدولار الأمريكي في صفحة الدفع الآمنة من Polar، وتُفتح في متصفحك.</string>
+    <string name="pay_card_btn">ادفع %1$s بالبطاقة</string>
+    <string name="pay_card_secure">تتم معالجة الدفع عبر Polar. لا يرى Sway بيانات بطاقتك أبدًا.</string>
+    <string name="pay_card_step2">ثم عُد إلى هنا</string>
+    <string name="pay_card_step2_body">بعد الدفع، ارجع إلى Sway واضغط «لقد دفعت». سنفعّل Tebesa Plus فور تأكيد الدفع.</string>
+    <string name="pay_card_help">مشكلة في الدفع؟ راسل %1$s على تيليجرام.</string>
+    <string name="pay_card_confirm">لقد دفعت</string>
+    <string name="pay_card_note">يتم تفعيل Tebesa Plus بعد تأكيد دفعتك.</string>
+    <string name="pay_card_note_first">افتح صفحة الدفع أعلاه أولًا، ثم عُد واضغط هنا.</string>
+    <string name="pay_checking_title">نتحقق من دفعتك</string>
+    <string name="pay_checking_body">يستغرق هذا عادةً بضع ثوانٍ. سيتم تفعيل Tebesa Plus فور تأكيد الدفع. سيصلك إشعار.</string>
 </resources>

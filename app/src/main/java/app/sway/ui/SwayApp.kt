@@ -36,7 +36,7 @@ import app.sway.ui.screens.DiscoverScreen
 import app.sway.ui.screens.EditProfileScreen
 import app.sway.ui.screens.HomeScreen
 import app.sway.ui.screens.NoMatchDialog
-import app.sway.ui.screens.TelebirrPaymentScreen
+import app.sway.ui.screens.PaymentScreen
 import androidx.compose.runtime.remember
 import app.sway.ui.screens.PrivacyScreen
 import app.sway.ui.screens.BlockedListScreen
@@ -216,8 +216,9 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
             }
             composable(Routes.Checkout) { e ->
                 val plan = SampleData.plans.first { it.id == e.arguments?.getString("plan") }
-                TelebirrPaymentScreen(plan, state.pendingPayment, state.premium, onBack = { nav.popBackStack() },
+                PaymentScreen(plan, state.pendingPayment, state.premium, onBack = { nav.popBackStack() },
                     onSubmit = { uri -> vm.submitTelebirrReceipt(plan.id, uri) },
+                    onCardPaid = { vm.confirmCardPayment(plan.id) },
                     onDone = { nav.popBackStack(Routes.Main, false) })
             }
             composable(Routes.Notifications) {

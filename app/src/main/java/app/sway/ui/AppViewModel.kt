@@ -248,11 +248,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * Demo: verification is simulated after a few seconds. With Supabase, the receipt is uploaded to storage
      * and Plus turns on when an admin approves it.
      */
-    fun submitTelebirrReceipt(planId: String, receipt: android.net.Uri) {
-        _state.update { it.copy(pendingPayment = app.sway.data.PendingPayment(planId, receipt)) }
+    fun submitTelebirrReceipt(planId: String, receipt: android.net.Uri) =
+        startPending(app.sway.data.PendingPayment(planId, app.sway.data.PayMethod.Telebirr, receipt))
+
+    /**
+     * Card (Polar): the user pays on Polar's checkout page, comes back and taps "I've paid".
+     * Demo: confirmation is simulated after a few seconds. With Supabase, Polar's webhook tells the server the
+     * order is paid and Plus turns on by itself (the user doesn't need to tap anything).
+     */
+    fun confirmCardPayment(planId: String) = startPending(app.sway.data.PendingPayment(planId, app.sway.data.PayMethod.Card))
+
+    private fun startPending(payment: app.sway.data.PendingPayment) {
+        _state.update { it.copy(pendingPayment = payment) }
         viewModelScope.launch {
             delay(8000)
-            if (_state.value.pendingPayment?.receipt != receipt) return@launch
+            if (_state.value.pendingPayment != payment) return@launch
             _state.update {
                 it.copy(premium = true, pendingPayment = null, notifications = listOf(
                     AppNotification((it.notifications.maxOfOrNull { n -> n.id } ?: 0) + 1, R.string.plus_active_title, R.string.plus_active_body,

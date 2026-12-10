@@ -66,8 +66,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.sway.R
+import app.sway.data.PayMethod
 import app.sway.data.PaymentConfig
 import app.sway.data.PendingPayment
+import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.ui.platform.LocalUriHandler
 import app.sway.data.Plan
 import app.sway.ui.components.GradientButton
 import app.sway.ui.components.OutlinePillButton
@@ -83,20 +86,26 @@ import kotlinx.coroutines.withContext
  * After submitting, the same page shows "Receipt sent" while the payment is checked.
  */
 @Composable
-fun TelebirrPaymentScreen(
+fun PaymentScreen(
     plan: Plan,
     pending: PendingPayment?,
     premium: Boolean,
     onBack: () -> Unit,
-    onSubmit: (Uri) -> Unit,
+    onSubmit: (Uri) -> Unit,          // Telebirr: receipt chosen
+    onCardPaid: () -> Unit,           // Card (Polar): "I've paid"
     onDone: () -> Unit,
 ) {
+    var method by remember { mutableStateOf(pending?.method ?: PayMethod.Telebirr) }
     var receipt by remember { mutableStateOf<Uri?>(null) }
+    var cardOpened by remember { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) receipt = uri }
     val openPicker = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-    val price = stringResource(R.string.birr_amount, plan.priceBirr)
+    val isCard = method == PayMethod.Card
+    val price = if (isCard) plan.priceUsd else stringResource(R.string.birr_amount, plan.priceBirr)
     val period = stringResource(plan.periodRes)
     val sent = pending != null || premium
+    val cardPending = pending?.method == PayMethod.Card
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()) {
         TopBar(stringResource(R.string.pay_title), onBack)
@@ -107,10 +116,15 @@ fun TelebirrPaymentScreen(
                     Icon(if (premium) Icons.Rounded.CheckCircle else Icons.Rounded.HourglassTop, null, tint = tint, modifier = Modifier.size(52.dp))
                 }
                 Spacer(Modifier.height(24.dp))
-                Text(stringResource(if (premium) R.string.plus_active_title else R.string.receipt_sent_title), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                Text(
+                    stringResource(when { premium -> R.string.plus_active_title; cardPending -> R.string.pay_checking_title; else -> R.string.receipt_sent_title }),
+                    style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center,
+                )
                 Spacer(Modifier.height(10.dp))
-                Text(stringResource(if (premium) R.string.plus_active_body else R.string.receipt_sent_body), style = MaterialTheme.typography.bodyLarge,
-                    color = LocalSwayExtras.current.muted, textAlign = TextAlign.Center)
+                Text(
+                    stringResource(when { premium -> R.string.plus_active_body; cardPending -> R.string.pay_checking_body; else -> R.string.receipt_sent_body }),
+                    style = MaterialTheme.typography.bodyLarge, color = LocalSwayExtras.current.muted, textAlign = TextAlign.Center,
+                )
                 Spacer(Modifier.height(28.dp))
                 GradientButton(stringResource(R.string.back_home), onDone)
             } else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
@@ -125,11 +139,44 @@ fun TelebirrPaymentScreen(
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.checkout_item, period), color = Color.White, style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.recurring), color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            stringResource(when { !isCard -> R.string.pay_tele_once; plan.cardRenews && plan.id == "week" -> R.string.pay_card_renews_week
+                                plan.cardRenews -> R.string.pay_card_renews_month; else -> R.string.pay_card_once }),
+                            color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodySmall,
+                        )
                     }
-                    Text(price, color = Color.White, style = MaterialTheme.typography.titleLarge)
+                    Text(price + if (isCard && plan.cardRenews) " / " + stringResource(plan.unitRes) else "", color = Color.White, style = MaterialTheme.typography.titleLarge)
                 }
 
+                // Payment method
+                Row(
+                    Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(LocalSwayExtras.current.chipSurface).padding(4.dp),
+                ) {
+                    MethodTab(stringResource(R.string.pay_method_telebirr), Icons.Rounded.PhoneAndroid, !isCard, Modifier.weight(1f)) { method = PayMethod.Telebirr }
+                    MethodTab(stringResource(R.string.pay_method_card), Icons.Rounded.CreditCard, isCard, Modifier.weight(1f)) { method = PayMethod.Card }
+                }
+
+                if (isCard) {
+                    // Card through Polar
+                    StepCard(1, stringResource(R.string.pay_card_step1), Icons.Rounded.CreditCard) {
+                        Text(stringResource(R.string.pay_card_step1_body), style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
+                        Spacer(Modifier.height(14.dp))
+                        GradientButton(stringResource(R.string.pay_card_btn, plan.priceUsd), { cardOpened = true; runCatching { uriHandler.openUri(plan.polarUrl) } })
+                        Spacer(Modifier.height(10.dp))
+                        Text(stringResource(R.string.pay_card_secure), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted,
+                            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    }
+                    StepCard(2, stringResource(R.string.pay_card_step2), Icons.Rounded.CheckCircle) {
+                        Text(stringResource(R.string.pay_card_step2_body), style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
+                    }
+                    Row(Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(LocalSwayExtras.current.chipSurface).padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Info, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(R.string.pay_card_help, PaymentConfig.TELEGRAM_SUPPORT), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
+                    }
+                    Spacer(Modifier.height(16.dp))
+                } else {
                 // Step 1: send with Telebirr
                 StepCard(1, stringResource(R.string.pay_step1), Icons.Rounded.PhoneAndroid) {
                     Text(stringResource(R.string.pay_step1_body), style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
@@ -181,13 +228,36 @@ fun TelebirrPaymentScreen(
                         color = LocalSwayExtras.current.muted)
                 }
                 Spacer(Modifier.height(16.dp))
+                }
             }
         }
         if (!sent) Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 20.dp, top = 8.dp)) {
-            GradientButton(stringResource(R.string.pay_submit), { receipt?.let(onSubmit) }, enabled = receipt != null)
-            Text(stringResource(R.string.pay_note), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted,
-                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+            if (isCard) {
+                GradientButton(stringResource(R.string.pay_card_confirm), onCardPaid, enabled = cardOpened)
+                Text(stringResource(if (cardOpened) R.string.pay_card_note else R.string.pay_card_note_first), style = MaterialTheme.typography.bodySmall,
+                    color = LocalSwayExtras.current.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+            } else {
+                GradientButton(stringResource(R.string.pay_submit), { receipt?.let(onSubmit) }, enabled = receipt != null)
+                Text(stringResource(R.string.pay_note), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted,
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+            }
         }
+    }
+}
+
+/** One option of the Telebirr / Card switch. */
+@Composable
+private fun MethodTab(label: String, icon: ImageVector, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Row(
+        modifier.height(44.dp).clip(RoundedCornerShape(20.dp))
+            .background(if (selected) MaterialTheme.colorScheme.surface else Color.Transparent)
+            .clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, null, tint = if (selected) MaterialTheme.colorScheme.primary else LocalSwayExtras.current.muted, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            color = if (selected) MaterialTheme.colorScheme.primary else LocalSwayExtras.current.muted)
     }
 }
 

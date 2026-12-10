@@ -212,7 +212,7 @@
     <string name="month">ወር</string>
     <string name="months">ወራት</string>
     <string name="continue_price">ቀጥል · %1$s</string>
-    <string name="recurring">የአንድ ጊዜ ክፍያ። እንደገና ሲገዙ ተጨማሪ ቀናት ይጨመራሉ።</string>
+    <string name="recurring">ቴሌብር የአንድ ጊዜ ክፍያ ነው። የሳምንት እና የወር ካርድ እቅዶች በራሳቸው ይታደሳሉ፤ በማንኛውም ጊዜ መሰረዝ ይችላሉ።</string>
     <string name="welcome_plus_title">እንኳን ወደ Tebesa Plus በደህና መጡ</string>
     <string name="welcome_plus_body">ጥቅሞችዎ አሁን ንቁ ናቸው። የሙከራ ስሪት፦ ምንም ክፍያ አልተወሰደም።</string>
     <string name="start_swiping">ማንሸራተት ጀምር</string>
@@ -461,4 +461,22 @@
     <string name="match_percent">%1$d%% ተዛማጅ</string>
     <string name="no_one_new_title">አሁን አዲስ ሰው የለም</string>
     <string name="no_one_new_body">ከማጣሪያዎችዎ ጋር የሚስማሙትን ሁሉ አይተዋል። በኋላ ተመልሰው ይመልከቱ፣ ወይም ብዙ ሰዎችን ለማግኘት ማጣሪያዎችዎን ያስፉ።</string>
+    <string name="pay_tele_once">የአንድ ጊዜ ክፍያ። እንደገና ሲገዙ ተጨማሪ ቀናት ይጨመራሉ።</string>
+    <string name="pay_method_telebirr">ቴሌብር</string>
+    <string name="pay_method_card">ካርድ (USD)</string>
+    <string name="pay_card_renews_week">በየሳምንቱ በራሱ ይታደሳል። በማንኛውም ጊዜ መሰረዝ ይችላሉ።</string>
+    <string name="pay_card_renews_month">በየወሩ በራሱ ይታደሳል። በማንኛውም ጊዜ መሰረዝ ይችላሉ።</string>
+    <string name="pay_card_once">የአንድ ጊዜ ክፍያ። አይታደስም።</string>
+    <string name="pay_card_step1">በካርድ ይክፈሉ</string>
+    <string name="pay_card_step1_body">በአሜሪካ ዶላር በPolar ደህንነቱ በተጠበቀ የክፍያ ገጽ ይከፍላሉ፤ ገጹ በአሳሽዎ ይከፈታል።</string>
+    <string name="pay_card_btn">%1$s በካርድ ይክፈሉ</string>
+    <string name="pay_card_secure">ክፍያው በPolar ይከናወናል። Sway የካርድ መረጃዎን በጭራሽ አያይም።</string>
+    <string name="pay_card_step2">ከዚያ ወደዚህ ይመለሱ</string>
+    <string name="pay_card_step2_body">ከከፈሉ በኋላ ወደ Sway ተመልሰው “ከፍያለሁ” ይንኩ። ክፍያው እንደተረጋገጠ Tebesa Plus እናበራለን።</string>
+    <string name="pay_card_help">ከክፍያዎ ጋር ችግር አለ? በቴሌግራም ለ%1$s መልዕክት ይላኩ።</string>
+    <string name="pay_card_confirm">ከፍያለሁ</string>
+    <string name="pay_card_note">ክፍያዎ ሲረጋገጥ Tebesa Plus ይበራል።</string>
+    <string name="pay_card_note_first">መጀመሪያ ከላይ ያለውን የክፍያ ገጽ ይክፈቱ፣ ከዚያ ወደዚህ ተመልሰው ይንኩ።</string>
+    <string name="pay_checking_title">ክፍያዎን እያረጋገጥን ነው</string>
+    <string name="pay_checking_body">ይህ ብዙውን ጊዜ ጥቂት ሴኮንዶች ይወስዳል። ክፍያው እንደተረጋገጠ Tebesa Plus ይበራል። ማሳወቂያ ይደርስዎታል።</string>
 </resources>

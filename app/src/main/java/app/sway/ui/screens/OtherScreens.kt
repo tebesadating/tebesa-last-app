@@ -442,7 +442,8 @@ fun PremiumScreen(premium: Boolean, onClose: () -> Unit, onContinue: (Plan) -> U
                         Text("1", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = fg)
                         Text(stringResource(p.unitRes), color = fg, style = MaterialTheme.typography.bodySmall)
                         Spacer(Modifier.height(6.dp))
-                        Text(stringResource(R.string.birr_amount, p.priceBirr), color = fg, style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.birr_amount, p.priceBirr), color = fg, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                        Text(p.priceUsd, color = fg.copy(alpha = 0.75f), style = MaterialTheme.typography.bodySmall, maxLines = 1)
                     }
                 }
             }
@@ -450,7 +451,8 @@ fun PremiumScreen(premium: Boolean, onClose: () -> Unit, onContinue: (Plan) -> U
         }
         if (!premium && !paymentPending) Column(Modifier.padding(24.dp)) {
             Box(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(27.dp)).background(Color.White).clickable { onContinue(selected) }, contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.continue_price, stringResource(R.string.birr_amount, selected.priceBirr)).uppercase(), color = SwayColors.Indigo, style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.continue_price, stringResource(R.string.birr_amount, selected.priceBirr) + " · " + selected.priceUsd).uppercase(),
+                    color = SwayColors.Indigo, style = MaterialTheme.typography.labelLarge, maxLines = 1)
             }
             Spacer(Modifier.height(10.dp))
             Text(stringResource(R.string.recurring), color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)

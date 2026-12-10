@@ -82,16 +82,35 @@ data class NotificationPrefs(
     val tips: Boolean = false,
 )
 
-/** Where users send Telebirr payments. Change these here only. */
+/** Payment details. Change them here only. */
 object PaymentConfig {
     const val TELEBIRR_NUMBER = "0981151541"
     const val TELEGRAM_SUPPORT = "@tebesaadmin"
+
+    // Polar checkout links (card payments in US dollars). One product per plan.
+    const val POLAR_DAY = "https://buy.polar.sh/polar_cl_uQ1O6soxsafjzgIDhz1EquPj7JTMPgORRC2RA16EYBQ"
+    const val POLAR_WEEK = "https://buy.polar.sh/polar_cl_aJMe3qOS2kMoC4sk1PWqpO2JXnuTYN3xcG7ya2gDWGq"
+    const val POLAR_MONTH = "https://buy.polar.sh/polar_cl_OJbCPA7jwwQAHmV6lhZ4rl5nzp97XitbgQqTq0CKLWF"
 }
 
-/** A Telebirr receipt waiting for the team to verify it. */
-data class PendingPayment(val planId: String, val receipt: android.net.Uri, val submittedAt: Long = System.currentTimeMillis())
+enum class PayMethod { Telebirr, Card }
 
-/** A Tebesa Plus pass: one-time payment in Ethiopian Birr for [days] of Plus. */
-data class Plan(val id: String, val days: Int, val unitRes: Int, val periodRes: Int, val priceBirr: Int, val badgeRes: Int?)
+/**
+ * A payment waiting to be confirmed. Telebirr has a [receipt] the team checks; a card payment through Polar has none
+ * (Polar tells the server when it is paid).
+ */
+data class PendingPayment(
+    val planId: String, val method: PayMethod, val receipt: android.net.Uri? = null,
+    val submittedAt: Long = System.currentTimeMillis(),
+)
+
+/**
+ * A Tebesa Plus pass of [days] days. Birr via Telebirr (one-time); US dollars by card through Polar ([polarUrl]).
+ * Weekly and monthly card plans renew automatically ([cardRenews]); the daily plan does not.
+ */
+data class Plan(
+    val id: String, val days: Int, val unitRes: Int, val periodRes: Int, val priceBirr: Int, val badgeRes: Int?,
+    val priceUsd: String, val polarUrl: String, val cardRenews: Boolean,
+)
 
 enum class SwipeAction { Like, Pass, Star }

@@ -212,7 +212,7 @@
     <string name="month">ወርሒ</string>
     <string name="months">ኣዋርሕ</string>
     <string name="continue_price">ቀጽል · %1$s</string>
-    <string name="recurring">ሓደ ግዜ ክፍሊት። ደጊምካ ምስ እትገዝእ ተወሳኺ መዓልታት ይውሰኹ።</string>
+    <string name="recurring">ቴሌብር ናይ ሓደ ግዜ ክፍሊት እዩ። ናይ ሰሙንን ወርሒን ካርድ መደባት ባዕሎም ይሕደሱ፤ ኣብ ዝኾነ ግዜ ክትስርዞም ትኽእል።</string>
     <string name="welcome_plus_title">እንቋዕ ናብ Tebesa Plus ብደሓን መጻእካ</string>
     <string name="welcome_plus_body">ጥቕምታትካ ሕጂ ንጡፋት እዮም። ናይ ፈተነ ስሪት፦ ዝኾነ ክፍሊት ኣይተወስደን።</string>
     <string name="start_swiping">ምንሻራት ጀምር</string>
@@ -461,4 +461,22 @@
     <string name="match_percent">%1$d%% ምስምማዕ</string>
     <string name="no_one_new_title">ሕጂ ሓድሽ ሰብ የለን</string>
     <string name="no_one_new_body">ምስ መጻረዪታትካ ዝሰማምዑ ኩሎም ርኢኻዮም። ደሓር ተመሊስካ ርአ፡ ወይ ብዙሓት ሰባት ንምርካብ መጻረዪታትካ ኣስፍሕ።</string>
+    <string name="pay_tele_once">ሓደ ግዜ ክፍሊት። ደጊምካ ምስ እትገዝእ ተወሳኺ መዓልታት ይውሰኹ።</string>
+    <string name="pay_method_telebirr">ቴሌብር</string>
+    <string name="pay_method_card">ካርድ (USD)</string>
+    <string name="pay_card_renews_week">ሰሙናዊ ባዕሉ ይሕደስ። ኣብ ዝኾነ ግዜ ክትስርዞ ትኽእል።</string>
+    <string name="pay_card_renews_month">ወርሓዊ ባዕሉ ይሕደስ። ኣብ ዝኾነ ግዜ ክትስርዞ ትኽእል።</string>
+    <string name="pay_card_once">ሓደ ግዜ ክፍሊት። ኣይሕደስን።</string>
+    <string name="pay_card_step1">ብካርድ ክፈል</string>
+    <string name="pay_card_step1_body">ብዶላር ኣመሪካ ኣብ ውሑስ ገጽ ክፍሊት Polar ትኸፍል፤ እቲ ገጽ ኣብ ብሮውዘርካ ይኽፈት።</string>
+    <string name="pay_card_btn">%1$s ብካርድ ክፈል</string>
+    <string name="pay_card_secure">ክፍሊት ብPolar ይካየድ። Sway ሓበሬታ ካርድካ ፈጺሙ ኣይርእይን።</string>
+    <string name="pay_card_step2">ድሕሪኡ ናብዚ ተመለስ</string>
+    <string name="pay_card_step2_body">ምስ ከፈልካ ናብ Sway ተመሊስካ “ከፊለ” ጠውቕ። ክፍሊት ምስ ተረጋገጸ Tebesa Plus ነብርሆ።</string>
+    <string name="pay_card_help">ምስ ክፍሊትካ ጸገም ኣሎ ዶ? ብቴሌግራም ናብ %1$s መልእኽቲ ስደድ።</string>
+    <string name="pay_card_confirm">ከፊለ</string>
+    <string name="pay_card_note">ክፍሊትካ ምስ ተረጋገጸ Tebesa Plus ይበርህ።</string>
+    <string name="pay_card_note_first">ኣብ ላዕሊ ዘሎ ገጽ ክፍሊት መጀመርታ ክፈት፡ ድሕሪኡ ተመሊስካ ጠውቕ።</string>
+    <string name="pay_checking_title">ክፍሊትካ ንረጋግጽ ኣለና</string>
+    <string name="pay_checking_body">እዚ ብዙሕጊዜ ቁሩብ ካልኢት ይወስድ። ክፍሊት ምስ ተረጋገጸ Tebesa Plus ይበርህ። መፍለጢ ክመጸካ እዩ።</string>
 </resources>

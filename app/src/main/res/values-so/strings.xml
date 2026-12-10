@@ -212,7 +212,7 @@
     <string name="month">bil</string>
     <string name="months">bilood</string>
     <string name="continue_price">Sii wad · %1$s</string>
-    <string name="recurring">Lacag-bixin hal mar ah. Haddii aad mar kale iibsato maalmo kale ayaa lagu darayaa.</string>
+    <string name="recurring">Telebirr waa lacag-bixin hal mar ah. Qorshayaasha kaarka ee todobaadka iyo bisha si toos ah ayay u cusboonaadaan; waqti kasta waad joojin kartaa.</string>
     <string name="welcome_plus_title">Ku soo dhowow Tebesa Plus</string>
     <string name="welcome_plus_body">Faa\'iidooyinkaagu hadda way shaqaynayaan. Nooca tijaabada: lacag lagama qaadin.</string>
     <string name="start_swiping">Bilow jiidista</string>
@@ -461,4 +461,22 @@
     <string name="match_percent">%1$d%% isku-beeg</string>
     <string name="no_one_new_title">Hadda qof cusub ma jiro</string>
     <string name="no_one_new_body">Waxaad aragtay dhammaan dadka ku habboon shaandhooyinkaaga. Mar dambe soo noqo, ama ballaari shaandhooyinkaaga si aad u hesho dad badan.</string>
+    <string name="pay_tele_once">Lacag-bixin hal mar ah. Haddii aad mar kale iibsato maalmo kale ayaa lagu daraa.</string>
+    <string name="pay_method_telebirr">Telebirr</string>
+    <string name="pay_method_card">Kaar (USD)</string>
+    <string name="pay_card_renews_week">Si toos ah ayuu u cusboonaadaa todobaad kasta. Waqti kasta waad joojin kartaa.</string>
+    <string name="pay_card_renews_month">Si toos ah ayuu u cusboonaadaa bil kasta. Waqti kasta waad joojin kartaa.</string>
+    <string name="pay_card_once">Lacag-bixin hal mar ah. Ma cusboonaado.</string>
+    <string name="pay_card_step1">Ku bixi kaar</string>
+    <string name="pay_card_step1_body">Waxaad ku bixin doontaa doolar Mareykan ah bogga lacag-bixinta ammaanka ah ee Polar, kaasoo ka furmaya biraawsarkaaga.</string>
+    <string name="pay_card_btn">Ku bixi %1$s kaar</string>
+    <string name="pay_card_secure">Lacag-bixinta waxaa maamusha Polar. Sway weligiis ma arko xogta kaarkaaga.</string>
+    <string name="pay_card_step2">Kadib halkan ku soo noqo</string>
+    <string name="pay_card_step2_body">Markaad bixiso kadib, ku noqo Sway oo taabo “Waan bixiyay”. Waxaan shidi doonnaa Tebesa Plus isla marka lacag-bixinta la xaqiijiyo.</string>
+    <string name="pay_card_help">Dhibaato ma kaala soo gudubtay lacag-bixinta? U qor %1$s Telegram-ka.</string>
+    <string name="pay_card_confirm">Waan bixiyay</string>
+    <string name="pay_card_note">Tebesa Plus wuu shaqayn doonaa marka lacag-bixintaada la xaqiijiyo.</string>
+    <string name="pay_card_note_first">Marka hore fur bogga lacag-bixinta ee kor ah, kadib ku soo noqo oo halkan taabo.</string>
+    <string name="pay_checking_title">Waxaan hubinaynaa lacag-bixintaada</string>
+    <string name="pay_checking_body">Tani caadi ahaan waxay qaadataa dhowr ilbiriqsi. Tebesa Plus wuu shaqayn doonaa isla marka lacag-bixinta la xaqiijiyo. Ogeysiis ayaad heli doontaa.</string>
 </resources>

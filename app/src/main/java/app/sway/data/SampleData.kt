@@ -69,9 +69,9 @@ object SampleData {
         4, 5, verified = false)
 
     val plans = listOf(
-        Plan("day", 1, app.sway.R.string.unit_day, app.sway.R.string.plan_day, 100, null),
-        Plan("week", 7, app.sway.R.string.unit_week, app.sway.R.string.plan_week, 500, app.sway.R.string.most_popular),
-        Plan("month", 30, app.sway.R.string.unit_month, app.sway.R.string.plan_month, 1500, app.sway.R.string.best_value),
+        Plan("day", 1, app.sway.R.string.unit_day, app.sway.R.string.plan_day, 100, null, "$3", PaymentConfig.POLAR_DAY, cardRenews = false),
+        Plan("week", 7, app.sway.R.string.unit_week, app.sway.R.string.plan_week, 500, app.sway.R.string.most_popular, "$10", PaymentConfig.POLAR_WEEK, cardRenews = true),
+        Plan("month", 30, app.sway.R.string.unit_month, app.sway.R.string.plan_month, 1500, app.sway.R.string.best_value, "$24.80", PaymentConfig.POLAR_MONTH, cardRenews = true),
     )
 
     val autoReplies = listOf(
