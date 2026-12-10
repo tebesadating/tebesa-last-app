@@ -190,7 +190,7 @@ fun BlockedListScreen(blocked: List<Profile>, onBack: () -> Unit, onUnblock: (St
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Avatar(p.seed, 52.dp)
                     Spacer(Modifier.width(14.dp))
-                    Text("${p.name}, ${p.age}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(listOf(p.name, p.age.takeIf { it > 0 }).filterNotNull().joinToString(", "), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Text(stringResource(R.string.unblock).uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.clip(RoundedCornerShape(16.dp)).border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
                             .clickable { confirm = p }.padding(horizontal = 14.dp, vertical = 8.dp))
@@ -244,7 +244,7 @@ fun LinkEmailScreen(linked: String?, onBack: () -> Unit, sendCode: suspend (Stri
                         supportingText = { Text(stringResource(R.string.code_sent_to, email)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
                         shape = RoundedCornerShape(14.dp), colors = fieldColors())
-                    Text(stringResource(R.string.demo_code_hint), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
+                    if (!app.sway.data.AppConfig.LIVE) Text(stringResource(R.string.demo_code_hint), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
                 }
             }
         }

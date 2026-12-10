@@ -56,6 +56,8 @@ import app.sway.ui.screens.SettingsScreen
 import app.sway.ui.screens.AuthChoiceScreen
 import app.sway.ui.screens.EmailAuthScreen
 import app.sway.ui.screens.TelegramAuthScreen
+import app.sway.ui.screens.TelegramLoginScreen
+import kotlinx.coroutines.launch
 import android.net.Uri
 import app.sway.ui.screens.SplashScreen
 import app.sway.ui.screens.SwayBottomBar
@@ -94,13 +96,19 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
             popExitTransition = { slideOutHorizontally(tween(300)) { it } + fadeOut(tween(300)) },
         ) {
             composable(Routes.Splash, enterTransition = { fadeIn() }, exitTransition = { fadeOut(tween(400)) }) {
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
                 SplashScreen {
-                    val next = when {
-                        state.language == null -> Routes.Language
-                        state.onboarded -> Routes.Main
-                        else -> Routes.Welcome
+                    scope.launch {
+                        vm.awaitBoot()   // live: a saved session is checked with the server first
+                        val st = vm.state.value
+                        val next = when {
+                            st.language == null -> Routes.Language
+                            st.onboarded -> Routes.Main
+                            st.signedIn -> Routes.Onboarding     // signed in, but the profile isn't made yet
+                            else -> Routes.Welcome
+                        }
+                        nav.navigate(next) { popUpTo(0) }
                     }
-                    nav.navigate(next) { popUpTo(0) }
                 }
             }
             composable(Routes.Language, enterTransition = { fadeIn(tween(400)) }) {
@@ -118,7 +126,9 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
             }
             // After an account is ready: new accounts set up their profile, existing ones go straight in.
             val finishAuth = { signUp: Boolean ->
-                if (signUp) nav.navigate(Routes.Onboarding) { popUpTo(0) }
+                if (app.sway.data.AppConfig.LIVE) {   // the server decides: an existing profile goes straight in
+                    if (vm.state.value.onboarded) nav.navigate("permission/location") { popUpTo(0) } else nav.navigate(Routes.Onboarding) { popUpTo(0) }
+                } else if (signUp) nav.navigate(Routes.Onboarding) { popUpTo(0) }
                 else { vm.finishSignIn(); nav.navigate("permission/location") { popUpTo(0) } }
             }
             composable(Routes.Auth) { e ->
@@ -131,12 +141,14 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
             composable(Routes.Email) { e ->
                 val signUp = e.arguments?.getString("mode") == "signup"
                 EmailAuthScreen(signUp, onBack = { nav.popBackStack() },
-                    submit = { email, password -> if (signUp) vm.requestCode(email) else vm.signInWithEmail(email, password) },
-                    onDone = { email -> if (signUp) nav.navigate("verify/signup/${Uri.encode(email)}") else finishAuth(false) })
+                    submit = { email, password -> if (signUp || app.sway.data.AppConfig.LIVE) vm.requestCode(email) else vm.signInWithEmail(email, password) },
+                    onDone = { email -> if (signUp || app.sway.data.AppConfig.LIVE) nav.navigate("verify/${if (signUp) "signup" else "signin"}/${Uri.encode(email)}") else finishAuth(false) })
             }
             composable(Routes.Telegram) { e ->
                 val mode = e.arguments?.getString("mode") ?: "signin"
-                TelegramAuthScreen(onBack = { nav.popBackStack() }, request = vm::requestCode,
+                if (app.sway.data.AppConfig.LIVE) TelegramLoginScreen(onBack = { nav.popBackStack() }, start = vm::startTelegramLogin,
+                    poll = vm::pollTelegramLogin, onDone = { finishAuth(mode == "signup") })
+                else TelegramAuthScreen(onBack = { nav.popBackStack() }, request = vm::requestCode,
                     onCodeSent = { user -> nav.navigate("verify/$mode/${Uri.encode(user)}") })
             }
             composable(Routes.Verify) { e ->
@@ -159,15 +171,17 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
             composable(Routes.Chat) { e ->
                 val id = e.arguments?.getString("id").orEmpty()
                 androidx.compose.runtime.LaunchedEffect(id) { vm.openMatch(id) }
+                androidx.compose.runtime.DisposableEffect(id) { onDispose { vm.closeChat() } }
                 ChatScreen(state, id, onBack = { nav.popBackStack() }, onSend = { vm.sendBeforeMatch(id, it) },
                     onOpenProfile = { nav.navigate("profile/$id") }, onUnmatch = { vm.unmatch(id); nav.popBackStack() },
                     onDeleteChat = { vm.deleteChat(id); nav.popBackStack() },
-                    onBlock = { vm.block(id); nav.popBackStack() }, onPremium = { nav.navigate(Routes.Premium) })
+                    onBlock = { vm.block(id); nav.popBackStack() }, onPremium = { nav.navigate(Routes.Premium) },
+                    onReport = { vm.report(id, it) })
             }
             composable(Routes.Profile,
                 enterTransition = { slideInVertically(tween(320)) { it } }, popExitTransition = { slideOutVertically(tween(280)) { it } }) { e ->
                 val id = e.arguments?.getString("id").orEmpty()
-                val p = if (id == "me") state.me else SampleData.profiles.firstOrNull { it.id == id }
+                val p = if (id == "me") state.me else app.sway.data.People.find(id)
                 if (p != null) {
                     val inDeck = (state.deck as? DeckState.Ready)?.cards?.any { it.id == id } == true
                     var noMatch by remember { mutableStateOf(false) }
@@ -224,6 +238,11 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
             composable(Routes.Notifications) {
                 NotificationsScreen(state.notifications, onBack = { nav.popBackStack() }, onSeen = vm::markNotificationsRead)
             }
+        }
+        // Live mode: errors and "not connected yet" messages.
+        state.notice?.let { msg ->
+            androidx.compose.material3.AlertDialog(onDismissRequest = vm::dismissNotice, text = { androidx.compose.material3.Text(msg) },
+                confirmButton = { androidx.compose.material3.TextButton(onClick = vm::dismissNotice) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(app.sway.R.string.done)) } })
         }
         }
     }

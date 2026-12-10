@@ -151,7 +151,7 @@ fun LikesScreen(state: UiState, onUpgrade: () -> Unit, onOpenProfile: (String) -
                     Box(Modifier.aspectRatio(0.72f).clip(RoundedCornerShape(16.dp)).clickable { if (state.premium) onOpenProfile(p.id) else onUpgrade() }) {
                         ProfileArt(p.seed, 0, Modifier.fillMaxSize().then(if (state.premium) Modifier else Modifier.blur(22.dp)))
                         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))))
-                        Text(if (state.premium) "${p.name}, ${p.age}" else "•••••, ${p.age}", color = Color.White, style = MaterialTheme.typography.titleMedium,
+                        Text(listOf(if (state.premium) p.name else "•••••", p.age.takeIf { it > 0 }).filterNotNull().joinToString(", "), color = Color.White, style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.align(Alignment.BottomStart).padding(12.dp))
                         if (!state.premium) Icon(Icons.Rounded.Lock, null, tint = Color.White, modifier = Modifier.align(Alignment.Center).size(28.dp))
                     }
@@ -173,7 +173,7 @@ fun ChatsScreen(state: UiState, onOpenChat: (String) -> Unit, onLikes: () -> Uni
     val convos = state.matches.filter { !state.conversations[it.profile.id].isNullOrEmpty() && it.profile.name.contains(query, ignoreCase = true) }
     // Chats started before matching (Tebesa Plus)
     val preMatch = state.conversations.keys.filter { k -> !state.isMatched(k) && state.blocked.none { it.id == k } }
-        .mapNotNull { k -> SampleData.profiles.firstOrNull { it.id == k } }.filter { it.name.contains(query, ignoreCase = true) }
+        .mapNotNull { k -> app.sway.data.People.find(k) }.filter { it.name.contains(query, ignoreCase = true) }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), singleLine = true,

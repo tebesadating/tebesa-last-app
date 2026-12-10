@@ -91,7 +91,7 @@ fun EditProfileScreen(me: Profile, premium: Boolean, onBack: () -> Unit, onSave:
     var countrySheet by remember { mutableStateOf(false) }
     var regionSheet by remember { mutableStateOf(false) }
     val interests = remember { mutableStateListOf(*me.interests.toTypedArray()) }
-    val photos = remember { mutableStateListOf(*List(me.photoCount) { me.seed + it * 13 }.toTypedArray()) }
+    val photos = remember { mutableStateListOf(*(if (me.seed < 0) app.sway.data.Photos.singles(me.seed) else List(me.photoCount) { me.seed + it * 13 }).toTypedArray()) }
 
     val birth = runCatching { LocalDate.of(year.toInt(), month.toInt(), day.toInt()) }.getOrNull()
     val age = birth?.let(::ageFrom) ?: year.toIntOrNull()?.let { LocalDate.now().year - it } ?: me.age
@@ -100,7 +100,8 @@ fun EditProfileScreen(me: Profile, premium: Boolean, onBack: () -> Unit, onSave:
     val save = {
         onSave(me.copy(
             name = name.trim(), bio = bio.trim(), job = job.trim(), school = school.trim().ifBlank { null }, age = age, birthDate = birth ?: me.birthDate,
-            interests = interests.toList(), photoCount = photos.size, seed = photos.firstOrNull() ?: me.seed,
+            interests = interests.toList(), photoCount = photos.size,
+            seed = if (photos.any { it < 0 }) app.sway.data.Photos.combine(photos) else photos.firstOrNull() ?: me.seed,
             countryCode = country, region = if (country == Countries.ETHIOPIA) region else null, relationshipGoal = goal, religion = religion,
         ))
         onBack()

@@ -23,12 +23,18 @@ data class Profile(
     val countryCode: String? = null,
     val region: String? = null,
     val birthDate: java.time.LocalDate? = null,
+    // Live data: a place name when the distance is unknown (distanceKm = -1), and the server's match %.
+    val place: String? = null,
+    val matchPct: Int? = null,
+    /** "gender_woman" / "gender_man" (live data; the server needs it to save a profile). */
+    val gender: String? = null,
 )
 
 /** Answers from the "Complete your profile" onboarding step. */
 data class ProfileDetails(
     val relationshipGoal: String, val religion: String, val countryCode: String, val region: String?,
     val bio: String, val photoSeeds: List<Int>, val birthDate: java.time.LocalDate? = null,
+    val gender: String? = null,
 )
 
 /** Whole years between [birth] and today. */
@@ -58,6 +64,8 @@ data class AppNotification(
     val unread: Boolean,
     val titleArg: Any? = null,
     val bodyArg: Any? = null,
+    /** Live data: the text the server wrote (shown instead of the title/body strings). */
+    val text: String? = null,
 ) {
     enum class Kind { Match, Like, Message, System }
 }

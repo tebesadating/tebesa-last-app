@@ -204,7 +204,7 @@ fun EmailAuthScreen(signUp: Boolean, onBack: () -> Unit, submit: suspend (String
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                 shape = RoundedCornerShape(14.dp), colors = fieldColors())
             Spacer(Modifier.height(12.dp))
-            OutlinedTextField(password, { password = it.take(64); passwordError = false }, Modifier.fillMaxWidth(),
+            if (!app.sway.data.AppConfig.LIVE) OutlinedTextField(password, { password = it.take(64); passwordError = false }, Modifier.fillMaxWidth(),
                 singleLine = true, label = { Text(stringResource(R.string.password_label)) }, isError = passwordError,
                 leadingIcon = { Icon(Icons.Rounded.Lock, null) },
                 trailingIcon = {
@@ -219,15 +219,15 @@ fun EmailAuthScreen(signUp: Boolean, onBack: () -> Unit, submit: suspend (String
                 shape = RoundedCornerShape(14.dp), colors = fieldColors())
         }
         Box(Modifier.padding(24.dp)) {
-            GradientButton(stringResource(R.string.continue_btn), enabled = email.isNotEmpty() && password.isNotEmpty(), loading = loading, onClick = {
+            GradientButton(stringResource(R.string.continue_btn), enabled = email.isNotEmpty() && (app.sway.data.AppConfig.LIVE || password.isNotEmpty()), loading = loading, onClick = {
                 emailError = !Patterns.EMAIL_ADDRESS.matcher(email).matches()
-                passwordError = password.length < 6
+                passwordError = !app.sway.data.AppConfig.LIVE && password.length < 6
                 if (emailError || passwordError) return@GradientButton
                 loading = true
                 scope.launch {
                     val ok = submit(email, password)
                     loading = false
-                    if (ok) onDone(email) else passwordError = true
+                    if (ok) onDone(email) else if (app.sway.data.AppConfig.LIVE) emailError = true else passwordError = true
                 }
             })
         }
@@ -319,7 +319,7 @@ fun VerifyScreen(sentTo: String, onBack: () -> Unit, onVerified: () -> Unit, ver
                 modifier = if (seconds == 0) Modifier.clickable { seconds = 30 } else Modifier,
             )
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.demo_code_hint), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
+            if (!app.sway.data.AppConfig.LIVE) Text(stringResource(R.string.demo_code_hint), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
         }
         Box(Modifier.padding(24.dp)) {
             GradientButton(stringResource(R.string.continue_btn), enabled = code.length == 6, loading = loading, onClick = {
@@ -360,3 +360,49 @@ fun fieldColors() = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = MaterialTheme.colorScheme.primary,
     unfocusedBorderColor = LocalSwayExtras.current.line,
 )
+
+/**
+ * Live Telegram sign-in (same as tebesa-web): the app shows a 4-digit code and opens Tebesa in Telegram; the person
+ * types the code there, and the app picks up the new session by itself.
+ */
+@Composable
+fun TelegramLoginScreen(onBack: () -> Unit, start: () -> app.sway.data.LiveApi.TelegramLogin, poll: suspend (app.sway.data.LiveApi.TelegramLogin) -> Boolean, onDone: () -> Unit) {
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+    var login by remember { mutableStateOf<app.sway.data.LiveApi.TelegramLogin?>(null) }
+    var timedOut by remember { mutableStateOf(false) }
+    LaunchedEffect(login) {
+        val l = login ?: return@LaunchedEffect
+        while (System.currentTimeMillis() - l.startedAt < 600_000) {
+            if (runCatching { poll(l) }.getOrDefault(false)) { onDone(); return@LaunchedEffect }
+            delay(2000)
+        }
+        login = null; timedOut = true
+    }
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()) {
+        TopBar("", onBack)
+        Column(Modifier.padding(horizontal = 28.dp).weight(1f)) {
+            Box(Modifier.size(56.dp).clip(CircleShape).background(TelegramBlue), contentAlignment = Alignment.Center) {
+                Icon(Icons.AutoMirrored.Rounded.Send, null, tint = Color.White, modifier = Modifier.size(28.dp))
+            }
+            Spacer(Modifier.height(18.dp))
+            Text(stringResource(R.string.continue_telegram), style = MaterialTheme.typography.headlineMedium)
+            Spacer(Modifier.height(8.dp))
+            val l = login
+            Text(if (l != null) "Telegram is open. Type this code on the Tebesa page there:" else if (timedOut) "Login timed out. Please try again."
+                else "We'll open Tebesa in Telegram. You'll type a short code there to finish signing in.",
+                style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
+            if (l != null) {
+                Spacer(Modifier.height(24.dp))
+                Text(l.code, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, letterSpacing = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp),
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+                Text("Waiting for Telegram…", style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            }
+        }
+        Box(Modifier.padding(24.dp)) {
+            val l = login
+            if (l == null) GradientButton(stringResource(R.string.continue_telegram), onClick = { val n = start(); login = n; timedOut = false; runCatching { uri.openUri(n.url) } })
+            else OutlinePillButton(stringResource(R.string.continue_telegram), { runCatching { uri.openUri(l.url) } })
+        }
+    }
+}

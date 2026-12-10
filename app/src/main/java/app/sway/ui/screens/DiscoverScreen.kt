@@ -313,7 +313,7 @@ private fun SwipeCard(profile: Profile, matchPct: Int, isTop: Boolean, controlle
                 when (photo) {
                     0 -> {
                         InfoLine(Icons.Rounded.Work, profile.job)
-                        InfoLine(Icons.Rounded.LocationOn, stringResource(R.string.km_away, profile.distanceKm))
+                        InfoLine(Icons.Rounded.LocationOn, app.sway.ui.distanceText(profile))
                     }
                     1 -> Text(profile.bio, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
                     else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

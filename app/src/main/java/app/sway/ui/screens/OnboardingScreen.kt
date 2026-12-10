@@ -1,5 +1,7 @@
 package app.sway.ui.screens
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.stringResource
 import app.sway.R
 import androidx.activity.compose.BackHandler
@@ -127,7 +129,8 @@ fun OnboardingScreen(onExit: () -> Unit, onFinish: (name: String, age: Int, inte
                     }
                     2 -> {
                         Title(stringResource(R.string.ob_gender_title), stringResource(R.string.ob_gender_body))
-                        listOf(R.string.gender_woman, R.string.gender_man, R.string.gender_nonbinary, R.string.gender_describe).forEach { g ->
+                        (if (app.sway.data.AppConfig.LIVE) listOf(R.string.gender_woman, R.string.gender_man)   // the server stores Woman / Man only
+                            else listOf(R.string.gender_woman, R.string.gender_man, R.string.gender_nonbinary, R.string.gender_describe)).forEach { g ->
                             val sel = gender == g
                             Box(
                                 Modifier.fillMaxWidth().padding(vertical = 6.dp).height(56.dp).clip(RoundedCornerShape(28.dp))
@@ -171,7 +174,8 @@ fun OnboardingScreen(onExit: () -> Unit, onFinish: (name: String, age: Int, inte
                 enabled = canContinue, onClick = {
                 if (step < steps - 1) step++ else onFinish(name.trim(), age, interests.toList(),
                     ProfileDetails(goal!!, religion!!, country!!, region, bio.trim(), photos.toList(),
-                        runCatching { java.time.LocalDate.of(year.toInt(), month.toInt(), day.toInt()) }.getOrNull()))
+                        runCatching { java.time.LocalDate.of(year.toInt(), month.toInt(), day.toInt()) }.getOrNull(),
+                        gender = when (gender) { R.string.gender_woman -> "gender_woman"; R.string.gender_man -> "gender_man"; else -> null }))
             })
         }
     }
@@ -193,6 +197,26 @@ private fun DateField(v: String, on: (String) -> Unit, hint: String, modifier: M
 
 @Composable
 fun PhotoGrid(photos: MutableList<Int>, slots: Int = 6) {
+    // Live: pick a photo from the phone and upload it. Demo: add a generated portrait.
+    val scope = rememberCoroutineScope()
+    var uploading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) { uploading = true; error = null
+            scope.launch {
+                runCatching { app.sway.data.LiveApi.uploadPhoto(uri) }
+                    .onSuccess { photos.add(app.sway.data.Photos.idFor(listOf(it))) }
+                    .onFailure { error = app.sway.data.LiveApi.errorText(it) }
+                uploading = false
+            } }
+    }
+    val add = {
+        if (!app.sway.data.AppConfig.LIVE) photos.add(5 + photos.size * 13)
+        else if (!uploading) picker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+    if (uploading) Text("…", style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
+    error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     val line = LocalSwayExtras.current.line
     val primary = MaterialTheme.colorScheme.primary
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -207,13 +231,13 @@ fun PhotoGrid(photos: MutableList<Int>, slots: Int = 6) {
                             if (photo == null) drawRoundRect(line, style = Stroke(width = 4f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 12f))),
                                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()))
                         }
-                        .clickable { if (photo == null) photos.add(5 + photos.size * 13) },
+                        .clickable { if (photo == null) add() },
                 ) {
                     if (photo != null) ProfileArt(photo, idx, Modifier.fillMaxSize())
                     Box(
                         Modifier.align(Alignment.BottomEnd).padding(6.dp).size(26.dp).clip(CircleShape)
                             .background(if (photo == null) primary else Color.White)
-                            .clickable { if (photo != null) photos.removeAt(idx) else photos.add(5 + photos.size * 13) },
+                            .clickable { if (photo != null) photos.removeAt(idx) else add() },
                         contentAlignment = Alignment.Center,
                     ) { Icon(if (photo == null) Icons.Rounded.Add else Icons.Rounded.Close, null, tint = if (photo == null) Color.White else MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp)) }
                 }

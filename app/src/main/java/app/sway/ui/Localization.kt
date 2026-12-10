@@ -47,3 +47,8 @@ fun Localized(language: AppLanguage, content: @Composable () -> Unit) {
 /** Translated label for an interest stored in English. */
 @Composable
 fun interestLabel(name: String): String = interestRes(name)?.let { stringResource(it) } ?: name
+
+/** "3 km away", or the place name when the server gives no distance. */
+@androidx.compose.runtime.Composable
+fun distanceText(p: app.sway.data.Profile): String =
+    if (p.distanceKm >= 0) androidx.compose.ui.res.stringResource(app.sway.R.string.km_away, p.distanceKm) else p.place ?: p.job

@@ -70,6 +70,14 @@ import kotlin.math.abs
  * -------------------------------------------------------------------------------------------- */
 @Composable
 fun ProfileArt(seed: Int, photoIndex: Int = 0, modifier: Modifier = Modifier) {
+    if (seed < 0) {   // a real photo (see app.sway.data.Photos)
+        val urls = app.sway.data.Photos.urls(seed)
+        if (urls.isNotEmpty()) {
+            coil.compose.AsyncImage(urls[photoIndex.coerceIn(0, urls.size - 1)], null, modifier.background(Color(0xFFE9E6F5)),
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            return
+        }
+    }
     val s = seed * 31 + photoIndex * 17
     val hue1 = (s * 47 % 360).toFloat()
     val hue2 = ((hue1 + 40 + photoIndex * 25) % 360)

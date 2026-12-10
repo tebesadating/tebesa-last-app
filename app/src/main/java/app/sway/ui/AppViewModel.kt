@@ -6,23 +6,41 @@ import app.sway.R
 import app.sway.data.AppLanguage
 import app.sway.data.LanguageStore
 import androidx.lifecycle.viewModelScope
+import app.sway.data.AppConfig
+import app.sway.data.ageFrom
+import app.sway.data.PendingPayment
+import app.sway.data.PaymentConfig
+import app.sway.data.PayMethod
+import app.sway.data.Countries
+import app.sway.data.ApiError
 import app.sway.data.AppNotification
 import app.sway.data.DemoRepository
 import app.sway.data.DiscoverySettings
+import app.sway.data.LiveApi
 import app.sway.data.Match
 import app.sway.data.Message
 import app.sway.data.NotificationPrefs
+import app.sway.data.People
+import app.sway.data.Photos
 import app.sway.data.Profile
 import app.sway.data.ProfileDetails
 import app.sway.data.SampleData
+import app.sway.data.ShowMe
 import app.sway.data.SwayRepository
 import app.sway.data.SwipeAction
+import app.sway.data.objects
+import app.sway.data.strings
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
 
 sealed interface DeckState {
     data object Loading : DeckState
@@ -39,13 +57,13 @@ data class UiState(
     val matches: List<Match> = emptyList(),
     val conversations: Map<String, List<Message>> = emptyMap(),
     val typing: Set<String> = emptySet(),
-    val likesYou: List<Profile> = SampleData.profiles.filter { it.likesYou },
+    val likesYou: List<Profile> = if (AppConfig.LIVE) emptyList() else SampleData.profiles.filter { it.likesYou },
     val pendingMatch: Profile? = null,
     val premium: Boolean = false,
-    val stars: Int = 3,
+    val stars: Int = if (AppConfig.LIVE) 0 else 3,          // super likes are not on the server yet
     val settings: DiscoverySettings = DiscoverySettings(),
     val notificationPrefs: NotificationPrefs = NotificationPrefs(),
-    val notifications: List<AppNotification> = initialNotifications(),
+    val notifications: List<AppNotification> = if (AppConfig.LIVE) emptyList() else initialNotifications(),
     val simulateOffline: Boolean = false,
     val darkMode: Boolean? = null,
     val language: AppLanguage? = null,
@@ -58,7 +76,11 @@ data class UiState(
     // Messages sent before matching (Tebesa Plus: PRE_MATCH_DAILY a day)
     val preMatchSent: Int = 0,
     val preMatchDay: java.time.LocalDate? = null,
-    val pendingPayment: app.sway.data.PendingPayment? = null,
+    val pendingPayment: PendingPayment? = null,
+    // Live mode
+    val booting: Boolean = false,
+    /** A short message to show in a dialog (errors, "not connected yet"). */
+    val notice: String? = null,
 ) {
     fun isMatched(id: String) = matches.any { it.profile.id == id }
     fun preMatchLeft(): Int =
@@ -79,36 +101,62 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _state = MutableStateFlow(UiState(language = languageStore.load()))
     val state: StateFlow<UiState> = _state.asStateFlow()
     private var msgId = 1000L
+    private val live = AppConfig.LIVE
+    private var refreshJob: Job? = null
+    private var chatJob: Job? = null
 
     init {
-        // Seed one existing conversation so the inbox is not empty on first look.
-        val seeded = SampleData.profiles.first { it.id == "p8" }
-        _state.update {
-            it.copy(
-                matches = listOf(Match(seeded, isNew = false, matchedRes = R.string.matched_days_ago, matchedArg = 3)),
-                conversations = mapOf(
-                    seeded.id to listOf(
-                        Message(1, false, "Hey! Your bike looks like it's seen some miles 🚲", "Mon"),
-                        Message(2, true, "It has! Mostly to bakeries though.", "Mon"),
-                        Message(3, false, "Respect. Favourite one?", "Mon", read = false),
-                    )
-                ),
-            )
+        if (live) {
+            LiveApi.init(app)
+            LiveApi.onSignedOut = { viewModelScope.launch { signOutLocal() } }
+            loadLocalPrefs()
+            if (LiveApi.session != null) viewModelScope.launch { boot() }
+        } else {
+            // Seed one existing conversation so the inbox is not empty on first look.
+            val seeded = SampleData.profiles.first { it.id == "p8" }
+            _state.update {
+                it.copy(
+                    matches = listOf(Match(seeded, isNew = false, matchedRes = R.string.matched_days_ago, matchedArg = 3)),
+                    conversations = mapOf(
+                        seeded.id to listOf(
+                            Message(1, false, "Hey! Your bike looks like it's seen some miles 🚲", "Mon"),
+                            Message(2, true, "It has! Mostly to bakeries though.", "Mon"),
+                            Message(3, false, "Respect. Favourite one?", "Mon", read = false),
+                        )
+                    ),
+                )
+            }
         }
     }
 
+    private fun notice(e: Throwable) { if ((e as? ApiError)?.code != "unauthorized") _state.update { it.copy(notice = LiveApi.errorText(e)) } }
+    fun dismissNotice() = _state.update { it.copy(notice = null) }
+
     // --- Auth -------------------------------------------------------------------------------
-    suspend fun requestCode(target: String) = repo.requestCode(target)
+    /** Live: emails a sign-in code (or, for a Telegram "@name" in demo mode, pretends to). */
+    suspend fun requestCode(target: String): Boolean {
+        if (!live) return repo.requestCode(target)
+        return runCatching { LiveApi.sendEmailCode(target) }.fold({ msg -> if (msg != null) _state.update { it.copy(notice = msg) }; msg == null }, { notice(it); false })
+    }
     suspend fun verifyCode(target: String, code: String): Boolean {
-        val ok = repo.verifyCode(target, code)
-        if (ok) _state.update { it.copy(signedIn = true) }
-        return ok
+        if (!live) {
+            val ok = repo.verifyCode(target, code)
+            if (ok) _state.update { it.copy(signedIn = true) }
+            return ok
+        }
+        val ok = runCatching { LiveApi.emailLogin(target, code) }.getOrElse { notice(it); return false }
+        if (!ok) { _state.update { it.copy(notice = "That code is wrong or has expired.") }; return false }
+        boot(); return true
     }
     suspend fun signInWithEmail(email: String, password: String): Boolean {
         val ok = repo.signInWithEmail(email, password)
         if (ok) _state.update { it.copy(signedIn = true) }
         return ok
     }
+    fun startTelegramLogin() = LiveApi.startTelegramLogin()
+    suspend fun pollTelegramLogin(t: LiveApi.TelegramLogin): Boolean { if (!LiveApi.pollTelegramLogin(t)) return false; boot(); return true }
+    /** Waits until the start-up profile check has finished (live). */
+    suspend fun awaitBoot() { if (live) _state.first { !it.booting } }
 
     /** Signing in to an existing account skips the profile setup and opens the app with the saved profile. */
     fun finishSignIn() {
@@ -117,29 +165,167 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun completeOnboarding(name: String, age: Int, interests: List<String>, details: ProfileDetails) {
-        _state.update {
-            it.copy(onboarded = true, me = it.me.copy(
-                name = name.ifBlank { it.me.name }, age = age, interests = interests.ifEmpty { it.me.interests },
-                relationshipGoal = details.relationshipGoal, religion = details.religion,
-                countryCode = details.countryCode, region = details.region,
-                bio = details.bio.ifBlank { it.me.bio },
-                seed = details.photoSeeds.firstOrNull() ?: it.me.seed,
-                photoCount = details.photoSeeds.size.coerceAtLeast(1),
-                birthDate = details.birthDate,
-            ))
+        val seeds = details.photoSeeds
+        val me = _state.value.me.copy(
+            name = name.ifBlank { _state.value.me.name }, age = age, interests = if (live) interests else interests.ifEmpty { _state.value.me.interests },
+            relationshipGoal = details.relationshipGoal, religion = details.religion,
+            countryCode = details.countryCode, region = details.region,
+            bio = details.bio.ifBlank { if (live) "" else _state.value.me.bio },
+            seed = if (seeds.any { it < 0 }) Photos.combine(seeds) else seeds.firstOrNull() ?: _state.value.me.seed,
+            photoCount = seeds.size.coerceAtLeast(1),
+            birthDate = details.birthDate, gender = details.gender ?: _state.value.me.gender,
+            job = if (live) "" else _state.value.me.job, school = if (live) null else _state.value.me.school,
+        )
+        if (!live) { _state.update { it.copy(onboarded = true, me = me) }; loadDeck(); return }
+        // No "show me" step in onboarding: default to the other gender, like tebesa-web.
+        val show = if (me.gender == "gender_man") ShowMe.Women else ShowMe.Men
+        _state.update { it.copy(onboarded = true, me = me, settings = it.settings.copy(showMe = show)) }
+        viewModelScope.launch {
+            runCatching { saveProfile(me) }.onFailure { notice(it); _state.update { s -> s.copy(onboarded = false) }; return@launch }
+            saveLocalPrefs(); afterSignIn()
         }
-        loadDeck()
     }
 
-    fun signOut() { _state.value = UiState(language = _state.value.language) }
+    fun signOut() {
+        if (live) viewModelScope.launch { LiveApi.signOut() }
+        signOutLocal()
+    }
+    private fun signOutLocal() {
+        refreshJob?.cancel(); chatJob?.cancel()
+        _state.value = UiState(language = _state.value.language, darkMode = _state.value.darkMode)
+    }
 
     fun setLanguage(lang: AppLanguage) { languageStore.save(lang); _state.update { it.copy(language = lang) } }
+
+    // --- Live: loading the account ------------------------------------------------------------
+    private suspend fun boot() {
+        _state.update { it.copy(booting = true) }
+        try {
+            val got = LiveApi.app("get")
+            if (got.optBoolean("exists")) {
+                _state.update { it.copy(signedIn = true, onboarded = true, me = meFrom(got.optJSONObject("profile") ?: JSONObject())) }
+                afterSignIn()
+            } else _state.update { it.copy(signedIn = true, onboarded = false) }
+        } catch (e: Exception) { notice(e) }
+        finally { _state.update { it.copy(booting = false) } }
+    }
+    private fun afterSignIn() {
+        loadDeck(); refresh(); loadBlocked()
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch { while (isActive) { delay(20_000); refresh() } }
+    }
+    private fun meFrom(pr: JSONObject): Profile {
+        val u = pr.optJSONObject("user") ?: JSONObject()
+        val birth = runCatching { java.time.LocalDate.parse(u.optString("dob").take(10)) }.getOrNull()
+        val region = LiveApi.codeOf(LiveApi.REGION, u.optString("city"))
+        val country = if (region != null) Countries.ETHIOPIA
+            else u.optString("city").ifBlank { null }?.let { c -> java.util.Locale.getISOCountries().firstOrNull { LiveApi.countryName(it) == c } }
+        LiveApi.codeOf(LiveApi.SHOW, pr.optString("interest"))?.let { s -> _state.update { it.copy(settings = it.settings.copy(showMe = s)) } }
+        val photos = pr.optJSONArray("photos").strings()
+        return Profile(
+            id = "me", name = u.optString("name"), age = birth?.let { ageFrom(it) } ?: 0, job = LiveApi.localGet("job").orEmpty(),
+            school = u.optString("educationLevel").ifBlank { null }, distanceKm = 0, bio = u.optString("bio"),
+            interests = pr.optJSONArray("selectedInterests").strings(), prompts = emptyList(),
+            photoCount = photos.size.coerceAtLeast(1), seed = Photos.idFor(photos),
+            relationshipGoal = LiveApi.localGet("goal"), religion = LiveApi.codeOf(LiveApi.RELIGION, pr.optString("religion")),
+            countryCode = country, region = region, birthDate = birth, gender = LiveApi.codeOf(LiveApi.GENDER, pr.optString("gender")),
+        )
+    }
+    private suspend fun saveProfile(me: Profile) {
+        val user = JSONObject().put("name", me.name.trim()).put("dob", me.birthDate?.toString() ?: "")
+            .put("city", if (me.countryCode == Countries.ETHIOPIA) LiveApi.REGION[me.region] ?: "" else me.countryCode?.let(LiveApi::countryName) ?: "")
+            .put("bio", me.bio.trim()).put("educationLevel", me.school.orEmpty())
+        val profile = JSONObject().put("language", _state.value.language?.code ?: "en").put("gender", LiveApi.GENDER[me.gender] ?: "")
+            .put("interest", LiveApi.SHOW[_state.value.settings.showMe] ?: "Everyone").put("goal", me.relationshipGoal ?: "")
+            .put("religion", LiveApi.RELIGION[me.religion] ?: "").put("photos", JSONArray(if (me.seed < 0) Photos.urls(me.seed) else emptyList()))
+            .put("selectedInterests", JSONArray(me.interests)).put("user", user)
+        val out = LiveApi.app("save", JSONObject().put("profile", profile))
+        val saved = out.optJSONArray("photos").strings()
+        _state.update { it.copy(me = me.copy(seed = Photos.idFor(saved), photoCount = saved.size.coerceAtLeast(1))) }
+        LiveApi.localSet("goal", me.relationshipGoal); LiveApi.localSet("job", me.job.ifBlank { null })
+    }
+    private fun filters(): JSONObject {
+        val s = _state.value.settings
+        return JSONObject().put("city", if (s.global || s.region == null) "" else LiveApi.REGION[s.region] ?: "")
+            .put("religions", JSONArray(s.religions.mapNotNull { LiveApi.RELIGION[it] }))
+            .put("ageMin", s.ageMin.toInt()).put("ageMax", if (s.ageMax >= 60f) 99 else s.ageMax.toInt())
+    }
+    /** Status, matches, inbox, notifications and likes, all at once. */
+    fun refresh() {
+        if (!live || LiveApi.session == null) return
+        viewModelScope.launch {
+            val status = runCatching { LiveApi.app("status") }.getOrNull()
+            val matches = runCatching { LiveApi.app("matches") }.getOrNull()
+            val inbox = runCatching { LiveApi.chat("inbox") }.getOrNull()
+            val notifs = runCatching { LiveApi.app("notifications") }.getOrNull()
+            val likes = runCatching { LiveApi.app("likes") }.getOrNull()
+            _state.update { st ->
+                var s = st
+                if (status != null) s = s.copy(premium = status.optBoolean("gold"), ghostMode = status.optBoolean("ghost_mode"))
+                if (matches != null) {
+                    val old = s.matches.associateBy { it.profile.id }
+                    s = s.copy(matches = matches.optJSONArray("matches").objects().map { j -> val p = People.from(j)
+                        Match(p, isNew = old[p.id]?.isNew ?: (s.conversations[p.id].isNullOrEmpty()), matchedRes = R.string.matched_now) })
+                }
+                if (inbox != null) {
+                    inbox.optJSONObject("peers")?.let { peers -> peers.keys().forEach { k -> peers.optJSONObject(k)?.let { if (People.map[k] == null) People.from(it) } } }
+                    val threads = inbox.optJSONObject("threads") ?: JSONObject()
+                    val conv = s.conversations.toMutableMap()
+                    threads.keys().forEach { id ->
+                        val t = threads.getJSONObject(id); val unread = t.optInt("unread")
+                        val have = conv[id]
+                        val last = t.optString("last")
+                        if (have.isNullOrEmpty() || (have.last().text != last && unread > 0))
+                            conv[id] = (have.orEmpty().filter { it.id >= 0 } + Message(-1, t.optBoolean("lastFromMe"), last, ago(t.optString("lastAt")), read = unread == 0)).takeLast(100)
+                    }
+                    s = s.copy(conversations = conv)
+                }
+                if (notifs != null) s = s.copy(notifications = notifs.optJSONArray("items").objects().mapIndexed { i, n ->
+                    AppNotification(n.optInt("id", i), R.string.notifications, R.string.notifications, ago(n.optString("at")),
+                        when (n.optString("type")) { "like" -> AppNotification.Kind.Like; "match" -> AppNotification.Kind.Match; else -> AppNotification.Kind.System },
+                        !n.optBoolean("read"), text = n.optString("text")) })
+                if (likes != null) s = s.copy(likesYou = if (likes.optBoolean("locked"))
+                    // Free members only learn how many people like them: blurred placeholders.
+                    List(likes.optInt("count").coerceAtMost(24)) { i -> Profile("locked$i", "", 0, "", null, -1, "", emptyList(), emptyList(), 1, 11 + i * 13) }
+                    else likes.optJSONArray("profiles").objects().map { People.from(it, likesYou = true) })
+                s
+            }
+        }
+    }
+    private fun loadBlocked() = viewModelScope.launch {
+        runCatching { LiveApi.chat("blocked") }.onSuccess { out ->
+            _state.update { it.copy(blocked = out.optJSONArray("blocked").objects().map { b ->
+                People.from(JSONObject().put("id", b.optString("id")).put("name", b.optString("name")).put("image", b.optString("image"))) }) }
+        }
+    }
+    private fun ago(iso: String): String {
+        val t = runCatching { java.time.Instant.parse(iso).toEpochMilli() }.getOrNull() ?: return ""
+        val m = (System.currentTimeMillis() - t) / 60000
+        return when { m < 1 -> "now"; m < 60 -> "${m}m"; m < 1440 -> "${m / 60}h"; else -> "${m / 1440}d" }
+    }
+    private fun loadLocalPrefs() {
+        _state.update { it.copy(readReceipts = LiveApi.localGet("receipts") != "0", onlineStatus = LiveApi.localGet("online") != "0", linkedEmail = LiveApi.localGet("email")) }
+    }
+    private fun saveLocalPrefs() {
+        val s = _state.value
+        LiveApi.localSet("receipts", if (s.readReceipts) "1" else "0"); LiveApi.localSet("online", if (s.onlineStatus) "1" else "0")
+    }
 
     // --- Deck -------------------------------------------------------------------------------
     fun loadDeck() {
         _state.update { it.copy(deck = DeckState.Loading) }
         viewModelScope.launch {
             delay(150)
+            if (live) {
+                runCatching { LiveApi.app("discover", JSONObject().put("filters", filters())) }
+                    .onSuccess { out ->
+                        val cards = out.optJSONArray("profiles").objects().map { People.from(it) }
+                        _state.update { it.copy(deck = DeckState.Ready(cards)) }
+                        if (out.optBoolean("limitReached")) _state.update { it.copy(notice = "You've used today's free swipes. Come back tomorrow, or get Tebesa Plus for unlimited likes.") }
+                    }
+                    .onFailure { _state.update { s -> s.copy(deck = DeckState.Error) } }
+                return@launch
+            }
             if (_state.value.simulateOffline) { delay(600); _state.update { it.copy(deck = DeckState.Error) }; return@launch }
             val seen = _state.value.matches.map { it.profile.id }.toSet()
             val cards = repo.loadDeck(_state.value.settings).filterNot { it.id in seen }
@@ -160,14 +346,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
         viewModelScope.launch {
-            if (repo.sendLike(profile, action)) {
+            val matched = if (!live) repo.sendLike(profile, action) else
+                runCatching { LiveApi.app("swipe", JSONObject().put("target", profile.id).put("dir", if (action == SwipeAction.Pass) "pass" else "like")).optBoolean("matched") }
+                    .getOrElse { e ->
+                        if ((e as? ApiError)?.code != "swipe_limit")   // put the card back so nothing is lost
+                            _state.update { st -> st.copy(deck = DeckState.Ready(listOf(profile) + ((st.deck as? DeckState.Ready)?.cards ?: emptyList())), lastSwiped = null) }
+                        notice(e); false
+                    }
+            if (matched) {
                 _state.update {
                     it.copy(
                         pendingMatch = profile,
-                        matches = listOf(Match(profile, true, R.string.matched_now)) + it.matches,
-                        notifications = listOf(AppNotification((it.notifications.maxOfOrNull { n -> n.id } ?: 0) + 1,
+                        matches = listOf(Match(profile, true, R.string.matched_now)) + it.matches.filterNot { m -> m.profile.id == profile.id },
+                        notifications = if (live) it.notifications else listOf(AppNotification((it.notifications.maxOfOrNull { n -> n.id } ?: 0) + 1,
                             R.string.notif_match_title, R.string.notif_match_body, "now", AppNotification.Kind.Match, true, bodyArg = profile.name)) + it.notifications,
                     )
+                }
+                if (live) refresh()
+            }
+            if (live && ((_state.value.deck as? DeckState.Ready)?.cards?.size ?: 0) < 3) {
+                runCatching { LiveApi.app("discover", JSONObject().put("filters", filters())) }.onSuccess { out ->
+                    _state.update { st -> val have = (st.deck as? DeckState.Ready)?.cards.orEmpty(); val ids = have.map { it.id }.toSet()
+                        st.copy(deck = DeckState.Ready(have + out.optJSONArray("profiles").objects().map { People.from(it) }.filterNot { it.id in ids || it.id == profile.id })) }
                 }
             }
         }
@@ -178,6 +378,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val s = _state.value
         val last = s.lastSwiped ?: return true
         if (!s.premium) return false
+        if (live) {
+            _state.update { it.copy(lastSwiped = null) }
+            viewModelScope.launch {
+                runCatching { LiveApi.app("rewind", JSONObject().put("target", last.first.id)) }
+                    .onSuccess { out -> val p = out.optJSONObject("profile")?.let { People.from(it) } ?: last.first
+                        _state.update { it.copy(deck = DeckState.Ready(listOf(p) + ((it.deck as? DeckState.Ready)?.cards ?: emptyList()))) } }
+                    .onFailure { notice(it) }
+            }
+            return true
+        }
         _state.update {
             val cards = (it.deck as? DeckState.Ready)?.cards ?: emptyList()
             it.copy(deck = DeckState.Ready(listOf(last.first) + cards), lastSwiped = null,
@@ -189,13 +399,36 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun dismissMatch() = _state.update { it.copy(pendingMatch = null) }
 
     // --- Chat -------------------------------------------------------------------------------
-    fun openMatch(id: String) = _state.update { st ->
-        st.copy(matches = st.matches.map { if (it.profile.id == id) it.copy(isNew = false) else it },
-            conversations = st.conversations[id]?.let { msgs -> st.conversations + (id to msgs.map { m -> m.copy(read = true) }) } ?: st.conversations)
+    fun openMatch(id: String) {
+        _state.update { st ->
+            st.copy(matches = st.matches.map { if (it.profile.id == id) it.copy(isNew = false) else it },
+                conversations = st.conversations[id]?.let { msgs -> st.conversations + (id to msgs.map { m -> m.copy(read = true) }) } ?: st.conversations)
+        }
+        if (!live) return
+        chatJob?.cancel()
+        chatJob = viewModelScope.launch {
+            while (isActive) {
+                try {
+                    val out = LiveApi.chat("history", JSONObject().put("target", id))
+                    val list = out.optJSONArray("messages").objects()
+                    val msgs = list.mapIndexed { i, m -> Message(m.optString("id").hashCode().toLong().let { if (it < 0) -it else it } + i, m.optString("from") == "me",
+                        m.optString("text"), ago(m.optString("ts"))) }
+                    _state.update { st -> val sending = st.conversations[id].orEmpty().filter { it.timeLabel == "…" }
+                        st.copy(conversations = st.conversations + (id to msgs + sending)) }
+                    if (list.any { it.optString("from") == "them" && !it.optBoolean("read") }) runCatching { LiveApi.chat("read", JSONObject().put("target", id)) }
+                } catch (e: ApiError) {
+                    if (e.code in setOf("not_matched", "blocked", "not_found")) { notice(e); return@launch }
+                } catch (e: Exception) { }
+                delay(5000)
+            }
+        }
     }
+    /** Stops checking a chat for new messages (the chat screen was closed). */
+    fun closeChat() { chatJob?.cancel() }
 
     fun send(id: String, text: String) {
         if (text.isBlank()) return
+        if (live) { liveSend(id, text.trim()); return }
         val mine = Message(++msgId, true, text.trim(), "now")
         _state.update { st ->
             st.copy(conversations = st.conversations + (id to (st.conversations[id].orEmpty() + mine)),
@@ -211,6 +444,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+    private fun liveSend(id: String, text: String) {
+        val mine = Message(++msgId, true, text, "…")       // "…" = still sending
+        _state.update { st -> st.copy(conversations = st.conversations + (id to (st.conversations[id].orEmpty().filter { it.id >= 0 } + mine)),
+            matches = st.matches.map { if (it.profile.id == id) it.copy(isNew = false) else it }) }
+        viewModelScope.launch {
+            runCatching { LiveApi.chat("send", JSONObject().put("target", id).put("text", text)) }
+                .onSuccess { _state.update { st -> st.copy(conversations = st.conversations + (id to st.conversations[id].orEmpty().map { if (it === mine) it.copy(timeLabel = "now") else it })) } }
+                .onFailure { e -> _state.update { st -> st.copy(conversations = st.conversations + (id to st.conversations[id].orEmpty().filterNot { it === mine })) }; notice(e) }
+        }
+    }
 
     /**
      * Message someone you haven't matched with. Tebesa Plus only, [PRE_MATCH_DAILY] a day.
@@ -220,6 +463,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val st = _state.value
         if (text.isBlank() || st.isMatched(id)) { send(id, text); return true }
         if (st.preMatchLeft() <= 0) return false
+        if (live) { liveSend(id, text.trim()); return true }      // the server counts the real number
         val today = java.time.LocalDate.now()
         val mine = Message(++msgId, true, text.trim(), "now")
         _state.update {
@@ -230,35 +474,55 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Removes the messages but keeps the match (it moves back to "New matches"). */
-    fun deleteChat(id: String) = _state.update { st -> st.copy(conversations = st.conversations - id, typing = st.typing - id) }
+    fun deleteChat(id: String) {
+        _state.update { st -> st.copy(conversations = st.conversations - id, typing = st.typing - id) }
+        if (live) viewModelScope.launch { runCatching { LiveApi.chat("clear", JSONObject().put("target", id)) }.onFailure { notice(it) } }
+    }
 
-    fun unmatch(id: String) = _state.update { st ->
-        st.copy(matches = st.matches.filterNot { it.profile.id == id }, conversations = st.conversations - id)
+    fun unmatch(id: String) {
+        _state.update { st -> st.copy(matches = st.matches.filterNot { it.profile.id == id }, conversations = st.conversations - id) }
+        // Same as tebesa-web: unmatching = changing my like into a pass.
+        if (live) viewModelScope.launch { runCatching { LiveApi.app("swipe", JSONObject().put("target", id).put("dir", "pass")) }.onFailure { notice(it) }; refresh() }
+    }
+
+    fun report(id: String, reason: String) {
+        if (live) viewModelScope.launch { runCatching { LiveApi.chat("report", JSONObject().put("target", id).put("reason", reason)) }.onFailure { notice(it) } }
     }
 
     // --- Settings / premium -----------------------------------------------------------------
-    fun updateSettings(transform: (DiscoverySettings) -> DiscoverySettings) = _state.update { it.copy(settings = transform(it.settings)) }
+    fun updateSettings(transform: (DiscoverySettings) -> DiscoverySettings) {
+        val before = _state.value.settings
+        _state.update { it.copy(settings = transform(it.settings)) }
+        // "Show me" is saved on the profile on the server.
+        if (live && before.showMe != _state.value.settings.showMe && _state.value.onboarded)
+            viewModelScope.launch { runCatching { saveProfile(_state.value.me) }.onFailure { notice(it) } }
+    }
     fun updateNotificationPrefs(transform: (NotificationPrefs) -> NotificationPrefs) = _state.update { it.copy(notificationPrefs = transform(it.notificationPrefs)) }
     fun setSimulateOffline(v: Boolean) = _state.update { it.copy(simulateOffline = v) }
     fun setDarkMode(v: Boolean?) = _state.update { it.copy(darkMode = v) }
     fun activatePremium() = _state.update { it.copy(premium = true) }
 
+    private val payNotReady = "Payments in this new version are not connected yet, so nothing was charged or sent. " +
+        "Please pay in the current Tebesa app, or message ${PaymentConfig.TELEGRAM_SUPPORT} on Telegram."
+
     /**
      * Telebirr: the user uploads a receipt and waits for the team to verify it.
-     * Demo: verification is simulated after a few seconds. With Supabase, the receipt is uploaded to storage
-     * and Plus turns on when an admin approves it.
+     * Demo: verification is simulated after a few seconds. Live: payments are not connected yet (owner's rule),
+     * so it says so instead of pretending.
      */
     fun submitTelebirrReceipt(planId: String, receipt: android.net.Uri) =
-        startPending(app.sway.data.PendingPayment(planId, app.sway.data.PayMethod.Telebirr, receipt))
+        if (live) _state.update { it.copy(notice = payNotReady) }
+        else startPending(PendingPayment(planId, PayMethod.Telebirr, receipt))
 
     /**
      * Card (Polar): the user pays on Polar's checkout page, comes back and taps "I've paid".
-     * Demo: confirmation is simulated after a few seconds. With Supabase, Polar's webhook tells the server the
-     * order is paid and Plus turns on by itself (the user doesn't need to tap anything).
+     * Demo: confirmation is simulated after a few seconds. Live: not connected yet (see above).
      */
-    fun confirmCardPayment(planId: String) = startPending(app.sway.data.PendingPayment(planId, app.sway.data.PayMethod.Card))
+    fun confirmCardPayment(planId: String) =
+        if (live) _state.update { it.copy(notice = payNotReady) }
+        else startPending(PendingPayment(planId, PayMethod.Card))
 
-    private fun startPending(payment: app.sway.data.PendingPayment) {
+    private fun startPending(payment: PendingPayment) {
         _state.update { it.copy(pendingPayment = payment) }
         viewModelScope.launch {
             delay(8000)
@@ -271,30 +535,65 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
-    fun markNotificationsRead() = _state.update { st -> st.copy(notifications = st.notifications.map { it.copy(unread = false) }) }
-    fun updateMe(transform: (Profile) -> Profile) = _state.update { it.copy(me = transform(it.me)) }
+    fun markNotificationsRead() {
+        val any = _state.value.notifications.any { it.unread }
+        _state.update { st -> st.copy(notifications = st.notifications.map { it.copy(unread = false) }) }
+        if (live && any) viewModelScope.launch { runCatching { LiveApi.app("notifications_read") } }
+    }
+    fun updateMe(transform: (Profile) -> Profile) {
+        val before = _state.value.me
+        _state.update { it.copy(me = transform(it.me)) }
+        if (live) viewModelScope.launch {
+            runCatching { saveProfile(_state.value.me) }.onFailure { notice(it); _state.update { s -> s.copy(me = before) } }
+        }
+    }
 
     // --- Privacy & account ------------------------------------------------------------------
     /** Ghost Mode is a Tebesa Plus feature; returns false when the user needs to upgrade first. */
     fun setGhostMode(on: Boolean): Boolean {
         if (on && !_state.value.premium) return false
-        _state.update { it.copy(ghostMode = on) }; return true
+        _state.update { it.copy(ghostMode = on) }
+        if (live) viewModelScope.launch {
+            runCatching { LiveApi.app("ghost_mode", JSONObject().put("on", on)) }
+                .onSuccess { out -> _state.update { it.copy(ghostMode = out.optBoolean("ghost_mode")) } }
+                .onFailure { notice(it); _state.update { s -> s.copy(ghostMode = !on) } }
+        }
+        return true
     }
-    fun setReadReceipts(on: Boolean) = _state.update { it.copy(readReceipts = on) }
-    fun setOnlineStatus(on: Boolean) = _state.update { it.copy(onlineStatus = on) }
-    fun block(id: String) = _state.update { st ->
-        val p = SampleData.profiles.firstOrNull { it.id == id } ?: return@update st
-        st.copy(blocked = (st.blocked + p).distinctBy { it.id }, matches = st.matches.filterNot { it.profile.id == id },
-            conversations = st.conversations - id, likesYou = st.likesYou.filterNot { it.id == id },
-            deck = (st.deck as? DeckState.Ready)?.let { d -> DeckState.Ready(d.cards.filterNot { it.id == id }) } ?: st.deck)
+    // Read receipts and online status have no server setting yet: kept on this phone.
+    fun setReadReceipts(on: Boolean) { _state.update { it.copy(readReceipts = on) }; if (live) saveLocalPrefs() }
+    fun setOnlineStatus(on: Boolean) { _state.update { it.copy(onlineStatus = on) }; if (live) saveLocalPrefs() }
+    fun block(id: String) {
+        _state.update { st ->
+            val p = People.find(id) ?: return@update st
+            st.copy(blocked = (st.blocked + p).distinctBy { it.id }, matches = st.matches.filterNot { it.profile.id == id },
+                conversations = st.conversations - id, likesYou = st.likesYou.filterNot { it.id == id },
+                deck = (st.deck as? DeckState.Ready)?.let { d -> DeckState.Ready(d.cards.filterNot { it.id == id }) } ?: st.deck)
+        }
+        if (live) viewModelScope.launch { runCatching { LiveApi.chat("block", JSONObject().put("target", id)) }.onFailure { notice(it) } }
     }
-    fun unblock(id: String) = _state.update { st -> st.copy(blocked = st.blocked.filterNot { it.id == id }) }
-    suspend fun sendEmailLinkCode(email: String) = repo.requestCode(email)
+    fun unblock(id: String) {
+        _state.update { st -> st.copy(blocked = st.blocked.filterNot { it.id == id }) }
+        if (live) viewModelScope.launch { runCatching { LiveApi.chat("unblock", JSONObject().put("target", id)) }.onFailure { notice(it) }; loadDeck() }
+    }
+    suspend fun sendEmailLinkCode(email: String) = if (live) requestCode(email) else repo.requestCode(email)
     suspend fun confirmEmailLink(email: String, code: String): Boolean {
+        if (live) {
+            val msg = runCatching { LiveApi.linkEmail(email, code) }.getOrElse { notice(it); return false }
+            if (msg != null) { _state.update { it.copy(notice = msg) }; return false }
+            LiveApi.localSet("email", email.lowercase()); _state.update { it.copy(linkedEmail = email.lowercase()) }; return true
+        }
         val ok = repo.verifyCode(email, code)
         if (ok) _state.update { it.copy(linkedEmail = email) }
         return ok
     }
-    /** Demo: clears the session. With Supabase this will also delete the account on the server. */
-    fun deleteAccount(@Suppress("UNUSED_PARAMETER") reason: String?) = signOut()
+    /** Demo: clears the session. Live: deletes the account on the server (delete_account), then signs out. */
+    fun deleteAccount(reason: String?) {
+        if (!live) { signOut(); return }
+        viewModelScope.launch {
+            runCatching { LiveApi.app("delete_account", JSONObject().put("confirm", true).put("reason", reason ?: "")) }
+                .onSuccess { LiveApi.session = null; listOf("goal", "job", "email", "receipts", "online").forEach { LiveApi.localSet(it, null) }; signOutLocal() }
+                .onFailure { notice(it) }
+        }
+    }
 }

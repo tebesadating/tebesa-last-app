@@ -85,9 +85,10 @@ fun ChatScreen(
     onSend: (String) -> Boolean,          // false = not allowed (no match and no messages left)
     onOpenProfile: () -> Unit, onUnmatch: () -> Unit,
     onDeleteChat: () -> Unit, onBlock: () -> Unit, onPremium: () -> Unit,
+    onReport: (String) -> Unit = {},
 ) {
     val match = state.matches.firstOrNull { it.profile.id == id }
-    val p = match?.profile ?: app.sway.data.SampleData.profiles.firstOrNull { it.id == id }
+    val p = match?.profile ?: app.sway.data.People.find(id)
     if (p == null || state.blocked.any { it.id == id }) { LaunchedEffect(Unit) { onBack() }; return }
     val isMatch = match != null
     val left = state.preMatchLeft()
@@ -273,7 +274,7 @@ fun ChatScreen(
                     Icons.Rounded.Flag to R.string.report_offline,
                     Icons.Rounded.Block to R.string.block_only,
                 ).forEach { (icon, label) ->
-                    SheetRow(icon, stringResource(label)) { if (label == R.string.block_only) { reportSheet = false; onBlock() } else sent = true }
+                    SheetRow(icon, stringResource(label)) { if (label == R.string.block_only) { reportSheet = false; onBlock() } else { onReport(reportReason(label)); sent = true } }
                 }
             }
         }
@@ -309,4 +310,11 @@ fun SheetRow(icon: ImageVector, label: String, onClick: () -> Unit) {
         Spacer(Modifier.width(14.dp))
         Text(label, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Start)
     }
+}
+
+/** The report reason saved on the server (English, like the other apps). */
+private fun reportReason(label: Int) = when (label) {
+    R.string.report_messages -> "Inappropriate messages"
+    R.string.report_fake -> "Fake profile or scam"
+    else -> "Offline behaviour"
 }

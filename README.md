@@ -2,7 +2,8 @@
 
 An Android dating app built with Kotlin and Jetpack Compose, with a desktop website and an admin panel in the same design.
 
-> Demo build: everything runs on built-in sample data. The backend (Supabase) is not connected yet.
+> **Live build.** The app now talks to Supabase (same backend as the current Mini App and website): sign in with an email code or Telegram (4-digit code), real profiles, photos, discover, likes, matches, chat, block, report, ghost mode and delete account. Payments are not connected yet: the app says so instead of pretending. For the old offline demo, set `AppConfig.LIVE = false` in `data/LiveApi.kt`.
+> Tests: `./gradlew testDebugUnitTest` runs the live flows against a fake server (`app/src/test/.../LiveFlowTest.kt`).
 
 ## What's inside
 

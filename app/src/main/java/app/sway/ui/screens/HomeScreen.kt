@@ -70,8 +70,8 @@ fun HomeScreen(
     onOpenProfile: (String) -> Unit,
     onMe: () -> Unit,
 ) {
-    val picks = ((state.deck as? DeckState.Ready)?.cards ?: SampleData.profiles).take(8)
-    val nearby = (state.deck as? DeckState.Ready)?.cards?.size ?: SampleData.profiles.size
+    val picks = ((state.deck as? DeckState.Ready)?.cards ?: if (app.sway.data.AppConfig.LIVE) emptyList() else SampleData.profiles).take(8)
+    val nearby = (state.deck as? DeckState.Ready)?.cards?.size ?: if (app.sway.data.AppConfig.LIVE) 0 else SampleData.profiles.size
     val greeting = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
         in 5..11 -> R.string.home_morning
         in 12..17 -> R.string.home_afternoon
@@ -224,8 +224,8 @@ private fun PickCard(p: Profile, onClick: () -> Unit) {
         Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
             0.5f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.7f))))
         Column(Modifier.align(Alignment.BottomStart).padding(10.dp)) {
-            Text("${p.name}, ${p.age}", color = Color.White, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(R.string.km_away, p.distanceKm), color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelSmall)
+            Text(listOf(p.name, p.age.takeIf { it > 0 }).filterNotNull().joinToString(", "), color = Color.White, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(app.sway.ui.distanceText(p), color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelSmall)
         }
         if (p.likesYou) Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(24.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.Favorite, null, tint = SwayColors.Rose, modifier = Modifier.size(14.dp))
@@ -245,9 +245,9 @@ private fun ActivityRow(n: AppNotification, onClick: () -> Unit) {
         Box(Modifier.size(42.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp)) }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(if (n.titleArg != null) stringResource(n.titleRes, n.titleArg) else stringResource(n.titleRes), style = MaterialTheme.typography.titleSmall,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (n.bodyArg != null) stringResource(n.bodyRes, n.bodyArg) else stringResource(n.bodyRes), style = MaterialTheme.typography.bodySmall,
+            Text(n.text ?: if (n.titleArg != null) stringResource(n.titleRes, n.titleArg) else stringResource(n.titleRes), style = MaterialTheme.typography.titleSmall,
+                maxLines = if (n.text != null) 2 else 1, overflow = TextOverflow.Ellipsis)
+            if (n.text == null) Text(if (n.bodyArg != null) stringResource(n.bodyRes, n.bodyArg) else stringResource(n.bodyRes), style = MaterialTheme.typography.bodySmall,
                 color = LocalSwayExtras.current.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(8.dp))

@@ -55,6 +55,7 @@ enum class EthiopiaRegion(val code: String, val labelRes: Int) {
  * religion and place, then similar age and short distance. With Supabase this can move to the server.
  */
 fun matchPercent(me: Profile, other: Profile): Int {
+    other.matchPct?.let { return it }   // live data: the server's number
     var score = 52
     score += 9 * me.interests.intersect(other.interests.toSet()).size.coerceAtMost(3)
     if (me.relationshipGoal != null && me.relationshipGoal == other.relationshipGoal) score += 10

@@ -134,7 +134,7 @@ fun ProfileDetailScreen(profile: Profile, canAct: Boolean, onBack: () -> Unit, o
                 Spacer(Modifier.height(10.dp))
                 Fact(Icons.Rounded.Work, profile.job)
                 profile.school?.let { Fact(Icons.Rounded.School, it) }
-                Fact(Icons.Rounded.LocationOn, stringResource(R.string.km_away, profile.distanceKm))
+                Fact(Icons.Rounded.LocationOn, app.sway.ui.distanceText(profile))
                 profile.heightCm?.let { Fact(Icons.Rounded.Height, stringResource(R.string.height_cm, it)) }
                 Fact(Icons.Rounded.Search, profile.lookingFor)
                 HorizontalDivider(Modifier.padding(vertical = 18.dp), color = LocalSwayExtras.current.line)
@@ -152,7 +152,7 @@ fun ProfileDetailScreen(profile: Profile, canAct: Boolean, onBack: () -> Unit, o
                 Text(stringResource(R.string.interests), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    profile.interests.forEach { TagChip(app.sway.ui.interestLabel(it), selected = it in SampleData.me.interests) }
+                    profile.interests.forEach { TagChip(app.sway.ui.interestLabel(it), selected = false) }
                 }
                 HorizontalDivider(Modifier.padding(vertical = 18.dp), color = LocalSwayExtras.current.line)
                 Text(stringResource(R.string.share_profile, profile.name).uppercase(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
@@ -480,8 +480,8 @@ fun NotificationsScreen(items: List<AppNotification>, onBack: () -> Unit, onSeen
                     Box(Modifier.size(44.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = tint) }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(if (n.titleArg != null) stringResource(n.titleRes, n.titleArg) else stringResource(n.titleRes), style = MaterialTheme.typography.titleSmall)
-                        Text(if (n.bodyArg != null) stringResource(n.bodyRes, n.bodyArg) else stringResource(n.bodyRes), style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
+                        Text(n.text ?: if (n.titleArg != null) stringResource(n.titleRes, n.titleArg) else stringResource(n.titleRes), style = MaterialTheme.typography.titleSmall)
+                        if (n.text == null) Text(if (n.bodyArg != null) stringResource(n.bodyRes, n.bodyArg) else stringResource(n.bodyRes), style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
                     }
                     Text(n.timeLabel, style = MaterialTheme.typography.labelSmall, color = LocalSwayExtras.current.muted)
                 }
