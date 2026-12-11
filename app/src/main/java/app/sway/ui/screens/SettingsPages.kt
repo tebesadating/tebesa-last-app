@@ -148,7 +148,7 @@ fun PrivacyScreen(state: UiState, onBack: () -> Unit, onGhost: (Boolean) -> Bool
     }
     if (upsell) AlertDialog(
         onDismissRequest = { upsell = false },
-        icon = { SwayMark(36.dp, MaterialTheme.colorScheme.primary) },
+        icon = { SwayMark(52.dp) },
         title = { Text(stringResource(R.string.ghost_plus_title), textAlign = TextAlign.Center) },
         text = { Text(stringResource(R.string.ghost_plus_body), textAlign = TextAlign.Center) },
         confirmButton = { TextButton({ upsell = false; onPremium() }) { Text(stringResource(R.string.get_plus).uppercase(), fontWeight = FontWeight.Bold) } },
@@ -285,7 +285,7 @@ fun LogoutScreen(onBack: () -> Unit, onConfirm: () -> Unit) {
 /* -------------------------------------- Delete account -------------------------------------- */
 
 private val DeleteReasons = listOf(
-    "found_on_sway" to R.string.reason_found_here, "found_elsewhere" to R.string.reason_found_else,
+    "found_on_tebesa" to R.string.reason_found_here, "found_elsewhere" to R.string.reason_found_else,
     "fake_profiles" to R.string.reason_fake, "fresh_start" to R.string.reason_fresh,
     "technical" to R.string.reason_tech, "other" to R.string.reason_other,
 )

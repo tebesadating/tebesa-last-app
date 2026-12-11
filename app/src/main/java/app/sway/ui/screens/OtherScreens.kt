@@ -169,7 +169,6 @@ fun ProfileDetailScreen(profile: Profile, canAct: Boolean, onBack: () -> Unit, o
         ) {
             RoundAction(Icons.Rounded.Close, SwayColors.Slate, 62.dp, { onAction(SwipeAction.Pass) }, contentDescription = stringResource(R.string.pass))
             if (onMessage != null) RoundAction(Icons.Rounded.ChatBubble, SwayColors.Amber, 50.dp, onMessage, contentDescription = stringResource(R.string.message))
-            RoundAction(Icons.Rounded.Star, SwayColors.Indigo, 50.dp, { onAction(SwipeAction.Star) }, contentDescription = stringResource(R.string.super_like))
             RoundAction(Icons.Rounded.Favorite, SwayColors.Teal, 62.dp, { onAction(SwipeAction.Like) }, contentDescription = stringResource(R.string.like))
         } else if (onMessage != null) Box(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
@@ -201,9 +200,9 @@ fun SettingsScreen(state: UiState, onBack: () -> Unit, onUpdate: ((DiscoverySett
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             if (!state.premium) Box(Modifier.padding(16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(SwayColors.PremiumGradient).clickable(onClick = onPremium).padding(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SwayMark(28.dp); Spacer(Modifier.width(12.dp))
+                    SwayMark(40.dp); Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("tebesa plus", color = Color.White, style = MaterialTheme.typography.titleMedium)
+                        Text("Tebesa Plus", color = Color.White, style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.plus_settings_body), color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall)
                     }
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Color.White)
@@ -253,7 +252,7 @@ fun SettingsScreen(state: UiState, onBack: () -> Unit, onUpdate: ((DiscoverySett
             }
             Spacer(Modifier.height(20.dp))
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                SwayMark(32.dp, MaterialTheme.colorScheme.primary)
+                SwayMark(48.dp)
                 Text(stringResource(R.string.version), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
             }
             Spacer(Modifier.height(16.dp))
@@ -401,9 +400,9 @@ fun PremiumScreen(premium: Boolean, onClose: () -> Unit, onContinue: (Plan) -> U
             IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, stringResource(R.string.close), tint = Color.White) }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            SwayMark(56.dp)
+            SwayMark(80.dp)
             Spacer(Modifier.height(8.dp))
-            Text("tebesa plus", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Tebesa Plus", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
             Text(if (premium) stringResource(R.string.plus_member) else stringResource(R.string.plus_pitch), color = Color.White.copy(alpha = 0.85f))
             Spacer(Modifier.height(24.dp))
             perks.forEach { (icon, label, desc) ->

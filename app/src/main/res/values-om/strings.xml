@@ -4,7 +4,7 @@
     <string name="back">Deebi\'i</string>
     <string name="loading_nearby">Namoota si bira jiran barbaadaa jira…</string>
     <string name="offline_title">Interneetii irraa ala jirta</string>
-    <string name="offline_body">Sway argachuu hin dandeenye. Walqunnamtii kee mirkaneessiitii irra deebi\'ii yaali.</string>
+    <string name="offline_body">Tebesa argachuu hin dandeenye. Walqunnamtii kee mirkaneessiitii irra deebi\'ii yaali.</string>
     <string name="try_again">Irra deebi\'ii yaali</string>
     <string name="choose_language">Afaan kee filadhu</string>
     <string name="choose_language_body">Kana booda Qindaa\'ina keessatti jijjiiruu dandeessa.</string>
@@ -20,7 +20,7 @@
     <string name="continue_email">Imeeliin itti fufi</string>
     <string name="continue_telegram">Telegraamiin itti fufi</string>
     <string name="have_account">Herrega qabdaa? Seeni</string>
-    <string name="no_account">Sway irratti haaraa dha? Herrega uumi</string>
+    <string name="no_account">Tebesa irratti haaraa dha? Herrega uumi</string>
     <string name="email_signup_title">Imeeliin galmaa\'i</string>
     <string name="email_signin_title">Imeeliin seeni</string>
     <string name="email_label">Imeelii</string>
@@ -40,7 +40,7 @@
     <string name="resend">Koodii irra deebi\'ii ergi</string>
     <string name="demo_code_hint">Gosa yaalii: lakkoofsi 6 kamiyyuu ni hojjeta.</string>
     <string name="perm_location_title">Bakka jirtu dandeessisi</string>
-    <string name="perm_location_body">Sway namoota si bira jiran agarsiisuuf bakka ati tilmaamaan jirtu fayyadama. Bakka kee sirrii gonkumaa hin agarsiisnu.</string>
+    <string name="perm_location_body">Tebesa namoota si bira jiran agarsiisuuf bakka ati tilmaamaan jirtu fayyadama. Bakka kee sirrii gonkumaa hin agarsiisnu.</string>
     <string name="perm_notif_title">Odeeffannoo argadhu</string>
     <string name="perm_notif_body">Yeroo walsimtu ykn ergaan siif dhufu beeksisa argadhu. Kana yeroo kamiyyuu jijjiiruu dandeessa.</string>
     <string name="allow_location">Bakka hayyami</string>
@@ -50,7 +50,7 @@
     <string name="ob_name_body">Profaayilii kee irratti akkanatti mul\'ata. Booda jijjiiruu hin dandeessu.</string>
     <string name="ob_name_hint">Maqaa jalqabaa</string>
     <string name="ob_bday_title">Guyyaan dhaloota kee yoom?</string>
-    <string name="ob_bday_body">Umuriin kee hundaaf ni mul\'ata. Sway fayyadamuuf waggaa 18 ykn isaa ol ta\'uu qabda.</string>
+    <string name="ob_bday_body">Umuriin kee hundaaf ni mul\'ata. Tebesa fayyadamuuf waggaa 18 ykn isaa ol ta\'uu qabda.</string>
     <string name="dd">GG</string>
     <string name="mm">JJ</string>
     <string name="yyyy">WWWW</string>
@@ -205,7 +205,7 @@
     <string name="perk_likes">Eenyu akka si jaallate ilaali</string>
     <string name="perk_rewind">Harkisuu kee isa dhumaa deebisi</string>
     <string name="perk_global">Haala addunyaatiin bakka kamiyyuu harkisi</string>
-    <string name="plus_member">Miseensa taateetta. Sway deeggaruu keetiif galatoomi!</string>
+    <string name="plus_member">Miseensa taateetta. Tebesa deeggaruu keetiif galatoomi!</string>
     <string name="plus_pitch">Harkisuu hunda irraa caalaa argadhu.</string>
     <string name="most_popular">Baay\'ee jaallatamaa</string>
     <string name="best_value">Gatii gaarii</string>
@@ -227,7 +227,7 @@
     <string name="notif_likes_body">Eenyu akka ta\'an ilaaluuf Plus fudhadhu.</string>
     <string name="notif_tip_title">Gorsa profaayilii</string>
     <string name="notif_tip_body">Profaayiliiwwan suuraa 4 ykn isaa ol qaban walsimtoota caalaa argatu.</string>
-    <string name="notif_welcome_title">Baga gara Sway dhufte</string>
+    <string name="notif_welcome_title">Baga gara Tebesa dhufte</string>
     <string name="notif_welcome_body">Gaarii ta\'i, beekuuf fedhii qabaadhu, ofuma kee ta\'i.</string>
     <string name="notif_match_title">Walsimaa haaraa!</string>
     <string name="notif_match_body">Atii fi %1$s wal jaallattaniittu.</string>
@@ -306,7 +306,7 @@
     <string name="interests_selected">%1$d / %2$d filatameera</string>
     <string name="next_preview">Itti aanu: dursa ilaali</string>
     <string name="preview_title">Dursa ilaalcha kallattii</string>
-    <string name="preview_body">Namoonni biroo Sway irratti akkas si argu.</string>
+    <string name="preview_body">Namoonni biroo Tebesa irratti akkas si argu.</string>
     <string name="preview_badge">Dursa ilaalcha kallattii</string>
     <string name="preview_your_name">Maqaa kee</string>
     <string name="preview_bio_placeholder">Waa\'een kee asitti mul\'ata…</string>
@@ -355,7 +355,7 @@
     <string name="read_receipts">Mallattoo dubbisuu</string>
     <string name="read_receipts_body">Ergaa isaanii akka dubbiste akka argan hayyami.</string>
     <string name="online_status">Haala sarara irraa</string>
-    <string name="online_status_body">Yeroo Sway irratti socho\'aa taatu agarsiisi.</string>
+    <string name="online_status_body">Yeroo Tebesa irratti socho\'aa taatu agarsiisi.</string>
     <string name="ghost_plus_title">Haalli dhokataan amala Plus ti</string>
     <string name="ghost_plus_body">Dhoksaan sakatta\'uu fi namoota biroo irraa dhokachuuf gara Tebesa Plus fooyyessi.</string>
     <string name="maybe_later">Tarii booda</string>
@@ -374,12 +374,12 @@
     <string name="confirm">Mirkaneessi</string>
     <string name="send_code">Koodii ergi</string>
     <string name="logout_page_title">Dafttee deemtaa?</string>
-    <string name="logout_page_body">Herrega Sway kee keessaa ba\'uu akka barbaaddu mirkanaa\'aa dha?</string>
+    <string name="logout_page_body">Herrega Tebesa kee keessaa ba\'uu akka barbaaddu mirkanaa\'aa dha?</string>
     <string name="logout_yes">Eeyyee, ba\'i</string>
     <string name="delete_page_title">Deemuu keetti gaddineerra</string>
     <string name="delete_page_body">Herrega kee haquun dhaabbataa dha. Walsimannaan, ergaawwan fi Tebesa Plus bara baraan badu.</string>
     <string name="delete_reason_title">Maaliif deemta?</string>
-    <string name="reason_found_here">Sway irratti nama argadhe</string>
+    <string name="reason_found_here">Tebesa irratti nama argadhe</string>
     <string name="reason_found_else">Bakka biraatti nama argadhe</string>
     <string name="reason_fake">Piroofaayiliiwwan sobaa baay\'ee</string>
     <string name="reason_fresh">Jalqaba haaraa barbaada</string>
@@ -470,9 +470,9 @@
     <string name="pay_card_step1">Kaardiin kaffali</string>
     <string name="pay_card_step1_body">Doolaara Ameerikaatiin fuula kaffaltii amansiisaa Polar irratti kaffalta; fuulli kun biraawzarii keetti banama.</string>
     <string name="pay_card_btn">%1$s kaardiin kaffali</string>
-    <string name="pay_card_secure">Kaffaltiin Polar\'n raawwatama. Sway odeeffannoo kaardii kee gonkumaa hin argu.</string>
+    <string name="pay_card_secure">Kaffaltiin Polar\'n raawwatama. Tebesa odeeffannoo kaardii kee gonkumaa hin argu.</string>
     <string name="pay_card_step2">Achiis as deebi\'i</string>
-    <string name="pay_card_step2_body">Erga kaffaltee booda gara Sway deebi\'ii “Kaffaleera” tuqi. Akkuma kaffaltiin mirkanaa\'een Tebesa Plus ni bananna.</string>
+    <string name="pay_card_step2_body">Erga kaffaltee booda gara Tebesa deebi\'ii “Kaffaleera” tuqi. Akkuma kaffaltiin mirkanaa\'een Tebesa Plus ni bananna.</string>
     <string name="pay_card_help">Kaffaltii keetiin rakkoon jira? Telegraam irratti %1$s\'f ergaa ergi.</string>
     <string name="pay_card_confirm">Kaffaleera</string>
     <string name="pay_card_note">Kaffaltiin kee erga mirkanaa\'ee booda Tebesa Plus ni banama.</string>

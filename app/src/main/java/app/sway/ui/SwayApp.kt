@@ -82,6 +82,12 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
     val state by vm.state.collectAsStateWithLifecycle()
     SwayTheme(dark = state.darkMode ?: androidx.compose.foundation.isSystemInDarkTheme()) {
         val nav = rememberNavController()
+        // Clock and battery icons stay readable when the app's dark mode differs from the phone's.
+        val view = androidx.compose.ui.platform.LocalView.current
+        val darkNow = state.darkMode ?: androidx.compose.foundation.isSystemInDarkTheme()
+        androidx.compose.runtime.SideEffect {
+            (view.context as? android.app.Activity)?.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = !darkNow }
+        }
         // Right-to-left for Arabic; dialogs and sheets inherit this from the parent composition.
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.ui.platform.LocalLayoutDirection provides
@@ -264,6 +270,7 @@ private fun MainScreen(state: UiState, vm: AppViewModel, nav: NavHostController)
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
     val unread = state.conversations.values.count { msgs -> msgs.any { !it.read && !it.fromMe } } + state.matches.count { it.isNew }
     var filters by rememberSaveable { mutableStateOf(false) }
+    var noMatch by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(Unit) { if (state.deck == DeckState.Loading) vm.loadDeck() }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -273,11 +280,16 @@ private fun MainScreen(state: UiState, vm: AppViewModel, nav: NavHostController)
                         Tab.Home -> HomeScreen(state, unread,
                             onDiscover = { tab = Tab.Discover }, onLikes = { tab = Tab.Likes }, onChats = { tab = Tab.Chats },
                             onPremium = { nav.navigate(Routes.Premium) }, onNotifications = { nav.navigate(Routes.Notifications) },
-                            onOpenProfile = { nav.navigate("profile/$it") }, onMe = { tab = Tab.Me })
+                            onOpenProfile = { nav.navigate("profile/$it") }, onMe = { tab = Tab.Me },
+                            dark = state.darkMode ?: androidx.compose.foundation.isSystemInDarkTheme(), onDark = { vm.setDarkMode(it) })
                         Tab.Discover -> DiscoverScreen(state, onSwipe = vm::swipe,
                             onRewind = { if (!vm.rewind()) nav.navigate(Routes.Premium) },
                             onOpenProfile = { nav.navigate("profile/$it") }, onFilters = { filters = true }, onRetry = vm::loadDeck,
-                            onNotifications = { nav.navigate(Routes.Notifications) }, onHome = { tab = Tab.Home })
+                            onNotifications = { nav.navigate(Routes.Notifications) }, onHome = { tab = Tab.Home },
+                            onMessage = { p ->
+                                if (state.isMatched(p.id) || state.preMatchLeft() > 0 || !state.conversations[p.id].isNullOrEmpty()) nav.navigate("chat/${p.id}")
+                                else noMatch = true
+                            })
                         Tab.Likes -> LikesScreen(state, onUpgrade = { nav.navigate(Routes.Premium) }, onOpenProfile = { nav.navigate("profile/$it") })
                         Tab.Chats -> ChatsScreen(state, onOpenChat = { nav.navigate("chat/$it") }, onLikes = { tab = Tab.Likes })
                         Tab.Me -> MeScreen(state, onEdit = { nav.navigate(Routes.Edit) }, onSettings = { nav.navigate(Routes.Settings) },
@@ -292,5 +304,6 @@ private fun MainScreen(state: UiState, vm: AppViewModel, nav: NavHostController)
             onSend = { text -> state.pendingMatch?.let { p -> vm.send(p.id, text); vm.dismissMatch(); nav.navigate("chat/${p.id}") } },
             onKeepSwiping = vm::dismissMatch)
     }
+    if (noMatch) NoMatchDialog(state.premium, onUpgrade = { noMatch = false; nav.navigate(Routes.Premium) }, onDismiss = { noMatch = false })
     if (filters) FiltersSheet(state.settings, vm::updateSettings, onDismiss = { filters = false }, onApply = { filters = false; vm.loadDeck() })
 }

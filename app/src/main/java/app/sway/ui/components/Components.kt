@@ -137,26 +137,9 @@ fun Avatar(seed: Int, size: Dp, modifier: Modifier = Modifier, ring: Brush? = nu
 @Composable
 fun SwayWordmark(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, size: Dp = 28.dp) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        SwayMark(size, color)
+        SwayMark(size * 1.3f)
         Spacer(Modifier.width(8.dp))
-        Text("sway", color = color, fontWeight = FontWeight.ExtraBold, fontSize = (size.value * 0.95f).sp, letterSpacing = (-0.5).sp)
-    }
-}
-
-/** The Sway mark: two stacked waves. */
-@Composable
-fun SwayMark(size: Dp, color: Color = Color.White) {
-    Canvas(Modifier.size(size)) {
-        val w = this.size.width; val h = this.size.height
-        fun wave(y: Float, a: Float) {
-            val p = Path().apply {
-                moveTo(w * 0.08f, y)
-                cubicTo(w * 0.28f, y - h * 0.22f, w * 0.42f, y - h * 0.22f, w * 0.5f, y)
-                cubicTo(w * 0.58f, y + h * 0.22f, w * 0.72f, y + h * 0.22f, w * 0.92f, y)
-            }
-            drawPath(p, color.copy(alpha = a), style = Stroke(width = w * 0.14f, cap = StrokeCap.Round))
-        }
-        wave(h * 0.36f, 1f); wave(h * 0.68f, 0.65f)
+        Text("Tebesa", color = color, fontWeight = FontWeight.ExtraBold, fontSize = (size.value * 0.95f).sp, letterSpacing = (-0.5).sp)
     }
 }
 

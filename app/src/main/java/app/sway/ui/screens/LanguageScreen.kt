@@ -58,9 +58,7 @@ fun LanguageScreen(current: AppLanguage?, onBack: (() -> Unit)?, onChosen: (AppL
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()) {
             if (onBack != null) TopBar("", onBack) else Spacer(Modifier.height(32.dp))
             Column(Modifier.padding(horizontal = 28.dp)) {
-                Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(SwayColors.BrandGradient), contentAlignment = Alignment.Center) {
-                    SwayMark(32.dp)
-                }
+                SwayMark(64.dp)
                 Spacer(Modifier.height(20.dp))
                 Text(stringResource(R.string.choose_language), style = MaterialTheme.typography.headlineMedium)
                 Spacer(Modifier.height(8.dp))

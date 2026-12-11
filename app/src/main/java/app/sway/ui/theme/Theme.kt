@@ -73,11 +73,11 @@ private val DarkScheme = darkColorScheme(
     secondary = SwayColors.Teal,
     tertiary = SwayColors.Amber,
     background = SwayColors.DarkBackground,
-    onBackground = Color(0xFFF2F0FF),
+    onBackground = Color.White,
     surface = SwayColors.DarkSurface,
-    onSurface = Color(0xFFF2F0FF),
+    onSurface = Color.White,
     surfaceVariant = Color(0xFF24223A),
-    onSurfaceVariant = Color(0xFFA9A6C2),
+    onSurfaceVariant = Color.White,
     outline = SwayColors.DarkLine,
     error = SwayColors.Rose,
 )
@@ -102,9 +102,12 @@ val SwayTypography = Typography(
 @Composable
 fun SwayTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val scheme = if (dark) DarkScheme else LightScheme
-    val extras = if (dark) SwayExtras(SwayColors.DarkLine, Color(0xFFA9A6C2), SwayColors.DarkSurface, Color(0xFF24223A))
+    val extras = if (dark) SwayExtras(SwayColors.DarkLine, Color.White, SwayColors.DarkSurface, Color(0xFF24223A))
     else SwayExtras(SwayColors.Line, SwayColors.Muted, SwayColors.Surface, SwayColors.SurfaceTint)
     androidx.compose.runtime.CompositionLocalProvider(LocalSwayExtras provides extras) {
-        MaterialTheme(colorScheme = scheme, typography = SwayTypography, content = content)
+        MaterialTheme(colorScheme = scheme, typography = SwayTypography) {
+            // Text without its own color uses this. Without it, such text stays black in dark mode.
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides scheme.onBackground, content = content)
+        }
     }
 }

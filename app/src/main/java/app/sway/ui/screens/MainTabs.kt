@@ -317,8 +317,8 @@ fun MeScreen(state: UiState, onEdit: () -> Unit, onSettings: () -> Unit, onPremi
         Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(SwayColors.PremiumGradient).clickable(onClick = onPremium).padding(20.dp)) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SwayMark(22.dp); Spacer(Modifier.width(8.dp))
-                    Text(if (state.premium) "tebesa plus · " + stringResource(R.string.plus_active) else "tebesa plus", color = Color.White, style = MaterialTheme.typography.titleLarge)
+                    SwayMark(34.dp); Spacer(Modifier.width(8.dp))
+                    Text(if (state.premium) "Tebesa Plus · " + stringResource(R.string.plus_active) else "Tebesa Plus", color = Color.White, style = MaterialTheme.typography.titleLarge)
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(stringResource(R.string.plus_card_body), color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
@@ -326,11 +326,6 @@ fun MeScreen(state: UiState, onEdit: () -> Unit, onSettings: () -> Unit, onPremi
                 Text(if (state.premium) stringResource(R.string.manage) else stringResource(R.string.get_plus), color = SwayColors.Indigo, style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 18.dp, vertical = 10.dp))
             }
-        }
-        Spacer(Modifier.height(14.dp))
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MiniCard(Icons.Rounded.Star, stringResource(R.string.super_likes_count, state.stars.toString()), SwayColors.Indigo, Modifier.weight(1f), onPremium)
-            MiniCard(Icons.Rounded.ChatBubble, stringResource(R.string.perk_messages), SwayColors.Amber, Modifier.weight(1f), onPremium)
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -346,16 +341,6 @@ private fun MeAction(icon: ImageVector, label: String, onClick: () -> Unit, prim
         ) { Icon(icon, label, tint = if (primary) Color.White else LocalSwayExtras.current.muted) }
         Spacer(Modifier.height(6.dp))
         Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = LocalSwayExtras.current.muted)
-    }
-}
-
-@Composable
-private fun MiniCard(icon: ImageVector, label: String, tint: Color, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).clickable(onClick = onClick).padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(28.dp))
-        Spacer(Modifier.height(6.dp))
-        Text(label, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
     }
 }
 

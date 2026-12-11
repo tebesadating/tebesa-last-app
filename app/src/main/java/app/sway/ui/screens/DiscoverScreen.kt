@@ -32,7 +32,7 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Verified
@@ -82,7 +82,6 @@ import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.filterNotNull
 import androidx.compose.runtime.snapshotFlow
-import kotlin.math.abs
 import kotlin.math.min
 
 /** Programmatic swipe requests from the action buttons. */
@@ -100,6 +99,7 @@ fun DiscoverScreen(
     onRetry: () -> Unit,
     onNotifications: () -> Unit,
     onHome: () -> Unit = {},
+    onMessage: (Profile) -> Unit = {},
 ) {
     val controller = remember { DeckController() }
     Column(Modifier.fillMaxSize()) {
@@ -171,12 +171,9 @@ fun DiscoverScreen(
                     ) {
                         RoundAction(Icons.Rounded.Replay, SwayColors.Amber, 46.dp, onRewind, enabled = state.lastSwiped != null, contentDescription = stringResource(R.string.rewind))
                         RoundAction(Icons.Rounded.Close, SwayColors.Slate, 62.dp, { controller.request = SwipeAction.Pass }, contentDescription = stringResource(R.string.pass))
-                        Box {
-                            RoundAction(Icons.Rounded.Star, SwayColors.Indigo, 50.dp, { controller.request = SwipeAction.Star }, enabled = state.stars > 0, contentDescription = stringResource(R.string.super_like))
-                            Text("${state.stars}", Modifier.align(Alignment.TopEnd).clip(CircleShape).background(SwayColors.Indigo).padding(horizontal = 5.dp),
-                                color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        }
                         RoundAction(Icons.Rounded.Favorite, SwayColors.Teal, 62.dp, { controller.request = SwipeAction.Like }, contentDescription = stringResource(R.string.like))
+                        // Tebesa Plus members can message before matching; others see why and how to upgrade
+                        RoundAction(Icons.Rounded.ChatBubble, SwayColors.Indigo, 50.dp, { onMessage(deck.cards.first()) }, contentDescription = stringResource(R.string.message))
                     }
                 }
             }
@@ -220,7 +217,6 @@ private fun SwipeCard(profile: Profile, matchPct: Int, isTop: Boolean, controlle
         }
 
         val progressX = (offsetX.value / threshold).coerceIn(-1f, 1f)
-        val progressUp = (-offsetY.value / (heightPx * 0.25f)).coerceIn(0f, 1f)
         val scale = if (isTop) 1f else backScale.value
 
         Box(
@@ -244,7 +240,6 @@ private fun SwipeCard(profile: Profile, matchPct: Int, isTop: Boolean, controlle
                                         when {
                                             offsetX.value > threshold -> flyOut(SwipeAction.Like)
                                             offsetX.value < -threshold -> flyOut(SwipeAction.Pass)
-                                            -offsetY.value > heightPx * 0.25f && abs(offsetX.value) < threshold -> flyOut(SwipeAction.Star)
                                             else -> {
                                                 launch { offsetX.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = 400f)) }
                                                 offsetY.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = 400f))
@@ -292,7 +287,6 @@ private fun SwipeCard(profile: Profile, matchPct: Int, isTop: Boolean, controlle
             // stamps
             Stamp(stringResource(R.string.stamp_like), SwayColors.Teal, progressX.coerceAtLeast(0f), -14f, Modifier.align(Alignment.TopStart).padding(top = 48.dp, start = 22.dp))
             Stamp(stringResource(R.string.stamp_pass), SwayColors.Slate, (-progressX).coerceAtLeast(0f), 14f, Modifier.align(Alignment.TopEnd).padding(top = 48.dp, end = 22.dp))
-            Stamp(stringResource(R.string.stamp_super), SwayColors.Indigo, progressUp, 0f, Modifier.align(Alignment.Center))
             // info gradient
             Column(
                 Modifier.align(Alignment.BottomStart).fillMaxWidth()

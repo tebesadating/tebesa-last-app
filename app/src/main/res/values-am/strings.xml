@@ -4,7 +4,7 @@
     <string name="back">ተመለስ</string>
     <string name="loading_nearby">በአቅራቢያዎ ያሉ ሰዎችን በመፈለግ ላይ…</string>
     <string name="offline_title">ከመስመር ውጭ ነዎት</string>
-    <string name="offline_body">Swayን ማግኘት አልተቻለም። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።</string>
+    <string name="offline_body">Tebesaን ማግኘት አልተቻለም። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።</string>
     <string name="try_again">እንደገና ሞክር</string>
     <string name="choose_language">ቋንቋዎን ይምረጡ</string>
     <string name="choose_language_body">ይህንን በኋላ በቅንብሮች ውስጥ መቀየር ይችላሉ።</string>
@@ -20,7 +20,7 @@
     <string name="continue_email">በኢሜይል ይቀጥሉ</string>
     <string name="continue_telegram">በቴሌግራም ይቀጥሉ</string>
     <string name="have_account">መለያ አለዎት? ይግቡ</string>
-    <string name="no_account">ለSway አዲስ ነዎት? መለያ ይፍጠሩ</string>
+    <string name="no_account">ለTebesa አዲስ ነዎት? መለያ ይፍጠሩ</string>
     <string name="email_signup_title">በኢሜይል ይመዝገቡ</string>
     <string name="email_signin_title">በኢሜይል ይግቡ</string>
     <string name="email_label">ኢሜይል</string>
@@ -40,7 +40,7 @@
     <string name="resend">ኮድ እንደገና ላክ</string>
     <string name="demo_code_hint">የሙከራ ስሪት፦ ማንኛውም 6 አሃዝ ይሰራል።</string>
     <string name="perm_location_title">አካባቢን አንቃ</string>
-    <string name="perm_location_body">Sway በአቅራቢያ ያሉ ሰዎችን ለማሳየት ግምታዊ አካባቢዎን ይጠቀማል። ትክክለኛ አካባቢዎን በፍጹም አናሳይም።</string>
+    <string name="perm_location_body">Tebesa በአቅራቢያ ያሉ ሰዎችን ለማሳየት ግምታዊ አካባቢዎን ይጠቀማል። ትክክለኛ አካባቢዎን በፍጹም አናሳይም።</string>
     <string name="perm_notif_title">መረጃ ያግኙ</string>
     <string name="perm_notif_body">ሲዛመዱ ወይም መልዕክት ሲደርስዎ ማሳወቂያ ያግኙ። ይህንን በማንኛውም ጊዜ መቀየር ይችላሉ።</string>
     <string name="allow_location">አካባቢን ፍቀድ</string>
@@ -50,7 +50,7 @@
     <string name="ob_name_body">በመገለጫዎ ላይ በዚህ መልኩ ይታያል። በኋላ መቀየር አይችሉም።</string>
     <string name="ob_name_hint">የመጀመሪያ ስም</string>
     <string name="ob_bday_title">የልደት ቀንዎ መቼ ነው?</string>
-    <string name="ob_bday_body">ዕድሜዎ ለሁሉም ይታያል። Swayን ለመጠቀም 18 ዓመት ወይም ከዚያ በላይ መሆን አለብዎት።</string>
+    <string name="ob_bday_body">ዕድሜዎ ለሁሉም ይታያል። Tebesaን ለመጠቀም 18 ዓመት ወይም ከዚያ በላይ መሆን አለብዎት።</string>
     <string name="dd">ቀን</string>
     <string name="mm">ወር</string>
     <string name="yyyy">ዓመት</string>
@@ -205,7 +205,7 @@
     <string name="perk_likes">ማን እንደወደደዎት ይመልከቱ</string>
     <string name="perk_rewind">የመጨረሻ ማንሸራተትዎን ይመልሱ</string>
     <string name="perk_global">በዓለም አቀፍ ሁነታ በየትኛውም ቦታ ያንሸራትቱ</string>
-    <string name="plus_member">አባል ነዎት። Swayን ስለደገፉ እናመሰግናለን!</string>
+    <string name="plus_member">አባል ነዎት። Tebesaን ስለደገፉ እናመሰግናለን!</string>
     <string name="plus_pitch">ከእያንዳንዱ ማንሸራተት የበለጠ ያግኙ።</string>
     <string name="most_popular">በጣም ተወዳጅ</string>
     <string name="best_value">ምርጥ ዋጋ</string>
@@ -227,7 +227,7 @@
     <string name="notif_likes_body">እነማን እንደሆኑ ለማየት Plus ይውሰዱ።</string>
     <string name="notif_tip_title">የመገለጫ ምክር</string>
     <string name="notif_tip_body">4 ወይም ከዚያ በላይ ፎቶ ያላቸው መገለጫዎች ብዙ ተዛማጆች ያገኛሉ።</string>
-    <string name="notif_welcome_title">እንኳን ወደ Sway በደህና መጡ</string>
+    <string name="notif_welcome_title">እንኳን ወደ Tebesa በደህና መጡ</string>
     <string name="notif_welcome_body">ደግ ይሁኑ፣ ጉጉ ይሁኑ፣ ራስዎን ይሁኑ።</string>
     <string name="notif_match_title">አዲስ ተዛማጅ!</string>
     <string name="notif_match_body">እርስዎ እና %1$s ተዋደዳችኋል።</string>
@@ -306,7 +306,7 @@
     <string name="interests_selected">%1$d / %2$d ተመርጠዋል</string>
     <string name="next_preview">ቀጣይ፦ ቅድመ እይታ</string>
     <string name="preview_title">ቀጥታ ቅድመ እይታ</string>
-    <string name="preview_body">ሌሎች ሰዎች በSway ላይ እርስዎን የሚያዩት እንዲህ ነው።</string>
+    <string name="preview_body">ሌሎች ሰዎች በTebesa ላይ እርስዎን የሚያዩት እንዲህ ነው።</string>
     <string name="preview_badge">ቀጥታ ቅድመ እይታ</string>
     <string name="preview_your_name">ስምዎ</string>
     <string name="preview_bio_placeholder">የእርስዎ መግለጫ እዚህ ይታያል…</string>
@@ -355,7 +355,7 @@
     <string name="read_receipts">የንባብ ማረጋገጫ</string>
     <string name="read_receipts_body">መልዕክታቸውን ሲያነቡ ተዛማጆችዎ እንዲያዩ ይፍቀዱ።</string>
     <string name="online_status">የመስመር ላይ ሁኔታ</string>
-    <string name="online_status_body">በSway ላይ ንቁ ሲሆኑ ለተዛማጆች ያሳዩ።</string>
+    <string name="online_status_body">በTebesa ላይ ንቁ ሲሆኑ ለተዛማጆች ያሳዩ።</string>
     <string name="ghost_plus_title">የመንፈስ ሁነታ የPlus ባህሪ ነው</string>
     <string name="ghost_plus_body">በግል ለማሰስ እና ከሌሎች ለመደበቅ ወደ Tebesa Plus ያሻሽሉ።</string>
     <string name="maybe_later">ምናልባት በኋላ</string>
@@ -374,12 +374,12 @@
     <string name="confirm">አረጋግጥ</string>
     <string name="send_code">ኮድ ላክ</string>
     <string name="logout_page_title">ቶሎ ይሄዳሉ?</string>
-    <string name="logout_page_body">ከSway መለያዎ መውጣት እንደሚፈልጉ እርግጠኛ ነዎት?</string>
+    <string name="logout_page_body">ከTebesa መለያዎ መውጣት እንደሚፈልጉ እርግጠኛ ነዎት?</string>
     <string name="logout_yes">አዎ፣ ውጣ</string>
     <string name="delete_page_title">በመሄድዎ አዝነናል</string>
     <string name="delete_page_body">መለያዎን መሰረዝ ቋሚ ነው። ተዛማጆችዎ፣ መልዕክቶችዎ እና Tebesa Plus ለዘላለም ይጠፋሉ።</string>
     <string name="delete_reason_title">ለምን ይሄዳሉ?</string>
-    <string name="reason_found_here">በSway ላይ ሰው አገኘሁ</string>
+    <string name="reason_found_here">በTebesa ላይ ሰው አገኘሁ</string>
     <string name="reason_found_else">ሌላ ቦታ ሰው አገኘሁ</string>
     <string name="reason_fake">በጣም ብዙ የውሸት መገለጫዎች</string>
     <string name="reason_fresh">አዲስ ጅምር እፈልጋለሁ</string>
@@ -470,9 +470,9 @@
     <string name="pay_card_step1">በካርድ ይክፈሉ</string>
     <string name="pay_card_step1_body">በአሜሪካ ዶላር በPolar ደህንነቱ በተጠበቀ የክፍያ ገጽ ይከፍላሉ፤ ገጹ በአሳሽዎ ይከፈታል።</string>
     <string name="pay_card_btn">%1$s በካርድ ይክፈሉ</string>
-    <string name="pay_card_secure">ክፍያው በPolar ይከናወናል። Sway የካርድ መረጃዎን በጭራሽ አያይም።</string>
+    <string name="pay_card_secure">ክፍያው በPolar ይከናወናል። Tebesa የካርድ መረጃዎን በጭራሽ አያይም።</string>
     <string name="pay_card_step2">ከዚያ ወደዚህ ይመለሱ</string>
-    <string name="pay_card_step2_body">ከከፈሉ በኋላ ወደ Sway ተመልሰው “ከፍያለሁ” ይንኩ። ክፍያው እንደተረጋገጠ Tebesa Plus እናበራለን።</string>
+    <string name="pay_card_step2_body">ከከፈሉ በኋላ ወደ Tebesa ተመልሰው “ከፍያለሁ” ይንኩ። ክፍያው እንደተረጋገጠ Tebesa Plus እናበራለን።</string>
     <string name="pay_card_help">ከክፍያዎ ጋር ችግር አለ? በቴሌግራም ለ%1$s መልዕክት ይላኩ።</string>
     <string name="pay_card_confirm">ከፍያለሁ</string>
     <string name="pay_card_note">ክፍያዎ ሲረጋገጥ Tebesa Plus ይበራል።</string>

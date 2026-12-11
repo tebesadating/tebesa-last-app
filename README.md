@@ -1,4 +1,4 @@
-# Sway
+# Tebesa
 
 An Android dating app built with Kotlin and Jetpack Compose, with a desktop website and an admin panel in the same design.
 

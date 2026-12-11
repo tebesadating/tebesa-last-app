@@ -4,7 +4,7 @@
     <string name="back">ተመለስ</string>
     <string name="loading_nearby">ኣብ ጥቓኻ ዘለዉ ሰባት ይድለዩ ኣለዉ…</string>
     <string name="offline_title">ካብ መስመር ወጻኢ ኢኻ</string>
-    <string name="offline_body">Sway ክንረክብ ኣይከኣልናን። ርክብካ ኣረጋግጽን እንደገና ፈትንን።</string>
+    <string name="offline_body">Tebesa ክንረክብ ኣይከኣልናን። ርክብካ ኣረጋግጽን እንደገና ፈትንን።</string>
     <string name="try_again">እንደገና ፈትን</string>
     <string name="choose_language">ቋንቋኻ ምረጽ</string>
     <string name="choose_language_body">ድሕሪ ሕጂ ኣብ ቅጥዒታት ክትቅይሮ ትኽእል ኢኻ።</string>
@@ -20,7 +20,7 @@
     <string name="continue_email">ብኢመይል ቀጽል</string>
     <string name="continue_telegram">ብቴሌግራም ቀጽል</string>
     <string name="have_account">ሕሳብ ኣለካ ድዩ? እቶ</string>
-    <string name="no_account">ንSway ሓድሽ ዲኻ? ሕሳብ ፍጠር</string>
+    <string name="no_account">ንTebesa ሓድሽ ዲኻ? ሕሳብ ፍጠር</string>
     <string name="email_signup_title">ብኢመይል ተመዝገብ</string>
     <string name="email_signin_title">ብኢመይል እቶ</string>
     <string name="email_label">ኢመይል</string>
@@ -40,7 +40,7 @@
     <string name="resend">ኮድ እንደገና ስደድ</string>
     <string name="demo_code_hint">ናይ ፈተነ ስሪት፦ ዝኾነ 6 ኣሃዝ ይሰርሕ።</string>
     <string name="perm_location_title">ቦታ ኣንቅሕ</string>
-    <string name="perm_location_body">Sway ኣብ ጥቓኻ ዘለዉ ሰባት ንምርኣይ ግምታዊ ቦታኻ ይጥቀም። ልክዕ ቦታኻ ፈጺምና ኣየርኢናን።</string>
+    <string name="perm_location_body">Tebesa ኣብ ጥቓኻ ዘለዉ ሰባት ንምርኣይ ግምታዊ ቦታኻ ይጥቀም። ልክዕ ቦታኻ ፈጺምና ኣየርኢናን።</string>
     <string name="perm_notif_title">ሓበሬታ ርኸብ</string>
     <string name="perm_notif_body">ክትሰማማዕ ወይ መልእኽቲ ክመጸካ ከሎ ሓበሬታ ርኸብ። እዚ ኣብ ዝኾነ ግዜ ክትቅይሮ ትኽእል።</string>
     <string name="allow_location">ቦታ ፍቐድ</string>
@@ -50,7 +50,7 @@
     <string name="ob_name_body">ኣብ ፕሮፋይልካ ከምዚ ኢሉ ይርአ። ድሒርካ ክትቅይሮ ኣይትኽእልን።</string>
     <string name="ob_name_hint">ቀዳማይ ስም</string>
     <string name="ob_bday_title">መዓልቲ ልደትካ መዓስ እዩ?</string>
-    <string name="ob_bday_body">ዕድሜኻ ንኹሉ ይርአ። Sway ንምጥቃም 18 ዓመትን ልዕሊኡን ክትከውን ኣለካ።</string>
+    <string name="ob_bday_body">ዕድሜኻ ንኹሉ ይርአ። Tebesa ንምጥቃም 18 ዓመትን ልዕሊኡን ክትከውን ኣለካ።</string>
     <string name="dd">መዓልቲ</string>
     <string name="mm">ወርሒ</string>
     <string name="yyyy">ዓመት</string>
@@ -205,7 +205,7 @@
     <string name="perk_likes">መን ከም ዝፈተወካ ርአ</string>
     <string name="perk_rewind">ናይ መወዳእታ ምንሻራትካ ምለስ</string>
     <string name="perk_global">ብዓለምለኻዊ ኩነታት ኣብ ዝኾነ ቦታ ኣንሸራትት</string>
-    <string name="plus_member">ኣባል ኢኻ። ንSway ስለ ዝደገፍካ ነመስግን!</string>
+    <string name="plus_member">ኣባል ኢኻ። ንTebesa ስለ ዝደገፍካ ነመስግን!</string>
     <string name="plus_pitch">ካብ ነፍሲ ወከፍ ምንሻራት ዝያዳ ርኸብ።</string>
     <string name="most_popular">ዝበለጸ ተፈታዊ</string>
     <string name="best_value">ዝበለጸ ዋጋ</string>
@@ -227,7 +227,7 @@
     <string name="notif_likes_body">መን ምዃኖም ንምርኣይ Plus ውሰድ።</string>
     <string name="notif_tip_title">ምኽሪ ፕሮፋይል</string>
     <string name="notif_tip_body">4 ወይ ልዕሊኡ ስእሊ ዘለዎም ፕሮፋይላት ብዙሓት ተሰማማዕቲ ይረኽቡ።</string>
-    <string name="notif_welcome_title">እንቋዕ ናብ Sway ብደሓን መጻእካ</string>
+    <string name="notif_welcome_title">እንቋዕ ናብ Tebesa ብደሓን መጻእካ</string>
     <string name="notif_welcome_body">ሕያዋይ ኩን፣ ተገዳሲ ኩን፣ ባዕልኻ ኩን።</string>
     <string name="notif_match_title">ሓድሽ ተሰማማዒ!</string>
     <string name="notif_match_body">ንስኻን %1$sን ተፋቲኹም።</string>
@@ -306,7 +306,7 @@
     <string name="interests_selected">%1$d / %2$d ተመሪጹ</string>
     <string name="next_preview">ዝቕጽል፦ ቅድመ ርእይቶ</string>
     <string name="preview_title">ቀጥታ ቅድመ ርእይቶ</string>
-    <string name="preview_body">ካልኦት ሰባት ኣብ Sway ከምዚ ኢሎም ክርእዩኻ እዮም።</string>
+    <string name="preview_body">ካልኦት ሰባት ኣብ Tebesa ከምዚ ኢሎም ክርእዩኻ እዮም።</string>
     <string name="preview_badge">ቀጥታ ቅድመ ርእይቶ</string>
     <string name="preview_your_name">ስምካ</string>
     <string name="preview_bio_placeholder">መግለጺኻ ኣብዚ ክርአ እዩ…</string>
@@ -355,7 +355,7 @@
     <string name="read_receipts">ምልክት ምንባብ</string>
     <string name="read_receipts_body">መልእኽቶም ከም ዘንበብካ ዝተሰማምዑኻ ይርኣዩ።</string>
     <string name="online_status">ናይ መስመር ኩነታት</string>
-    <string name="online_status_body">ኣብ Sway ንጡፍ ክትከውን ከለኻ ንዝተሰማምዑኻ ኣርኢ።</string>
+    <string name="online_status_body">ኣብ Tebesa ንጡፍ ክትከውን ከለኻ ንዝተሰማምዑኻ ኣርኢ።</string>
     <string name="ghost_plus_title">ሞድ መንፈስ ናይ Plus ባህሪ እዩ</string>
     <string name="ghost_plus_body">ብሕቡእ ንምድህሳስን ካብ ካልኦት ንምሕባእን ናብ Tebesa Plus ኣመሓይሽ።</string>
     <string name="maybe_later">ምናልባት ደሓር</string>
@@ -374,12 +374,12 @@
     <string name="confirm">ኣረጋግጽ</string>
     <string name="send_code">ኮድ ስደድ</string>
     <string name="logout_page_title">ቀልጢፍካ ትኸይድ ዲኻ?</string>
-    <string name="logout_page_body">ካብ ሕሳብ Sway ክትወጽእ ከም እትደሊ ርግጸኛ ዲኻ?</string>
+    <string name="logout_page_body">ካብ ሕሳብ Tebesa ክትወጽእ ከም እትደሊ ርግጸኛ ዲኻ?</string>
     <string name="logout_yes">እወ፡ ውጻእ</string>
     <string name="delete_page_title">ብምኻድካ ጉሂና</string>
     <string name="delete_page_body">ሕሳብካ ምድምሳስ ቀዋሚ እዩ። ርክባትካ፡ መልእኽትታትካን Tebesa Plusን ንሓዋሩ ክጠፍኡ እዮም።</string>
     <string name="delete_reason_title">ስለምንታይ ትኸይድ?</string>
-    <string name="reason_found_here">ኣብ Sway ሰብ ረኺበ</string>
+    <string name="reason_found_here">ኣብ Tebesa ሰብ ረኺበ</string>
     <string name="reason_found_else">ኣብ ካልእ ቦታ ሰብ ረኺበ</string>
     <string name="reason_fake">ብዙሓት ናይ ሓሶት መግለጺታት</string>
     <string name="reason_fresh">ሓድሽ ጅማሮ እደሊ</string>
@@ -470,9 +470,9 @@
     <string name="pay_card_step1">ብካርድ ክፈል</string>
     <string name="pay_card_step1_body">ብዶላር ኣመሪካ ኣብ ውሑስ ገጽ ክፍሊት Polar ትኸፍል፤ እቲ ገጽ ኣብ ብሮውዘርካ ይኽፈት።</string>
     <string name="pay_card_btn">%1$s ብካርድ ክፈል</string>
-    <string name="pay_card_secure">ክፍሊት ብPolar ይካየድ። Sway ሓበሬታ ካርድካ ፈጺሙ ኣይርእይን።</string>
+    <string name="pay_card_secure">ክፍሊት ብPolar ይካየድ። Tebesa ሓበሬታ ካርድካ ፈጺሙ ኣይርእይን።</string>
     <string name="pay_card_step2">ድሕሪኡ ናብዚ ተመለስ</string>
-    <string name="pay_card_step2_body">ምስ ከፈልካ ናብ Sway ተመሊስካ “ከፊለ” ጠውቕ። ክፍሊት ምስ ተረጋገጸ Tebesa Plus ነብርሆ።</string>
+    <string name="pay_card_step2_body">ምስ ከፈልካ ናብ Tebesa ተመሊስካ “ከፊለ” ጠውቕ። ክፍሊት ምስ ተረጋገጸ Tebesa Plus ነብርሆ።</string>
     <string name="pay_card_help">ምስ ክፍሊትካ ጸገም ኣሎ ዶ? ብቴሌግራም ናብ %1$s መልእኽቲ ስደድ።</string>
     <string name="pay_card_confirm">ከፊለ</string>
     <string name="pay_card_note">ክፍሊትካ ምስ ተረጋገጸ Tebesa Plus ይበርህ።</string>

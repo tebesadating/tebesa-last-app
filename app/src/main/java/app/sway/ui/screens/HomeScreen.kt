@@ -27,6 +27,8 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.MarkChatUnread
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.WorkspacePremium
@@ -69,6 +71,8 @@ fun HomeScreen(
     onNotifications: () -> Unit,
     onOpenProfile: (String) -> Unit,
     onMe: () -> Unit,
+    dark: Boolean,
+    onDark: (Boolean) -> Unit,
 ) {
     val picks = ((state.deck as? DeckState.Ready)?.cards ?: if (app.sway.data.AppConfig.LIVE) emptyList() else SampleData.profiles).take(8)
     val nearby = (state.deck as? DeckState.Ready)?.cards?.size ?: if (app.sway.data.AppConfig.LIVE) 0 else SampleData.profiles.size
@@ -85,6 +89,10 @@ fun HomeScreen(
             Column(Modifier.weight(1f)) {
                 Text(stringResource(greeting) + " ✨", style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
                 Text(state.me.name, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            IconButton(onClick = { onDark(!dark) }, modifier = Modifier.size(40.dp)) {
+                Icon(if (dark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, stringResource(if (dark) R.string.theme_light else R.string.theme_dark),
+                    tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(22.dp))
             }
             IconButton(onClick = onNotifications) {
                 Box {

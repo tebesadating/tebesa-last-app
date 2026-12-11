@@ -4,7 +4,7 @@
     <string name="back">Dib u noqo</string>
     <string name="loading_nearby">Waxaan raadinaynaa dad kuu dhow…</string>
     <string name="offline_title">Khadka kama jirtid</string>
-    <string name="offline_body">Ma aanan gaari karin Sway. Hubi xiriirkaaga oo isku day mar kale.</string>
+    <string name="offline_body">Ma aanan gaari karin Tebesa. Hubi xiriirkaaga oo isku day mar kale.</string>
     <string name="try_again">Isku day mar kale</string>
     <string name="choose_language">Dooro luqaddaada</string>
     <string name="choose_language_body">Hadhow waad ka beddeli kartaa Dejinta.</string>
@@ -20,7 +20,7 @@
     <string name="continue_email">Ku sii wad iimayl</string>
     <string name="continue_telegram">Ku sii wad Telegram</string>
     <string name="have_account">Akoon ma leedahay? Gal</string>
-    <string name="no_account">Ku cusub Sway? Samee akoon</string>
+    <string name="no_account">Ku cusub Tebesa? Samee akoon</string>
     <string name="email_signup_title">Iska diiwaangeli iimayl</string>
     <string name="email_signin_title">Ku gal iimayl</string>
     <string name="email_label">Iimayl</string>
@@ -40,7 +40,7 @@
     <string name="resend">Dib u dir koodka</string>
     <string name="demo_code_hint">Nooca tijaabada: 6 god kasta way shaqeeyaan.</string>
     <string name="perm_location_title">Daar goobta</string>
-    <string name="perm_location_body">Sway wuxuu isticmaalaa goobtaada qiyaasta ah si uu kuu tuso dadka kuu dhow. Weligeen ma muujinno goobtaada saxda ah.</string>
+    <string name="perm_location_body">Tebesa wuxuu isticmaalaa goobtaada qiyaasta ah si uu kuu tuso dadka kuu dhow. Weligeen ma muujinno goobtaada saxda ah.</string>
     <string name="perm_notif_title">La soco</string>
     <string name="perm_notif_body">Hel ogeysiis markaad is waafaqdaan ama fariin kuu timaado. Waqti kasta waad beddeli kartaa.</string>
     <string name="allow_location">Oggolow goobta</string>
@@ -50,7 +50,7 @@
     <string name="ob_name_body">Sidaas ayuu uga muuqan doonaa astaantaada. Hadhow ma beddeli kartid.</string>
     <string name="ob_name_hint">Magaca koowaad</string>
     <string name="ob_bday_title">Goorma ayaa dhalashadaadu tahay?</string>
-    <string name="ob_bday_body">Da\'daadu way u muuqan doontaa dadka. Waa inaad tahay 18 jir ama ka weyn si aad u isticmaasho Sway.</string>
+    <string name="ob_bday_body">Da\'daadu way u muuqan doontaa dadka. Waa inaad tahay 18 jir ama ka weyn si aad u isticmaasho Tebesa.</string>
     <string name="dd">MM</string>
     <string name="mm">BB</string>
     <string name="yyyy">SSSS</string>
@@ -205,7 +205,7 @@
     <string name="perk_likes">Arag cidda ku jeceshahay</string>
     <string name="perk_rewind">Dib u celi jiidistaadii ugu dambaysay</string>
     <string name="perk_global">Meel kasta ka jiid qaabka caalamiga</string>
-    <string name="plus_member">Xubin baad tahay. Mahadsanid taageeridda Sway!</string>
+    <string name="plus_member">Xubin baad tahay. Mahadsanid taageeridda Tebesa!</string>
     <string name="plus_pitch">Ka hel wax badan jiidis kasta.</string>
     <string name="most_popular">Ugu caansan</string>
     <string name="best_value">Qiimaha ugu fiican</string>
@@ -227,7 +227,7 @@
     <string name="notif_likes_body">Qaado Plus si aad u aragto cidda ay yihiin.</string>
     <string name="notif_tip_title">Talo astaan</string>
     <string name="notif_tip_body">Astaamaha leh 4 sawir ama ka badan waxay helaan is-waafaqyo badan.</string>
-    <string name="notif_welcome_title">Ku soo dhowow Sway</string>
+    <string name="notif_welcome_title">Ku soo dhowow Tebesa</string>
     <string name="notif_welcome_body">Naxariis yeelo, xiiso yeelo, adigu noqo.</string>
     <string name="notif_match_title">Is-waafaq cusub!</string>
     <string name="notif_match_body">Adiga iyo %1$s waad is jeclaateen.</string>
@@ -306,7 +306,7 @@
     <string name="interests_selected">%1$d / %2$d la doortay</string>
     <string name="next_preview">Xiga: horudhac</string>
     <string name="preview_title">Horudhac toos ah</string>
-    <string name="preview_body">Sidan ayay dadka kale kugu arki doonaan Sway.</string>
+    <string name="preview_body">Sidan ayay dadka kale kugu arki doonaan Tebesa.</string>
     <string name="preview_badge">Horudhac toos ah</string>
     <string name="preview_your_name">Magacaaga</string>
     <string name="preview_bio_placeholder">Warbixintaadu halkan ayay ka muuqan doontaa…</string>
@@ -355,7 +355,7 @@
     <string name="read_receipts">Calaamadaha akhrinta</string>
     <string name="read_receipts_body">U oggolow isku-beegyadaada inay arkaan marka aad akhrido fariimahooda.</string>
     <string name="online_status">Xaaladda khadka</string>
-    <string name="online_status_body">Tus isku-beegyada marka aad ku firfircoon tahay Sway.</string>
+    <string name="online_status_body">Tus isku-beegyada marka aad ku firfircoon tahay Tebesa.</string>
     <string name="ghost_plus_title">Habka qarsoon waa sifo Plus ah</string>
     <string name="ghost_plus_body">U cusboonaysii Tebesa Plus si aad si qarsoodi ah u baadho oo uga qarsoonaato dadka kale.</string>
     <string name="maybe_later">Laga yaabee goor dambe</string>
@@ -374,12 +374,12 @@
     <string name="confirm">Xaqiiji</string>
     <string name="send_code">Dir koodka</string>
     <string name="logout_page_title">Ma degdegaysaa inaad tagto?</string>
-    <string name="logout_page_body">Ma hubtaa inaad ka baxayso akoonkaaga Sway?</string>
+    <string name="logout_page_body">Ma hubtaa inaad ka baxayso akoonkaaga Tebesa?</string>
     <string name="logout_yes">Haa, ka bax</string>
     <string name="delete_page_title">Waan ka xumahay inaad tagayso</string>
     <string name="delete_page_body">Tirtirka akoonkaagu waa joogto. Isku-beegyadaada, fariimahaaga iyo Tebesa Plus weligood way lumi doonaan.</string>
     <string name="delete_reason_title">Maxaad u tagaysaa?</string>
-    <string name="reason_found_here">Qof ayaan ka helay Sway</string>
+    <string name="reason_found_here">Qof ayaan ka helay Tebesa</string>
     <string name="reason_found_else">Qof ayaan meel kale ka helay</string>
     <string name="reason_fake">Xog been ah oo aad u badan</string>
     <string name="reason_fresh">Waxaan rabaa bilow cusub</string>
@@ -470,9 +470,9 @@
     <string name="pay_card_step1">Ku bixi kaar</string>
     <string name="pay_card_step1_body">Waxaad ku bixin doontaa doolar Mareykan ah bogga lacag-bixinta ammaanka ah ee Polar, kaasoo ka furmaya biraawsarkaaga.</string>
     <string name="pay_card_btn">Ku bixi %1$s kaar</string>
-    <string name="pay_card_secure">Lacag-bixinta waxaa maamusha Polar. Sway weligiis ma arko xogta kaarkaaga.</string>
+    <string name="pay_card_secure">Lacag-bixinta waxaa maamusha Polar. Tebesa weligiis ma arko xogta kaarkaaga.</string>
     <string name="pay_card_step2">Kadib halkan ku soo noqo</string>
-    <string name="pay_card_step2_body">Markaad bixiso kadib, ku noqo Sway oo taabo “Waan bixiyay”. Waxaan shidi doonnaa Tebesa Plus isla marka lacag-bixinta la xaqiijiyo.</string>
+    <string name="pay_card_step2_body">Markaad bixiso kadib, ku noqo Tebesa oo taabo “Waan bixiyay”. Waxaan shidi doonnaa Tebesa Plus isla marka lacag-bixinta la xaqiijiyo.</string>
     <string name="pay_card_help">Dhibaato ma kaala soo gudubtay lacag-bixinta? U qor %1$s Telegram-ka.</string>
     <string name="pay_card_confirm">Waan bixiyay</string>
     <string name="pay_card_note">Tebesa Plus wuu shaqayn doonaa marka lacag-bixintaada la xaqiijiyo.</string>

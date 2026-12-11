@@ -6,14 +6,14 @@ import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT.parent / "deliver"
 read = lambda p: (ROOT / p).read_text(encoding="utf-8")
-brand = lambda s: re.sub(r"\bSway\b", "Tebesa", s).replace(">sway<", ">tebesa<")
+brand = lambda s: re.sub(r"\bSway\b", "Tebesa", s)
 
 def swap(s, a, b):
     assert a in s, "not found: " + a[:80]
     return s.replace(a, b)
 
 s = read("preview/index.html")
-s = swap(s, "<title>Sway · sign-up preview</title>", "<title>Tebesa</title>\n<script src=\"https://telegram.org/js/telegram-web-app.js\"></script>")
+s = swap(s, "<title>Tebesa · sign-up preview</title>", "<title>Tebesa</title>\n<script src=\"https://telegram.org/js/telegram-web-app.js\"></script>")
 s = swap(s, 'content="width=device-width, initial-scale=1"', 'content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"')
 s = swap(s, "</style>", """
   /* ---- Telegram: the app fills the whole screen ---- */
@@ -86,7 +86,9 @@ render();
 if (!langChosen) openLanguages();
 </script>""" + s[i + len("render();\n</script>"):]
 
+splash = read("tools/splash.html")
 for name, html in (("telegram-bot", s), ("desktop-app", read("web/index.html"))):
     d = OUT / name; d.mkdir(parents=True, exist_ok=True)
-    (d / "index.html").write_bytes(brand(html).encode("utf-8"))
+    html = swap(brand(html), "<body>", "<body>\n" + splash)
+    (d / "index.html").write_bytes(html.encode("utf-8"))
     print(name, (d / "index.html").stat().st_size)

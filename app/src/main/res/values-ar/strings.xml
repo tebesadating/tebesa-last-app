@@ -4,7 +4,7 @@
     <string name="back">رجوع</string>
     <string name="loading_nearby">جارٍ البحث عن أشخاص بالقرب منك…</string>
     <string name="offline_title">أنت غير متصل</string>
-    <string name="offline_body">تعذّر الوصول إلى Sway. تحقّق من اتصالك وحاول مرة أخرى.</string>
+    <string name="offline_body">تعذّر الوصول إلى Tebesa. تحقّق من اتصالك وحاول مرة أخرى.</string>
     <string name="try_again">حاول مرة أخرى</string>
     <string name="choose_language">اختر لغتك</string>
     <string name="choose_language_body">يمكنك تغيير ذلك لاحقًا من الإعدادات.</string>
@@ -20,7 +20,7 @@
     <string name="continue_email">المتابعة بالبريد الإلكتروني</string>
     <string name="continue_telegram">المتابعة عبر تيليجرام</string>
     <string name="have_account">لديك حساب؟ سجّل الدخول</string>
-    <string name="no_account">جديد على Sway؟ أنشئ حسابًا</string>
+    <string name="no_account">جديد على Tebesa؟ أنشئ حسابًا</string>
     <string name="email_signup_title">التسجيل بالبريد الإلكتروني</string>
     <string name="email_signin_title">تسجيل الدخول بالبريد الإلكتروني</string>
     <string name="email_label">البريد الإلكتروني</string>
@@ -40,7 +40,7 @@
     <string name="resend">إعادة إرسال الرمز</string>
     <string name="demo_code_hint">نسخة تجريبية: أي 6 أرقام تعمل.</string>
     <string name="perm_location_title">تفعيل الموقع</string>
-    <string name="perm_location_body">يستخدم Sway موقعك التقريبي لعرض الأشخاص القريبين. لا نعرض موقعك الدقيق أبدًا.</string>
+    <string name="perm_location_body">يستخدم Tebesa موقعك التقريبي لعرض الأشخاص القريبين. لا نعرض موقعك الدقيق أبدًا.</string>
     <string name="perm_notif_title">ابقَ على اطّلاع</string>
     <string name="perm_notif_body">احصل على إشعار عند حدوث تطابق أو وصول رسالة. يمكنك تغيير ذلك في أي وقت.</string>
     <string name="allow_location">السماح بالموقع</string>
@@ -50,7 +50,7 @@
     <string name="ob_name_body">هكذا سيظهر في ملفك الشخصي. لا يمكنك تغييره لاحقًا.</string>
     <string name="ob_name_hint">الاسم الأول</string>
     <string name="ob_bday_title">متى تاريخ ميلادك؟</string>
-    <string name="ob_bday_body">سيكون عمرك ظاهرًا للجميع. يجب أن يكون عمرك 18 عامًا أو أكثر لاستخدام Sway.</string>
+    <string name="ob_bday_body">سيكون عمرك ظاهرًا للجميع. يجب أن يكون عمرك 18 عامًا أو أكثر لاستخدام Tebesa.</string>
     <string name="dd">يوم</string>
     <string name="mm">شهر</string>
     <string name="yyyy">سنة</string>
@@ -205,7 +205,7 @@
     <string name="perk_likes">شاهد من أُعجب بك</string>
     <string name="perk_rewind">تراجع عن آخر سحب</string>
     <string name="perk_global">اسحب من أي مكان بالوضع العالمي</string>
-    <string name="plus_member">أنت عضو. شكرًا لدعمك Sway!</string>
+    <string name="plus_member">أنت عضو. شكرًا لدعمك Tebesa!</string>
     <string name="plus_pitch">احصل على المزيد من كل سحبة.</string>
     <string name="most_popular">الأكثر شيوعًا</string>
     <string name="best_value">أفضل قيمة</string>
@@ -227,7 +227,7 @@
     <string name="notif_likes_body">اشترك في Plus لترى من هم.</string>
     <string name="notif_tip_title">نصيحة للملف الشخصي</string>
     <string name="notif_tip_body">الملفات التي تحتوي على 4 صور أو أكثر تحصل على تطابقات أكثر.</string>
-    <string name="notif_welcome_title">مرحبًا بك في Sway</string>
+    <string name="notif_welcome_title">مرحبًا بك في Tebesa</string>
     <string name="notif_welcome_body">كن لطيفًا، كن فضوليًا، كن على طبيعتك.</string>
     <string name="notif_match_title">تطابق جديد!</string>
     <string name="notif_match_body">أنت و%1$s أُعجبتما ببعضكما.</string>
@@ -306,7 +306,7 @@
     <string name="interests_selected">تم اختيار %1$d من %2$d</string>
     <string name="next_preview">التالي: المعاينة</string>
     <string name="preview_title">معاينة مباشرة</string>
-    <string name="preview_body">هكذا سيراك الآخرون على Sway.</string>
+    <string name="preview_body">هكذا سيراك الآخرون على Tebesa.</string>
     <string name="preview_badge">معاينة مباشرة</string>
     <string name="preview_your_name">اسمك</string>
     <string name="preview_bio_placeholder">ستظهر نبذتك هنا…</string>
@@ -355,7 +355,7 @@
     <string name="read_receipts">إشعارات القراءة</string>
     <string name="read_receipts_body">اسمح لمن توافقت معهم بمعرفة متى قرأت رسائلهم.</string>
     <string name="online_status">حالة الاتصال</string>
-    <string name="online_status_body">أظهر لمن توافقت معهم متى تكون نشطًا على Sway.</string>
+    <string name="online_status_body">أظهر لمن توافقت معهم متى تكون نشطًا على Tebesa.</string>
     <string name="ghost_plus_title">وضع التخفي ميزة في Plus</string>
     <string name="ghost_plus_body">رقِّ إلى Tebesa Plus لتتصفح بخصوصية وتبقى مخفيًا عن الآخرين.</string>
     <string name="maybe_later">ربما لاحقًا</string>
@@ -374,12 +374,12 @@
     <string name="confirm">تأكيد</string>
     <string name="send_code">إرسال الرمز</string>
     <string name="logout_page_title">هل ستغادر بهذه السرعة؟</string>
-    <string name="logout_page_body">هل أنت متأكد أنك تريد تسجيل الخروج من حساب Sway؟</string>
+    <string name="logout_page_body">هل أنت متأكد أنك تريد تسجيل الخروج من حساب Tebesa؟</string>
     <string name="logout_yes">نعم، سجّل الخروج</string>
     <string name="delete_page_title">يؤسفنا رحيلك</string>
     <string name="delete_page_body">حذف حسابك نهائي. ستفقد توافقاتك ورسائلك واشتراك Tebesa Plus إلى الأبد.</string>
     <string name="delete_reason_title">لماذا تغادر؟</string>
-    <string name="reason_found_here">وجدت شخصًا على Sway</string>
+    <string name="reason_found_here">وجدت شخصًا على Tebesa</string>
     <string name="reason_found_else">وجدت شخصًا في مكان آخر</string>
     <string name="reason_fake">الكثير من الملفات المزيفة</string>
     <string name="reason_fresh">أريد بداية جديدة</string>
@@ -470,9 +470,9 @@
     <string name="pay_card_step1">ادفع بالبطاقة</string>
     <string name="pay_card_step1_body">ستدفع بالدولار الأمريكي في صفحة الدفع الآمنة من Polar، وتُفتح في متصفحك.</string>
     <string name="pay_card_btn">ادفع %1$s بالبطاقة</string>
-    <string name="pay_card_secure">تتم معالجة الدفع عبر Polar. لا يرى Sway بيانات بطاقتك أبدًا.</string>
+    <string name="pay_card_secure">تتم معالجة الدفع عبر Polar. لا يرى Tebesa بيانات بطاقتك أبدًا.</string>
     <string name="pay_card_step2">ثم عُد إلى هنا</string>
-    <string name="pay_card_step2_body">بعد الدفع، ارجع إلى Sway واضغط «لقد دفعت». سنفعّل Tebesa Plus فور تأكيد الدفع.</string>
+    <string name="pay_card_step2_body">بعد الدفع، ارجع إلى Tebesa واضغط «لقد دفعت». سنفعّل Tebesa Plus فور تأكيد الدفع.</string>
     <string name="pay_card_help">مشكلة في الدفع؟ راسل %1$s على تيليجرام.</string>
     <string name="pay_card_confirm">لقد دفعت</string>
     <string name="pay_card_note">يتم تفعيل Tebesa Plus بعد تأكيد دفعتك.</string>
