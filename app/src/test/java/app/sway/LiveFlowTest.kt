@@ -46,6 +46,7 @@ class LiveFlowTest {
 
     private fun answer(path: String, b: JSONObject): Pair<Int, JSONObject> {
         if (path.endsWith("/auth/v1/otp")) return 200 to JSONObject()
+        if (path.endsWith("/tebesa-location")) return if (b.optString("session") == session) 200 to JSONObject().put("ok", true) else 401 to JSONObject()
         if (path.endsWith("/auth/v1/verify")) return if (b.optString("token") == "123456") 200 to JSONObject().put("access_token", "tok") else 400 to JSONObject()
         val a = b.optString("action")
         if (a == "email_login") return 200 to JSONObject().put("ok", true).put("session", session)
@@ -62,7 +63,8 @@ class LiveFlowTest {
             "rapid-processor" to "matches" -> JSONObject().put("matches", JSONArray().put(prof(1, "Abel, 28")))
             "rapid-processor" to "notifications" -> JSONObject().put("items", JSONArray().put(JSONObject().put("id", 1).put("type", "match").put("text", "New match with Abel").put("read", false).put("at", "2026-12-10T10:00:00Z")))
             "rapid-processor" to "likes" -> JSONObject().put("locked", true).put("count", 2)
-            "rapid-processor" to "discover" -> JSONObject().put("profiles", JSONArray().put(prof(3, "Selam, 24")).put(prof(4, "Liya, 27")))
+            "rapid-processor" to "discover" -> JSONObject().put("profiles", JSONArray().put(prof(3, "Selam, 24")).put(prof(4, "Liya, 27"))
+                .put(prof(5, "Far, 30").put("distance", "90 km away")).put(prof(6, "NoLoc, 29").put("distance", "Addis Ababa")))
             "rapid-processor" to "swipe" -> JSONObject().put("ok", true).put("matched", b.optString("target") == uid(3))
             "tebesa-chat" to "inbox" -> JSONObject().put("threads", JSONObject().put(uid(1), JSONObject().put("last", "selam").put("lastAt", "2026-12-10T10:00:00Z").put("lastFromMe", false).put("unread", 1))).put("peers", JSONObject())
             "tebesa-chat" to "history" -> JSONObject().put("messages", JSONArray().put(JSONObject().put("id", "m1").put("from", "them").put("text", "selam").put("ts", "2026-12-10T10:00:00Z").put("read", false)))
@@ -101,7 +103,7 @@ class LiveFlowTest {
         assertTrue(s.onboarded); assertEquals("Hana", s.me.name); assertEquals("muslim", s.me.religion); assertEquals("dire_dawa", s.me.region)
         assertEquals("gender_woman", s.me.gender); assertEquals(listOf("https://x/me.jpg"), Photos.urls(s.me.seed))
         assertEquals("Abel", s.matches.single().profile.name)
-        assertEquals(listOf("Selam", "Liya"), (s.deck as DeckState.Ready).cards.map { it.name })
+        assertEquals(listOf("Selam", "Liya", "Far", "NoLoc"), (s.deck as DeckState.Ready).cards.map { it.name })
         assertEquals("New match with Abel", s.notifications.single().text)
         assertEquals(2, s.likesYou.size); assertEquals("selam", s.conversations[uid(1)]!!.last().text)
         assertTrue("no demo people", s.matches.none { it.profile.id.startsWith("p") })
@@ -152,5 +154,27 @@ class LiveFlowTest {
         assertEquals("Amhara Region", u.getString("city")); assertEquals("1998-07-04", u.getString("dob")); assertEquals("Meron", u.getString("name"))
         assertEquals(listOf("https://x/a.jpg", "https://x/b.jpg"), (0 until p.getJSONArray("photos").length()).map { p.getJSONArray("photos").getString(it) })
         assertTrue(vm.state.value.onboarded)
+    }
+
+    @Test fun distanceSharesARoughLocationAndFilters() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        shadowOf(app).grantPermissions(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        val lm = app.getSystemService(android.content.Context.LOCATION_SERVICE) as android.location.LocationManager
+        shadowOf(lm).setProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER, true)
+        shadowOf(lm).simulateLocation(android.location.Location(android.location.LocationManager.NETWORK_PROVIDER).apply {
+            latitude = 9.0312; longitude = 38.7469; time = System.currentTimeMillis() })
+        LiveApi.init(app); LiveApi.session = session; LiveApi.localSet("loc_on", null)
+        val vm = AppViewModel(app)
+        settle(4000) { vm.state.value.deck is DeckState.Ready && vm.state.value.onboarded }
+        vm.updateSettings { it.copy(useLocation = true, maxDistanceKm = 50f) }
+        settle(4000) { calls.any { it.optString("_path").endsWith("/tebesa-location") } && (vm.state.value.deck as? DeckState.Ready)?.cards?.size == 3 }
+        val set = calls.last { it.optString("_path").endsWith("/tebesa-location") }
+        assertEquals("set", set.optString("action")); assertEquals(session, set.optString("session")); assertEquals(9.0312, set.optDouble("lat"), 1e-6)
+        assertEquals(listOf("Selam", "Liya", "NoLoc"), (vm.state.value.deck as DeckState.Ready).cards.map { it.name })   // 90 km is outside 0-50
+        assertNull(vm.state.value.notice)
+        vm.updateSettings { it.copy(useLocation = false) }
+        settle(3000) { calls.last { it.optString("_path").endsWith("/tebesa-location") }.optString("action") == "clear" && (vm.state.value.deck as? DeckState.Ready)?.cards?.size == 4 }
+        assertEquals("clear", calls.last { it.optString("_path").endsWith("/tebesa-location") }.optString("action"))
+        assertEquals(4, (vm.state.value.deck as DeckState.Ready).cards.size)
     }
 }

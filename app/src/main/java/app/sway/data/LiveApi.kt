@@ -130,6 +130,37 @@ object LiveApi {
     }
     private fun sha256(s: String) = MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
 
+    // ---- location (new function tebesa-location; takes the gateway session directly) ----
+    /** Saves a rough position. Returns null when saved, otherwise a message. */
+    suspend fun sendLocation(lat: Double, lng: Double): String? {
+        val (code, j) = post("$SB_URL/functions/v1/tebesa-location", JSONObject().put("action", "set").put("session", session ?: "").put("lat", lat).put("lng", lng))
+        if (code == 401) { session = null; onSignedOut?.invoke(); return "Please sign in again." }
+        return when { code in 200..299 -> null; code == 404 -> "Distance is not switched on on the server yet."; else -> errorText(ApiError(j.optString("error").ifBlank { "http_$code" })) }
+    }
+    suspend fun clearLocation() { runCatching { post("$SB_URL/functions/v1/tebesa-location", JSONObject().put("action", "clear").put("session", session ?: "")) } }
+    /** The phone's last known rough position (network first), or null when location is off. Needs ACCESS_COARSE_LOCATION. */
+    @android.annotation.SuppressLint("MissingPermission")
+    suspend fun phoneLocation(): Pair<Double, Double>? = withContext(Dispatchers.Main) {
+        val lm = appContext.getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
+        if (androidx.core.content.ContextCompat.checkSelfPermission(appContext, android.Manifest.permission.ACCESS_COARSE_LOCATION) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED) return@withContext null
+        val providers = listOf(android.location.LocationManager.NETWORK_PROVIDER, android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.PASSIVE_PROVIDER)
+            .filter { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
+        val recent = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+            .filter { System.currentTimeMillis() - it.time < 6 * 3600_000 }.maxByOrNull { it.time }
+        if (recent != null) return@withContext recent.latitude to recent.longitude
+        val provider = providers.firstOrNull() ?: return@withContext null
+        if (android.os.Build.VERSION.SDK_INT < 30) {
+            return@withContext providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }?.let { it.latitude to it.longitude }
+        }
+        kotlinx.coroutines.withTimeoutOrNull(15_000) {
+            kotlinx.coroutines.suspendCancellableCoroutine<Pair<Double, Double>?> { cont ->
+                val cancel = android.os.CancellationSignal(); cont.invokeOnCancellation { cancel.cancel() }
+                lm.getCurrentLocation(provider, cancel, appContext.mainExecutor) { loc -> if (cont.isActive) cont.resumeWith(Result.success(loc?.let { it.latitude to it.longitude })) }
+            }
+        }
+    }
+
     // ---- photos ------------------------------------------------------------------------------
     /** Shrinks a picked photo and uploads it (tebesa-photos). Returns the photo's link. */
     suspend fun uploadPhoto(uri: Uri): String = withContext(Dispatchers.IO) {

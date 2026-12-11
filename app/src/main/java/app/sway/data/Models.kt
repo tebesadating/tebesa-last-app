@@ -81,6 +81,9 @@ data class DiscoverySettings(
     val onlyVerified: Boolean = false,
     val region: String? = null,           // EthiopiaRegion code, null = all regions
     val religions: Set<String> = emptySet(), // Religion codes, empty = every religion
+    // Live: share a rough location (about 1 km) and keep people between min and max km (160 = no limit).
+    val useLocation: Boolean = false,
+    val minDistanceKm: Float = 0f,
 )
 
 data class NotificationPrefs(

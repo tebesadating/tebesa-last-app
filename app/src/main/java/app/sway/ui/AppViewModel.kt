@@ -61,7 +61,7 @@ data class UiState(
     val pendingMatch: Profile? = null,
     val premium: Boolean = false,
     val stars: Int = if (AppConfig.LIVE) 0 else 3,          // super likes are not on the server yet
-    val settings: DiscoverySettings = DiscoverySettings(),
+    val settings: DiscoverySettings = if (AppConfig.LIVE) DiscoverySettings(maxDistanceKm = 160f) else DiscoverySettings(),
     val notificationPrefs: NotificationPrefs = NotificationPrefs(),
     val notifications: List<AppNotification> = if (AppConfig.LIVE) emptyList() else initialNotifications(),
     val simulateOffline: Boolean = false,
@@ -211,6 +211,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
     private fun afterSignIn() {
         loadDeck(); refresh(); loadBlocked()
+        // Location on: refresh the saved (rough) position at most every 6 hours.
+        if (_state.value.settings.useLocation && System.currentTimeMillis() - (LiveApi.localGet("loc_at")?.toLongOrNull() ?: 0L) > 6 * 3600_000L)
+            viewModelScope.launch { if (sendLocation()) loadDeck() }
         refreshJob?.cancel()
         refreshJob = viewModelScope.launch { while (isActive) { delay(20_000); refresh() } }
     }
@@ -304,8 +307,40 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return when { m < 1 -> "now"; m < 60 -> "${m}m"; m < 1440 -> "${m / 60}h"; else -> "${m / 1440}d" }
     }
     private fun loadLocalPrefs() {
-        _state.update { it.copy(readReceipts = LiveApi.localGet("receipts") != "0", onlineStatus = LiveApi.localGet("online") != "0", linkedEmail = LiveApi.localGet("email")) }
+        _state.update { it.copy(readReceipts = LiveApi.localGet("receipts") != "0", onlineStatus = LiveApi.localGet("online") != "0", linkedEmail = LiveApi.localGet("email"),
+            settings = it.settings.copy(useLocation = LiveApi.localGet("loc_on") == "1",
+                minDistanceKm = LiveApi.localGet("km_min")?.toFloatOrNull() ?: 0f, maxDistanceKm = LiveApi.localGet("km_max")?.toFloatOrNull() ?: 160f)) }
     }
+
+    // --- Live: distance ---------------------------------------------------------------------
+    /** Keeps people inside the chosen distance. People without a location (no km) are still shown, with their city. */
+    private fun kmOk(p: Profile): Boolean {
+        val s = _state.value.settings
+        if (!s.useLocation || p.distanceKm < 0) return true
+        return p.distanceKm >= s.minDistanceKm.toInt() && (s.maxDistanceKm >= 160f || p.distanceKm <= s.maxDistanceKm.toInt())
+    }
+    private var distanceJob: Job? = null
+    /** Sends the phone's rough position to tebesa-location. Returns false (and shows why) when it can't. */
+    private suspend fun sendLocation(): Boolean {
+        val pos = runCatching { LiveApi.phoneLocation() }.getOrNull()
+        if (pos == null) { _state.update { it.copy(notice = "Location is off or not allowed. Turn on location for Tebesa in your phone settings, then try again.") }; return false }
+        val msg = runCatching { LiveApi.sendLocation(pos.first, pos.second) }.getOrElse { LiveApi.errorText(it) }
+        if (msg != null) { _state.update { it.copy(notice = msg) }; return false }
+        LiveApi.localSet("loc_at", System.currentTimeMillis().toString()); return true
+    }
+    private fun distanceChanged(before: DiscoverySettings, now: DiscoverySettings) {
+        LiveApi.localSet("loc_on", if (now.useLocation) "1" else "0")
+        LiveApi.localSet("km_min", now.minDistanceKm.toString()); LiveApi.localSet("km_max", now.maxDistanceKm.toString())
+        distanceJob?.cancel()
+        distanceJob = viewModelScope.launch {
+            if (now.useLocation && !before.useLocation) {
+                if (!sendLocation()) { _state.update { it.copy(settings = it.settings.copy(useLocation = false)) }; LiveApi.localSet("loc_on", "0"); return@launch }
+            } else if (!now.useLocation && before.useLocation) { LiveApi.clearLocation(); LiveApi.localSet("loc_at", null) }
+            delay(400); loadDeck()
+        }
+    }
+    /** Called when the person allowed location on the permission screen. */
+    fun locationAllowed() { if (live && !_state.value.settings.useLocation) updateSettings { it.copy(useLocation = true) } }
     private fun saveLocalPrefs() {
         val s = _state.value
         LiveApi.localSet("receipts", if (s.readReceipts) "1" else "0"); LiveApi.localSet("online", if (s.onlineStatus) "1" else "0")
@@ -319,7 +354,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (live) {
                 runCatching { LiveApi.app("discover", JSONObject().put("filters", filters())) }
                     .onSuccess { out ->
-                        val cards = out.optJSONArray("profiles").objects().map { People.from(it) }
+                        val cards = out.optJSONArray("profiles").objects().map { People.from(it) }.filter(::kmOk)
                         _state.update { it.copy(deck = DeckState.Ready(cards)) }
                         if (out.optBoolean("limitReached")) _state.update { it.copy(notice = "You've used today's free swipes. Come back tomorrow, or get Tebesa Plus for unlimited likes.") }
                     }
@@ -367,7 +402,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (live && ((_state.value.deck as? DeckState.Ready)?.cards?.size ?: 0) < 3) {
                 runCatching { LiveApi.app("discover", JSONObject().put("filters", filters())) }.onSuccess { out ->
                     _state.update { st -> val have = (st.deck as? DeckState.Ready)?.cards.orEmpty(); val ids = have.map { it.id }.toSet()
-                        st.copy(deck = DeckState.Ready(have + out.optJSONArray("profiles").objects().map { People.from(it) }.filterNot { it.id in ids || it.id == profile.id })) }
+                        st.copy(deck = DeckState.Ready(have + out.optJSONArray("profiles").objects().map { People.from(it) }.filter(::kmOk).filterNot { it.id in ids || it.id == profile.id })) }
                 }
             }
         }
@@ -493,6 +528,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun updateSettings(transform: (DiscoverySettings) -> DiscoverySettings) {
         val before = _state.value.settings
         _state.update { it.copy(settings = transform(it.settings)) }
+        val now = _state.value.settings
+        if (live && (before.useLocation != now.useLocation || before.minDistanceKm != now.minDistanceKm || before.maxDistanceKm != now.maxDistanceKm)) distanceChanged(before, now)
         // "Show me" is saved on the profile on the server.
         if (live && before.showMe != _state.value.settings.showMe && _state.value.onboarded)
             viewModelScope.launch { runCatching { saveProfile(_state.value.me) }.onFailure { notice(it) } }

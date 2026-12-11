@@ -165,7 +165,7 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
             composable(Routes.Permission) { e ->
                 val kind = e.arguments?.getString("kind").orEmpty()
                 val next = { if (kind == "location") nav.navigate("permission/notifications") else nav.navigate(Routes.Main) { popUpTo(0) } }
-                PermissionRequest(kind, next)
+                PermissionRequest(kind, next, onGranted = { if (kind == "location") vm.locationAllowed() })
             }
             composable(Routes.Main, enterTransition = { fadeIn(tween(350)) }) { MainScreen(state, vm, nav) }
             composable(Routes.Chat) { e ->
@@ -249,9 +249,9 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
 }
 
 @Composable
-private fun PermissionRequest(kind: String, next: () -> Unit) {
+private fun PermissionRequest(kind: String, next: () -> Unit, onGranted: () -> Unit = {}) {
     val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { next() }
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> if (granted) onGranted(); next() }
     PermissionScreen(kind, onAllow = {
         val perm = if (kind == "location") android.Manifest.permission.ACCESS_COARSE_LOCATION
         else if (android.os.Build.VERSION.SDK_INT >= 33) android.Manifest.permission.POST_NOTIFICATIONS else null

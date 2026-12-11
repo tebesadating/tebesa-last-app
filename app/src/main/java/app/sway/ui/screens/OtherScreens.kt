@@ -300,7 +300,8 @@ private fun DiscoveryControls(s: DiscoverySettings, onUpdate: ((DiscoverySetting
             }
         }
         HorizontalDivider(color = LocalSwayExtras.current.line)
-        Column(Modifier.padding(16.dp)) {
+        if (app.sway.data.AppConfig.LIVE) LiveDistanceControls(s, onUpdate, sliderColors)
+        else Column(Modifier.padding(16.dp)) {
             Row { Text(stringResource(R.string.max_distance), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall); Text(if (s.global) stringResource(R.string.global) else stringResource(R.string.km, s.maxDistanceKm.toInt()), color = LocalSwayExtras.current.muted) }
             Slider(s.maxDistanceKm, { v -> onUpdate { it.copy(maxDistanceKm = v) } }, valueRange = 1f..160f, enabled = !s.global, colors = sliderColors)
         }
@@ -486,6 +487,39 @@ fun NotificationsScreen(items: List<AppNotification>, onBack: () -> Unit, onSeen
                     Text(n.timeLabel, style = MaterialTheme.typography.labelSmall, color = LocalSwayExtras.current.muted)
                 }
             }
+        }
+    }
+}
+
+/**
+ * Live: "Use my location" + lowest / highest distance. Only a rough position (about 1 km) is saved on the server,
+ * and other people only ever see "N km away". People without a location are still shown, with their city.
+ */
+@Composable
+private fun LiveDistanceControls(s: DiscoverySettings, onUpdate: ((DiscoverySettings) -> DiscoverySettings) -> Unit, sliderColors: androidx.compose.material3.SliderColors) {
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> if (granted) onUpdate { it.copy(useLocation = true) } }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Column(Modifier.padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Use my location", style = MaterialTheme.typography.titleSmall)
+                Text("Shows how far people are and lets you choose a distance. Only a rough area (about 1 km) is saved, never your exact spot.",
+                    style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
+            }
+            androidx.compose.material3.Switch(s.useLocation, { on ->
+                if (!on) onUpdate { it.copy(useLocation = false) }
+                else if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) ==
+                    android.content.pm.PackageManager.PERMISSION_GRANTED) onUpdate { it.copy(useLocation = true) }
+                else ask.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+            })
+        }
+        if (s.useLocation) {
+            Spacer(Modifier.height(12.dp))
+            Row { Text(stringResource(R.string.max_distance), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                Text("${s.minDistanceKm.toInt()} – ${if (s.maxDistanceKm >= 160f) "160+" else s.maxDistanceKm.toInt().toString()} km", color = LocalSwayExtras.current.muted) }
+            RangeSlider(s.minDistanceKm..s.maxDistanceKm, { r -> onUpdate { it.copy(minDistanceKm = r.start, maxDistanceKm = r.endInclusive) } }, valueRange = 0f..160f, colors = sliderColors)
+            Text("People who haven't shared their location are still shown, with their city.", style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
         }
     }
 }
