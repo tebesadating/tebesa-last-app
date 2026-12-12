@@ -187,6 +187,16 @@ object LiveApi {
     /** Server plan ids for the app's plans. */
     val PLAN = mapOf("day" to "daily", "week" to "weekly", "month" to "monthly")
 
+    /**
+     * Card (Polar): a personal checkout link from the tebesa-polar function (it carries this account's reference,
+     * so Polar's webhook can turn Plus on by itself). Null when the function can't be reached: the app then uses the
+     * plain Polar link and the receipt upload.
+     */
+    suspend fun polarCheckout(planId: String): String? = runCatching {
+        val (code, j) = post("$SB_URL/functions/v1/tebesa-polar", JSONObject().put("action", "checkout").put("plan", planId).put("session", session ?: ""), timeoutMs = 15000)
+        if (code in 200..299) j.optString("url").takeIf { it.startsWith("https://") } else null
+    }.getOrNull()
+
     /** Sends a Telebirr or card receipt for the team to check (rapid-processor "receipt"). */
     suspend fun submitReceipt(planId: String, uri: Uri) = withContext(Dispatchers.IO) {
         val image = jpegDataUrl(uri, 1400, 85)

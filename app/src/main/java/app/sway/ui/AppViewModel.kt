@@ -269,9 +269,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (status != null) {
                     val gold = status.optBoolean("gold")
                     // A receipt under review shows as "Receipt sent"; approved -> Plus, rejected -> back to the plans.
+                    val p = s.pendingPayment
                     val pending = when {
                         gold -> null
-                        status.optBoolean("pending_receipt") -> s.pendingPayment ?: PendingPayment("week", PayMethod.Telebirr)
+                        status.optBoolean("pending_receipt") -> p ?: PendingPayment("week", PayMethod.Telebirr)
+                        // A card payment through the automatic link waits for Polar's webhook (up to 15 minutes).
+                        p != null && p.method == PayMethod.Card && p.receipt == null && System.currentTimeMillis() - p.submittedAt < 15 * 60_000 -> p
                         else -> null
                     }
                     s = s.copy(premium = gold, ghostMode = status.optBoolean("ghost_mode"), pendingPayment = pending)
@@ -572,8 +575,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Card (Polar), demo only: "I've paid" simulates the confirmation. Live card payments send a receipt instead. */
-    fun confirmCardPayment(planId: String) { if (!live) startPending(PendingPayment(planId, PayMethod.Card)) }
+    /** Card (Polar), live: the personal checkout link, or null (then the receipt upload is used). */
+    suspend fun polarCheckoutUrl(planId: String): String? = if (live) LiveApi.polarCheckout(planId) else null
+
+    /**
+     * Card (Polar), "I've paid". Demo: the confirmation is simulated. Live (automatic link): shows "Checking your
+     * payment" and asks the server for Plus every few seconds for about two minutes; Polar's webhook turns it on.
+     */
+    fun confirmCardPayment(planId: String) {
+        if (!live) { startPending(PendingPayment(planId, PayMethod.Card)); return }
+        val pay = PendingPayment(planId, PayMethod.Card)
+        _state.update { it.copy(pendingPayment = pay) }
+        viewModelScope.launch {
+            repeat(40) {
+                val st = runCatching { LiveApi.app("status") }.getOrNull()
+                if (st?.optBoolean("gold") == true) { _state.update { it.copy(premium = true, pendingPayment = null) }; return@launch }
+                delay(3000)
+            }
+        }
+    }
 
     private fun startPending(payment: PendingPayment) {
         _state.update { it.copy(pendingPayment = payment) }

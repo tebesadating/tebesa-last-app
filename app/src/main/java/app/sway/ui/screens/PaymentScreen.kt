@@ -97,10 +97,16 @@ fun PaymentScreen(
     onCardReceipt: (Uri) -> Unit = {},   // Card (Polar), live: the receipt screenshot goes to the team
     cardNeedsReceipt: Boolean = false,   // live: card payments are checked from a receipt (Polar isn't linked to the server)
     busy: Boolean = false,               // a receipt is uploading
+    cardCheckout: suspend (String) -> String? = { null },   // live: personal Polar link (Plus turns on by itself)
 ) {
     var method by remember { mutableStateOf(pending?.method ?: PayMethod.Telebirr) }
     var receipt by remember { mutableStateOf<Uri?>(null) }
     var cardOpened by remember { mutableStateOf(false) }
+    // Live card payments: true = personal link (automatic), false = plain link + receipt upload, null = not opened yet.
+    var polarAuto by remember { mutableStateOf<Boolean?>(null) }
+    var polarUrl by remember(plan.id) { mutableStateOf<String?>(null) }
+    LaunchedEffect(plan.id, cardNeedsReceipt) { if (cardNeedsReceipt) polarUrl = cardCheckout(plan.id) }   // fetched early, so the tap opens at once
+    val receiptCard = cardNeedsReceipt && polarAuto == false
     val uriHandler = LocalUriHandler.current
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) receipt = uri }
     val openPicker = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
@@ -108,7 +114,7 @@ fun PaymentScreen(
     val price = if (isCard) plan.priceUsd else stringResource(R.string.birr_amount, plan.priceBirr)
     val period = stringResource(plan.periodRes)
     val sent = pending != null || premium
-    val cardPending = pending?.method == PayMethod.Card && !cardNeedsReceipt
+    val cardPending = pending?.method == PayMethod.Card && pending.receipt == null
 
     // Upload-the-receipt step: Telebirr, and card payments in live mode.
     val ReceiptStep: @Composable (Int, Int) -> Unit = { titleRes, bodyRes ->
@@ -201,12 +207,17 @@ fun PaymentScreen(
                     StepCard(1, stringResource(R.string.pay_card_step1), Icons.Rounded.CreditCard) {
                         Text(stringResource(R.string.pay_card_step1_body), style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
                         Spacer(Modifier.height(14.dp))
-                        GradientButton(stringResource(R.string.pay_card_btn, plan.priceUsd), { cardOpened = true; runCatching { uriHandler.openUri(plan.polarUrl) } })
+                        GradientButton(stringResource(R.string.pay_card_btn, plan.priceUsd), {
+                            cardOpened = true
+                            val personal = polarUrl
+                            if (cardNeedsReceipt) polarAuto = personal != null
+                            runCatching { uriHandler.openUri(personal ?: plan.polarUrl) }
+                        })
                         Spacer(Modifier.height(10.dp))
                         Text(stringResource(R.string.pay_card_secure), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted,
                             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     }
-                    if (cardNeedsReceipt) ReceiptStep(R.string.pay_card_step2_live, R.string.pay_card_step2_live_body)
+                    if (receiptCard) ReceiptStep(R.string.pay_card_step2_live, R.string.pay_card_step2_live_body)
                     else StepCard(2, stringResource(R.string.pay_card_step2), Icons.Rounded.CheckCircle) {
                         Text(stringResource(R.string.pay_card_step2_body), style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
                     }
@@ -243,7 +254,7 @@ fun PaymentScreen(
             }
         }
         if (!sent) Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 20.dp, top = 8.dp)) {
-            if (isCard && cardNeedsReceipt) {
+            if (isCard && receiptCard) {
                 GradientButton(stringResource(R.string.pay_submit), { receipt?.let(onCardReceipt) }, enabled = receipt != null && !busy)
                 Text(stringResource(R.string.pay_note), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted,
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))

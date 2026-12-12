@@ -240,6 +240,7 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
                     onSubmit = { uri -> vm.submitTelebirrReceipt(plan.id, uri) },
                     onCardReceipt = { uri -> vm.submitCardReceipt(plan.id, uri) },
                     cardNeedsReceipt = app.sway.data.AppConfig.LIVE, busy = state.paying,
+                    cardCheckout = { vm.polarCheckoutUrl(it) },
                     onCardPaid = { vm.confirmCardPayment(plan.id) },
                     onDone = { nav.popBackStack(Routes.Main, false) })
             }

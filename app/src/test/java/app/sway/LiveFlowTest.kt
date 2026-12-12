@@ -41,6 +41,7 @@ class LiveFlowTest {
     private var saved: JSONObject? = null
     private var receiptPending = false
     private var gold = false
+    private var polarUp = true
     private val session = "c".repeat(64)
     private val uid = { i: Int -> "11111111-1111-1111-1111-11111111111$i" }
     private fun prof(i: Int, name: String) = JSONObject().put("id", uid(i)).put("name", name).put("distance", "3 km away").put("job", "Addis Ababa")
@@ -48,6 +49,11 @@ class LiveFlowTest {
 
     private fun answer(path: String, b: JSONObject): Pair<Int, JSONObject> {
         if (path.endsWith("/auth/v1/otp")) return 200 to JSONObject()
+        if (path.endsWith("/tebesa-polar")) return when {
+            !polarUp -> 404 to JSONObject().put("error", "not_found")
+            b.optString("session") != session -> 401 to JSONObject().put("error", "unauthorized")
+            else -> 200 to JSONObject().put("url", "https://buy.polar.sh/polar_cl_X?reference_id=tb_me&plan=" + b.optString("plan"))
+        }
         if (path.endsWith("/tebesa-location")) return if (b.optString("session") == session) 200 to JSONObject().put("ok", true) else 401 to JSONObject()
         if (path.endsWith("/auth/v1/verify")) return if (b.optString("token") == "123456") 200 to JSONObject().put("access_token", "tok") else 400 to JSONObject()
         val a = b.optString("action")
@@ -100,7 +106,7 @@ class LiveFlowTest {
         val end = System.currentTimeMillis() + ms
         while (System.currentTimeMillis() < end) { shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(50)); if (until()) return; Thread.sleep(20) }
     }
-    private fun api(name: String) = calls.filter { it.optString("api_action") == name || it.optString("action") == name }
+    private fun api(name: String) = synchronized(calls) { calls.toList() }.filter { it.optString("api_action") == name || it.optString("action") == name }
 
     @Test fun signedInUserLoadsEverythingFromTheServer() {
         val app = ApplicationProvider.getApplicationContext<Application>()
@@ -134,10 +140,10 @@ class LiveFlowTest {
 
         // Payments: "I've paid" alone never fakes Plus in live mode; a Telebirr receipt goes to the team's review queue.
         vm.confirmCardPayment("week"); settle(200)
-        assertFalse(vm.state.value.premium); assertNull(vm.state.value.pendingPayment)
+        assertFalse(vm.state.value.premium)
         val pic = java.io.File(app.cacheDir, "receipt.png")
         android.graphics.Bitmap.createBitmap(60, 120, android.graphics.Bitmap.Config.ARGB_8888).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, pic.outputStream())
-        vm.submitTelebirrReceipt("month", android.net.Uri.fromFile(pic)); settle(3000) { vm.state.value.pendingPayment != null }
+        vm.submitTelebirrReceipt("month", android.net.Uri.fromFile(pic)); settle(3000) { api("receipt").isNotEmpty() && vm.state.value.pendingPayment?.receipt != null }
         assertEquals("monthly", api("receipt").single().optString("plan")); assertNotNull(vm.state.value.pendingPayment); assertFalse(vm.state.value.premium)
         // A second receipt while one is under review: the server says so and the app keeps showing "Receipt sent".
         vm.submitCardReceipt("week", android.net.Uri.fromFile(pic)); settle(2000) { api("receipt").size == 2 && !vm.state.value.paying }
@@ -145,7 +151,20 @@ class LiveFlowTest {
         // The admin approves: the next refresh turns Plus on and clears the pending receipt.
         receiptPending = false; gold = true; vm.refresh(); settle(2000) { vm.state.value.premium }
         assertTrue(vm.state.value.premium); assertNull(vm.state.value.pendingPayment)
-        assertTrue(calls.none { it.optString("api_action") == "stars_invoice" })
+        assertTrue(synchronized(calls) { calls.toList() }.none { it.optString("api_action") == "stars_invoice" })
+
+        // Card through Polar, automatic: personal link, "I've paid" waits for the webhook to turn Plus on.
+        gold = false; vm.refresh(); settle(1500) { !vm.state.value.premium }
+        val url = runBlocking { vm.polarCheckoutUrl("week") }
+        assertEquals("https://buy.polar.sh/polar_cl_X?reference_id=tb_me&plan=week", url)
+        vm.confirmCardPayment("week"); settle(300)
+        assertNotNull(vm.state.value.pendingPayment); assertFalse(vm.state.value.premium)
+        vm.refresh(); settle(800)
+        assertNotNull("a card payment keeps waiting across refreshes", vm.state.value.pendingPayment)
+        gold = true; settle(5000) { vm.state.value.premium }
+        assertTrue(vm.state.value.premium); assertNull(vm.state.value.pendingPayment)
+        // When tebesa-polar can't be reached, there's no personal link (the screen falls back to the receipt upload).
+        polarUp = false; assertNull(runBlocking { vm.polarCheckoutUrl("week") })
 
         // Sign out ends the server session.
         vm.signOut(); settle(1500) { api("session_end").isNotEmpty() }
