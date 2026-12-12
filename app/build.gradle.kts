@@ -11,13 +11,29 @@ android {
         applicationId = "app.sway"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.4"
+        // GitHub's APK generator sets these from the build number, so every new APK installs over the last one.
+        versionCode = (System.getenv("TEBESA_VERSION_CODE") ?: "5").toInt()
+        versionName = System.getenv("TEBESA_VERSION_NAME") ?: "1.4"
+    }
+
+    // Release signing: the key is NOT in this repo. The GitHub workflow writes it from the repo secrets
+    // TEBESA_KEYSTORE_B64 and TEBESA_KEYSTORE_PASSWORD. Without them only debug builds are possible.
+    val keystoreFile = System.getenv("TEBESA_KEYSTORE")?.let { file(it) }
+    signingConfigs {
+        if (keystoreFile != null && keystoreFile.exists()) {
+            create("tebesa") {
+                storeFile = keystoreFile
+                storePassword = System.getenv("TEBESA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("TEBESA_KEY_ALIAS") ?: "tebesa"
+                keyPassword = System.getenv("TEBESA_KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfigs.findByName("tebesa")?.let { signingConfig = it }
         }
     }
     compileOptions {

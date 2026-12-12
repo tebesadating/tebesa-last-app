@@ -1,7 +1,13 @@
 name: Build APK
 
-# Builds the Android app from this repo and publishes the APK.
+# Builds the Tebesa Android app and publishes it for the website's Download button.
 # Runs on every push to main, and can be started by hand from the Actions tab (Run workflow).
+#
+# With the repo secrets TEBESA_KEYSTORE_B64 and TEBESA_KEYSTORE_PASSWORD set, it builds a signed
+# release APK and publishes it as the newest GitHub Release. The website links to:
+#   https://github.com/tebesadating/tebesa-last-app/releases/latest/download/tebesa-dating.apk
+# Every build gets a higher version number and the same key, so phones update over the old install.
+# Without the secrets it only builds a debug APK (test only) and does NOT touch the website download.
 on:
   push:
     branches: [main]
@@ -18,6 +24,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      TEBESA_VERSION_CODE: ${{ 100 + github.run_number }}
+      TEBESA_VERSION_NAME: 2.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -26,38 +35,70 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      # GitHub's Ubuntu runners already include the Android SDK. This step makes sure the
-      # licenses are accepted and platform 34 is installed.
       - uses: android-actions/setup-android@v3
         with:
           packages: "platforms;android-34 build-tools;34.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Run tests
+        run: ./gradlew testDebugUnitTest --stacktrace
 
-      - name: Name the APK
+      - name: Check for the signing key
+        id: key
+        env:
+          KS: ${{ secrets.TEBESA_KEYSTORE_B64 }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Tebesa-Last-debug.apk
-          ls -lh Tebesa-Last-debug.apk
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/tebesa.jks"
+            echo "TEBESA_KEYSTORE=$RUNNER_TEMP/tebesa.jks" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No signing key secrets. Building a debug APK only; the website download is not updated."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      # Download from the run page: Actions > this run > Artifacts.
+      - name: Build signed release APK
+        if: steps.key.outputs.signed == 'true'
+        env:
+          TEBESA_KEYSTORE_PASSWORD: ${{ secrets.TEBESA_KEYSTORE_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk tebesa-dating.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs tebesa-dating.apk | head -3
+          ls -lh tebesa-dating.apk
+
+      - name: Build debug APK
+        if: steps.key.outputs.signed != 'true'
+        run: |
+          ./gradlew assembleDebug --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk Tebesa-Last-debug.apk
+
       - uses: actions/upload-artifact@v4
         with:
-          name: Tebesa-Last-debug-apk
-          path: Tebesa-Last-debug.apk
+          name: tebesa-apk
+          path: "*.apk"
           if-no-files-found: error
 
-      # Also keep the newest APK on the Releases page, which is easier to open on a phone.
-      - name: Publish latest APK to Releases
-        if: github.ref == 'refs/heads/main'
+      # Signed builds: the newest release is what tebesadating.com's Download button gives out.
+      - name: Publish to Releases (website download)
+        if: github.ref == 'refs/heads/main' && steps.key.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$TEBESA_VERSION_NAME" tebesa-dating.apk \
+            --target "$GITHUB_SHA" --latest \
+            --title "Tebesa $TEBESA_VERSION_NAME" \
+            --notes "Tebesa for Android, version $TEBESA_VERSION_NAME. Built from commit $GITHUB_SHA."
+
+      # Debug builds stay a test pre-release and never become "latest".
+      - name: Publish debug test build
+        if: github.ref == 'refs/heads/main' && steps.key.outputs.signed != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete debug-latest --yes --cleanup-tag || true
           gh release create debug-latest Tebesa-Last-debug.apk \
-            --target "$GITHUB_SHA" \
-            --prerelease \
-            --title "Tebesa Last: latest debug APK" \
-            --notes "Built from commit $GITHUB_SHA. Debug build with demo data. Not for the Play Store."
+            --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Tebesa: latest debug test APK" \
+            --notes "Built from commit $GITHUB_SHA. Debug test build, connected to the live server. Not the website download."
