@@ -238,6 +238,8 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
                 val plan = SampleData.plans.first { it.id == e.arguments?.getString("plan") }
                 PaymentScreen(plan, state.pendingPayment, state.premium, onBack = { nav.popBackStack() },
                     onSubmit = { uri -> vm.submitTelebirrReceipt(plan.id, uri) },
+                    onCardReceipt = { uri -> vm.submitCardReceipt(plan.id, uri) },
+                    cardNeedsReceipt = app.sway.data.AppConfig.LIVE, busy = state.paying,
                     onCardPaid = { vm.confirmCardPayment(plan.id) },
                     onDone = { nav.popBackStack(Routes.Main, false) })
             }

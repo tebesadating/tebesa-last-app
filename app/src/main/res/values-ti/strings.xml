@@ -479,4 +479,6 @@
     <string name="pay_card_note_first">ኣብ ላዕሊ ዘሎ ገጽ ክፍሊት መጀመርታ ክፈት፡ ድሕሪኡ ተመሊስካ ጠውቕ።</string>
     <string name="pay_checking_title">ክፍሊትካ ንረጋግጽ ኣለና</string>
     <string name="pay_checking_body">እዚ ብዙሕጊዜ ቁሩብ ካልኢት ይወስድ። ክፍሊት ምስ ተረጋገጸ Tebesa Plus ይበርህ። መፍለጢ ክመጸካ እዩ።</string>
+    <string name="pay_card_step2_live">ደረሰኝ ካርድኩም ኣእትዉ</string>
+    <string name="pay_card_step2_live_body">ድሕሪ ምኽፋልኩም፣ ስክሪንሾት ናይ ምርግጋጽ ክፍሊት (ወይ Polar ብኢመይል ዝሰደደልኩም ደረሰኝ) ወሲድኩም ኣብዚ ኣእትዉ። ኣረጋጊጽና Tebesa Plus ክንከፍት ኢና።</string>
 </resources>

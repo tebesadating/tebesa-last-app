@@ -479,4 +479,6 @@
     <string name="pay_card_note_first">افتح صفحة الدفع أعلاه أولًا، ثم عُد واضغط هنا.</string>
     <string name="pay_checking_title">نتحقق من دفعتك</string>
     <string name="pay_checking_body">يستغرق هذا عادةً بضع ثوانٍ. سيتم تفعيل Tebesa Plus فور تأكيد الدفع. سيصلك إشعار.</string>
+    <string name="pay_card_step2_live">ارفع إيصال البطاقة</string>
+    <string name="pay_card_step2_live_body">بعد الدفع، التقط لقطة شاشة لتأكيد الدفع (أو الإيصال الذي يرسله Polar إلى بريدك) وارفعها هنا. سنتحقق منها ونفعّل Tebesa Plus.</string>
 </resources>

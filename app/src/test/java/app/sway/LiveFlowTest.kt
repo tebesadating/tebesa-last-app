@@ -39,6 +39,8 @@ class LiveFlowTest {
     private val calls = Collections.synchronizedList(mutableListOf<JSONObject>())
     private var exists = true
     private var saved: JSONObject? = null
+    private var receiptPending = false
+    private var gold = false
     private val session = "c".repeat(64)
     private val uid = { i: Int -> "11111111-1111-1111-1111-11111111111$i" }
     private fun prof(i: Int, name: String) = JSONObject().put("id", uid(i)).put("name", name).put("distance", "3 km away").put("job", "Addis Ababa")
@@ -59,7 +61,13 @@ class LiveFlowTest {
                 .put("gender", "Woman").put("interest", "Man").put("religion", "Muslim").put("photos", JSONArray(listOf("https://x/me.jpg")))
                 .put("selectedInterests", JSONArray(listOf("Coffee"))).put("user", JSONObject().put("name", "Hana").put("dob", "1998-07-04").put("city", "Dire Dawa").put("bio", "Hello")))
             "rapid-processor" to "save" -> { saved = b.getJSONObject("profile"); exists = true; JSONObject().put("ok", true).put("photos", saved!!.getJSONArray("photos")) }
-            "rapid-processor" to "status" -> JSONObject().put("gold", false).put("likes", 2).put("ghost_mode", false)
+            "rapid-processor" to "status" -> JSONObject().put("gold", gold).put("likes", 2).put("ghost_mode", false).put("pending_receipt", receiptPending)
+            "rapid-processor" to "receipt" -> {
+                if (!b.optString("image").startsWith("data:image/jpeg;base64,") || b.optString("plan") !in setOf("daily", "weekly", "monthly"))
+                    return 400 to JSONObject().put("error", "bad_image")
+                if (receiptPending) return 409 to JSONObject().put("error", "already_pending")
+                receiptPending = true; JSONObject().put("ok", true).put("payment", 1)
+            }
             "rapid-processor" to "matches" -> JSONObject().put("matches", JSONArray().put(prof(1, "Abel, 28")))
             "rapid-processor" to "notifications" -> JSONObject().put("items", JSONArray().put(JSONObject().put("id", 1).put("type", "match").put("text", "New match with Abel").put("read", false).put("at", "2026-12-10T10:00:00Z")))
             "rapid-processor" to "likes" -> JSONObject().put("locked", true).put("count", 2)
@@ -124,10 +132,20 @@ class LiveFlowTest {
         vm.report(uid(1), "Fake profile or scam"); vm.block(uid(1)); settle(1500) { api("block").isNotEmpty() && api("report").isNotEmpty() }
         assertEquals("Fake profile or scam", api("report").last().optString("reason")); assertTrue(vm.state.value.matches.none { it.profile.id == uid(1) })
 
-        // Payments are not connected: no fake Plus, a clear message instead.
+        // Payments: "I've paid" alone never fakes Plus in live mode; a Telebirr receipt goes to the team's review queue.
         vm.confirmCardPayment("week"); settle(200)
-        assertFalse(vm.state.value.premium); assertNull(vm.state.value.pendingPayment); assertNotNull(vm.state.value.notice)
-        assertTrue(calls.none { it.optString("api_action") in setOf("receipt", "stars_invoice") })
+        assertFalse(vm.state.value.premium); assertNull(vm.state.value.pendingPayment)
+        val pic = java.io.File(app.cacheDir, "receipt.png")
+        android.graphics.Bitmap.createBitmap(60, 120, android.graphics.Bitmap.Config.ARGB_8888).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, pic.outputStream())
+        vm.submitTelebirrReceipt("month", android.net.Uri.fromFile(pic)); settle(3000) { vm.state.value.pendingPayment != null }
+        assertEquals("monthly", api("receipt").single().optString("plan")); assertNotNull(vm.state.value.pendingPayment); assertFalse(vm.state.value.premium)
+        // A second receipt while one is under review: the server says so and the app keeps showing "Receipt sent".
+        vm.submitCardReceipt("week", android.net.Uri.fromFile(pic)); settle(2000) { api("receipt").size == 2 && !vm.state.value.paying }
+        assertNotNull(vm.state.value.pendingPayment); assertNull(vm.state.value.notice)
+        // The admin approves: the next refresh turns Plus on and clears the pending receipt.
+        receiptPending = false; gold = true; vm.refresh(); settle(2000) { vm.state.value.premium }
+        assertTrue(vm.state.value.premium); assertNull(vm.state.value.pendingPayment)
+        assertTrue(calls.none { it.optString("api_action") == "stars_invoice" })
 
         // Sign out ends the server session.
         vm.signOut(); settle(1500) { api("session_end").isNotEmpty() }

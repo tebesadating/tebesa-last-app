@@ -28,7 +28,7 @@ class ApiError(val code: String, val status: Int = 0) : Exception(code)
  * The same backend the current Mini App and website use (Supabase Edge Functions), reached the same way as
  * tebesa-web on Android: a revocable session from `tebesa-gateway` (email code or Telegram 4-digit login), then
  * every call goes through the gateway as {action:"call", session, fn, api_action, ...}.
- * Payments and plans are NOT connected here (owner's rule).
+ * Payments: Telebirr and card (Polar) receipts go to the admin review queue with rapid-processor "receipt".
  */
 object LiveApi {
     /** Only tests change this (to a local fake server). */
@@ -162,20 +162,35 @@ object LiveApi {
     }
 
     // ---- photos ------------------------------------------------------------------------------
-    /** Shrinks a picked photo and uploads it (tebesa-photos). Returns the photo's link. */
-    suspend fun uploadPhoto(uri: Uri): String = withContext(Dispatchers.IO) {
+    /** A picked picture as a JPEG data URL, at most [max] pixels on the long side. */
+    private fun jpegDataUrl(uri: Uri, max: Int, quality: Int): String {
         val cr = appContext.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         cr.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        var sample = 1; while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 1000) sample *= 2
+        var sample = 1; while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= max) sample *= 2
         val bmp = cr.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) }
             ?: throw ApiError("bad_image")
-        val scale = minOf(1f, 1000f / maxOf(bmp.width, bmp.height))
+        val scale = minOf(1f, max.toFloat() / maxOf(bmp.width, bmp.height))
         val small = if (scale < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt(), (bmp.height * scale).toInt(), true) else bmp
-        val out = ByteArrayOutputStream(); small.compress(Bitmap.CompressFormat.JPEG, 80, out)
-        val dataUrl = "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+        val out = ByteArrayOutputStream(); small.compress(Bitmap.CompressFormat.JPEG, quality, out)
+        return "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+    }
+
+    /** Shrinks a picked photo and uploads it (tebesa-photos). Returns the photo's link. */
+    suspend fun uploadPhoto(uri: Uri): String = withContext(Dispatchers.IO) {
+        val dataUrl = jpegDataUrl(uri, 1000, 80)
         val j = call("tebesa-photos", "upload", JSONObject().put("image", dataUrl), timeoutMs = 90000)
         j.optString("url").ifBlank { throw ApiError("upload_failed") }
+    }
+
+    // ---- payments ----------------------------------------------------------------------------
+    /** Server plan ids for the app's plans. */
+    val PLAN = mapOf("day" to "daily", "week" to "weekly", "month" to "monthly")
+
+    /** Sends a Telebirr or card receipt for the team to check (rapid-processor "receipt"). */
+    suspend fun submitReceipt(planId: String, uri: Uri) = withContext(Dispatchers.IO) {
+        val image = jpegDataUrl(uri, 1400, 85)
+        app("receipt", JSONObject().put("plan", PLAN[planId] ?: "weekly").put("image", image))
     }
 
     // ---- what the database stores (English labels, same values as tebesa-web) ----------------
@@ -199,6 +214,10 @@ object LiveApi {
         "network_error" -> "No internet connection. Please try again."
         "timeout" -> "Tebesa is slow to answer. Please try again."
         "rate_limited" -> "Too many tries. Please wait a minute."
+        "already_pending" -> "You already have a receipt under review. We'll turn on Plus soon."
+        "bad_image" -> "That picture can't be used. Please upload a clear screenshot."
+        "image_too_large" -> "That picture is too big. Please use a screenshot."
+        "bad_plan" -> "That plan isn't available. Please choose another one."
         "account_restricted" -> "Your account is restricted. Contact ${PaymentConfig.TELEGRAM_SUPPORT}."
         "unauthorized" -> "Please sign in again."
         "gold_required" -> "This is a Tebesa Plus feature."

@@ -77,6 +77,8 @@ data class UiState(
     val preMatchSent: Int = 0,
     val preMatchDay: java.time.LocalDate? = null,
     val pendingPayment: PendingPayment? = null,
+    /** A receipt is being uploaded (live). */
+    val paying: Boolean = false,
     // Live mode
     val booting: Boolean = false,
     /** A short message to show in a dialog (errors, "not connected yet"). */
@@ -264,7 +266,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val likes = runCatching { LiveApi.app("likes") }.getOrNull()
             _state.update { st ->
                 var s = st
-                if (status != null) s = s.copy(premium = status.optBoolean("gold"), ghostMode = status.optBoolean("ghost_mode"))
+                if (status != null) {
+                    val gold = status.optBoolean("gold")
+                    // A receipt under review shows as "Receipt sent"; approved -> Plus, rejected -> back to the plans.
+                    val pending = when {
+                        gold -> null
+                        status.optBoolean("pending_receipt") -> s.pendingPayment ?: PendingPayment("week", PayMethod.Telebirr)
+                        else -> null
+                    }
+                    s = s.copy(premium = gold, ghostMode = status.optBoolean("ghost_mode"), pendingPayment = pending)
+                }
                 if (matches != null) {
                     val old = s.matches.associateBy { it.profile.id }
                     s = s.copy(matches = matches.optJSONArray("matches").objects().map { j -> val p = People.from(j)
@@ -539,25 +550,30 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setDarkMode(v: Boolean?) = _state.update { it.copy(darkMode = v) }
     fun activatePremium() = _state.update { it.copy(premium = true) }
 
-    private val payNotReady = "Payments in this new version are not connected yet, so nothing was charged or sent. " +
-        "Please pay in the current Tebesa app, or message ${PaymentConfig.TELEGRAM_SUPPORT} on Telegram."
-
     /**
-     * Telebirr: the user uploads a receipt and waits for the team to verify it.
-     * Demo: verification is simulated after a few seconds. Live: payments are not connected yet (owner's rule),
-     * so it says so instead of pretending.
+     * Telebirr, and card payments in live mode: the user uploads the receipt and the team checks it in the admin
+     * panel (rapid-processor "receipt"). Plus turns on when it's approved; [refresh] picks that up.
+     * Demo: verification is simulated after a few seconds.
      */
-    fun submitTelebirrReceipt(planId: String, receipt: android.net.Uri) =
-        if (live) _state.update { it.copy(notice = payNotReady) }
-        else startPending(PendingPayment(planId, PayMethod.Telebirr, receipt))
+    fun submitTelebirrReceipt(planId: String, receipt: android.net.Uri) = submitReceipt(planId, receipt, PayMethod.Telebirr)
+    fun submitCardReceipt(planId: String, receipt: android.net.Uri) = submitReceipt(planId, receipt, PayMethod.Card)
 
-    /**
-     * Card (Polar): the user pays on Polar's checkout page, comes back and taps "I've paid".
-     * Demo: confirmation is simulated after a few seconds. Live: not connected yet (see above).
-     */
-    fun confirmCardPayment(planId: String) =
-        if (live) _state.update { it.copy(notice = payNotReady) }
-        else startPending(PendingPayment(planId, PayMethod.Card))
+    private fun submitReceipt(planId: String, receipt: android.net.Uri, method: PayMethod) {
+        if (!live) { startPending(PendingPayment(planId, method, receipt)); return }
+        if (_state.value.paying) return
+        _state.update { it.copy(paying = true) }
+        viewModelScope.launch {
+            runCatching { LiveApi.submitReceipt(planId, receipt) }
+                .onSuccess { _state.update { it.copy(paying = false, pendingPayment = PendingPayment(planId, method, receipt)) } }
+                .onFailure { e ->
+                    if ((e as? ApiError)?.code == "already_pending") _state.update { it.copy(paying = false, pendingPayment = PendingPayment(planId, method, receipt)) }
+                    else { _state.update { it.copy(paying = false) }; notice(e) }
+                }
+        }
+    }
+
+    /** Card (Polar), demo only: "I've paid" simulates the confirmation. Live card payments send a receipt instead. */
+    fun confirmCardPayment(planId: String) { if (!live) startPending(PendingPayment(planId, PayMethod.Card)) }
 
     private fun startPending(payment: PendingPayment) {
         _state.update { it.copy(pendingPayment = payment) }

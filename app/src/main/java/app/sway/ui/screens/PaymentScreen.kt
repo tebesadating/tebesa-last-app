@@ -92,8 +92,11 @@ fun PaymentScreen(
     premium: Boolean,
     onBack: () -> Unit,
     onSubmit: (Uri) -> Unit,          // Telebirr: receipt chosen
-    onCardPaid: () -> Unit,           // Card (Polar): "I've paid"
+    onCardPaid: () -> Unit,           // Card (Polar), demo: "I've paid"
     onDone: () -> Unit,
+    onCardReceipt: (Uri) -> Unit = {},   // Card (Polar), live: the receipt screenshot goes to the team
+    cardNeedsReceipt: Boolean = false,   // live: card payments are checked from a receipt (Polar isn't linked to the server)
+    busy: Boolean = false,               // a receipt is uploading
 ) {
     var method by remember { mutableStateOf(pending?.method ?: PayMethod.Telebirr) }
     var receipt by remember { mutableStateOf<Uri?>(null) }
@@ -105,7 +108,44 @@ fun PaymentScreen(
     val price = if (isCard) plan.priceUsd else stringResource(R.string.birr_amount, plan.priceBirr)
     val period = stringResource(plan.periodRes)
     val sent = pending != null || premium
-    val cardPending = pending?.method == PayMethod.Card
+    val cardPending = pending?.method == PayMethod.Card && !cardNeedsReceipt
+
+    // Upload-the-receipt step: Telebirr, and card payments in live mode.
+    val ReceiptStep: @Composable (Int, Int) -> Unit = { titleRes, bodyRes ->
+        StepCard(2, stringResource(titleRes), Icons.Rounded.Receipt) {
+            Text(stringResource(bodyRes), style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
+
+                    Spacer(Modifier.height(14.dp))
+                    val r = receipt
+                    if (r == null) {
+                        val line = LocalSwayExtras.current.line
+                        Column(
+                            Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(16.dp)).background(LocalSwayExtras.current.chipSurface)
+                                .drawBehind {
+                                    drawRoundRect(line, style = Stroke(4f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 12f))),
+                                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx()))
+                                }
+                                .clickable(onClick = openPicker),
+                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                        ) {
+                            Box(Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Rounded.AddPhotoAlternate, null, tint = Color.White)
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Text(stringResource(R.string.pay_upload), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(R.string.pay_upload_hint), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
+                        }
+                    } else {
+                        ReceiptPreview(r)
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            SmallPill(stringResource(R.string.pay_change), MaterialTheme.colorScheme.primary, openPicker)
+                            SmallPill(stringResource(R.string.pay_remove), MaterialTheme.colorScheme.error) { receipt = null }
+                        }
+                    }
+                
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()) {
         TopBar(stringResource(R.string.pay_title), onBack)
@@ -166,7 +206,8 @@ fun PaymentScreen(
                         Text(stringResource(R.string.pay_card_secure), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted,
                             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     }
-                    StepCard(2, stringResource(R.string.pay_card_step2), Icons.Rounded.CheckCircle) {
+                    if (cardNeedsReceipt) ReceiptStep(R.string.pay_card_step2_live, R.string.pay_card_step2_live_body)
+                    else StepCard(2, stringResource(R.string.pay_card_step2), Icons.Rounded.CheckCircle) {
                         Text(stringResource(R.string.pay_card_step2_body), style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
                     }
                     Row(Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(LocalSwayExtras.current.chipSurface).padding(14.dp),
@@ -187,37 +228,7 @@ fun PaymentScreen(
                 }
 
                 // Step 2: upload the receipt
-                StepCard(2, stringResource(R.string.pay_step2), Icons.Rounded.Receipt) {
-                    Text(stringResource(R.string.pay_step2_body), style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
-                    Spacer(Modifier.height(14.dp))
-                    val r = receipt
-                    if (r == null) {
-                        val line = LocalSwayExtras.current.line
-                        Column(
-                            Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(16.dp)).background(LocalSwayExtras.current.chipSurface)
-                                .drawBehind {
-                                    drawRoundRect(line, style = Stroke(4f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 12f))),
-                                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx()))
-                                }
-                                .clickable(onClick = openPicker),
-                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-                        ) {
-                            Box(Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Rounded.AddPhotoAlternate, null, tint = Color.White)
-                            }
-                            Spacer(Modifier.height(10.dp))
-                            Text(stringResource(R.string.pay_upload), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                            Text(stringResource(R.string.pay_upload_hint), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
-                        }
-                    } else {
-                        ReceiptPreview(r)
-                        Spacer(Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SmallPill(stringResource(R.string.pay_change), MaterialTheme.colorScheme.primary, openPicker)
-                            SmallPill(stringResource(R.string.pay_remove), MaterialTheme.colorScheme.error) { receipt = null }
-                        }
-                    }
-                }
+                ReceiptStep(R.string.pay_step2, R.string.pay_step2_body)
 
                 // Telegram alternative + note
                 Row(Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(LocalSwayExtras.current.chipSurface).padding(14.dp),
@@ -232,12 +243,16 @@ fun PaymentScreen(
             }
         }
         if (!sent) Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 20.dp, top = 8.dp)) {
-            if (isCard) {
+            if (isCard && cardNeedsReceipt) {
+                GradientButton(stringResource(R.string.pay_submit), { receipt?.let(onCardReceipt) }, enabled = receipt != null && !busy)
+                Text(stringResource(R.string.pay_note), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted,
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+            } else if (isCard) {
                 GradientButton(stringResource(R.string.pay_card_confirm), onCardPaid, enabled = cardOpened)
                 Text(stringResource(if (cardOpened) R.string.pay_card_note else R.string.pay_card_note_first), style = MaterialTheme.typography.bodySmall,
                     color = LocalSwayExtras.current.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
             } else {
-                GradientButton(stringResource(R.string.pay_submit), { receipt?.let(onSubmit) }, enabled = receipt != null)
+                GradientButton(stringResource(R.string.pay_submit), { receipt?.let(onSubmit) }, enabled = receipt != null && !busy)
                 Text(stringResource(R.string.pay_note), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted,
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
             }
