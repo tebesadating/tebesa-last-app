@@ -24,11 +24,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env:
-      TEBESA_VERSION_CODE: ${{ 100 + github.run_number }}
-      TEBESA_VERSION_NAME: 2.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Version from the build number
+        run: |
+          echo "TEBESA_VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "TEBESA_VERSION_NAME=2.0.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:
