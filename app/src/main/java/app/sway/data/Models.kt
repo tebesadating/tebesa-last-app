@@ -95,6 +95,8 @@ data class NotificationPrefs(
 
 /** Payment details. Change them here only. */
 object PaymentConfig {
+    /** Card payments (Polar, US dollars) are off: Polar doesn't accept dating apps (account review 2026-12-12). */
+    const val CARD_PAYMENTS = false
     const val TELEBIRR_NUMBER = "0981151541"
     const val TELEGRAM_SUPPORT = "@tebesaadmin"
 

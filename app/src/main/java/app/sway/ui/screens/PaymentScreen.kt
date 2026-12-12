@@ -110,7 +110,7 @@ fun PaymentScreen(
     val uriHandler = LocalUriHandler.current
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) receipt = uri }
     val openPicker = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-    val isCard = method == PayMethod.Card
+    val isCard = PaymentConfig.CARD_PAYMENTS && method == PayMethod.Card
     val price = if (isCard) plan.priceUsd else stringResource(R.string.birr_amount, plan.priceBirr)
     val period = stringResource(plan.periodRes)
     val sent = pending != null || premium
@@ -199,7 +199,7 @@ fun PaymentScreen(
                     Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(LocalSwayExtras.current.chipSurface).padding(4.dp),
                 ) {
                     MethodTab(stringResource(R.string.pay_method_telebirr), Icons.Rounded.PhoneAndroid, !isCard, Modifier.weight(1f)) { method = PayMethod.Telebirr }
-                    MethodTab(stringResource(R.string.pay_method_card), Icons.Rounded.CreditCard, isCard, Modifier.weight(1f)) { method = PayMethod.Card }
+                    if (PaymentConfig.CARD_PAYMENTS) MethodTab(stringResource(R.string.pay_method_card), Icons.Rounded.CreditCard, isCard, Modifier.weight(1f)) { method = PayMethod.Card }
                 }
 
                 if (isCard) {
