@@ -67,11 +67,10 @@ jobs:
           TEBESA_KEYSTORE_PASSWORD: ${{ secrets.TEBESA_KEYSTORE_PASSWORD }}
           TEBESA_KEY_ALIAS: ${{ secrets.TEBESA_KEY_ALIAS }}
           TEBESA_KEY_PASSWORD: ${{ secrets.TEBESA_KEY_PASSWORD }}
-          # SHA-256 of Tebesa's signing certificate: the owner's original release.keystore
-          # (CN=Tebesa Dating, O=Tebesa, C=ET), chosen by the owner on 2026-12-13.
+          # SHA-256 of Tebesa's signing certificate: the key created on 2026-12-12 (owner holds the backup).
           # Every update must be signed with this same key, or Android refuses to install it over the
           # previous version. So a build signed with any other key is never published.
-          APP_CERT: 7b8aa2f333f566e444f74270bee753ed3532b6e21a457f821104b3be07692a93
+          APP_CERT: 4de231022d7fa18a841eb99a88f34df3e00571886256b632a5c38928e2a4301d
         run: |
           ./gradlew assembleRelease --stacktrace
           cp app/build/outputs/apk/release/app-release.apk tebesa-dating.apk
