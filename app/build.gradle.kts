@@ -8,7 +8,7 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        // Same id as the old Tebesa app, so this version installs as an update over it (needs the old app's signing key).
+        // Tebesa's Android app id (fresh start on 2026-12-13: the old 1.0.x app was never distributed).
         applicationId = "com.tebesa.dating"
         minSdk = 26
         targetSdk = 34

@@ -67,16 +67,17 @@ jobs:
           TEBESA_KEYSTORE_PASSWORD: ${{ secrets.TEBESA_KEYSTORE_PASSWORD }}
           TEBESA_KEY_ALIAS: ${{ secrets.TEBESA_KEY_ALIAS }}
           TEBESA_KEY_PASSWORD: ${{ secrets.TEBESA_KEY_PASSWORD }}
-          # SHA-256 of the certificate that signed the old Tebesa app (com.tebesa.dating, version 1.0.12).
-          # Android only installs an update signed with this same key, so nothing else is ever published.
-          OLD_APP_CERT: 7b8aa2f333f566e444f74270bee753ed3532b6e21a457f821104b3be07692a93
+          # SHA-256 of Tebesa's signing certificate (the key in the repo secrets, created 2026-12-12).
+          # Every update must be signed with this same key, or Android refuses to install it over the
+          # previous version. So a build signed with any other key is never published.
+          APP_CERT: 4de231022d7fa18a841eb99a88f34df3e00571886256b632a5c38928e2a4301d
         run: |
           ./gradlew assembleRelease --stacktrace
           cp app/build/outputs/apk/release/app-release.apk tebesa-dating.apk
           CERT=$("$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs tebesa-dating.apk | grep -m1 "SHA-256 digest" | awk '{print $NF}')
           echo "Signed with certificate SHA-256 $CERT"
-          if [ "$CERT" != "$OLD_APP_CERT" ]; then
-            echo "::error::This APK is not signed with the old Tebesa app's key, so it could not update the old app. Put the old release.keystore in TEBESA_KEYSTORE_B64 (and its password / alias). Nothing was published."
+          if [ "$CERT" != "$APP_CERT" ]; then
+            echo "::error::This APK is not signed with Tebesa's signing key, so phones could not update to it. Check the TEBESA_KEYSTORE_B64 secret. Nothing was published."
             exit 1
           fi
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging tebesa-dating.apk | head -1
