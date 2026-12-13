@@ -3,7 +3,8 @@ name: Build APK
 # Builds the Tebesa Android app and publishes it for the website's Download button.
 # Runs on every push to main, and can be started by hand from the Actions tab (Run workflow).
 #
-# With the repo secrets TEBESA_KEYSTORE_B64 and TEBESA_KEYSTORE_PASSWORD set, it builds a signed
+# With the repo secrets TEBESA_KEYSTORE_B64 and TEBESA_KEYSTORE_PASSWORD (plus TEBESA_KEY_ALIAS / TEBESA_KEY_PASSWORD
+# if the old key uses a different alias or key password) set, it builds a signed
 # release APK and publishes it as the newest GitHub Release. The website links to:
 #   https://github.com/tebesadating/tebesa-last-app/releases/latest/download/tebesa-dating.apk
 # Every build gets a higher version number and the same key, so phones update over the old install.
@@ -64,10 +65,21 @@ jobs:
         if: steps.key.outputs.signed == 'true'
         env:
           TEBESA_KEYSTORE_PASSWORD: ${{ secrets.TEBESA_KEYSTORE_PASSWORD }}
+          TEBESA_KEY_ALIAS: ${{ secrets.TEBESA_KEY_ALIAS }}
+          TEBESA_KEY_PASSWORD: ${{ secrets.TEBESA_KEY_PASSWORD }}
+          # SHA-256 of the certificate that signed the old Tebesa app (com.tebesa.dating, version 1.0.12).
+          # Android only installs an update signed with this same key, so nothing else is ever published.
+          OLD_APP_CERT: 7b8aa2f333f566e444f74270bee753ed3532b6e21a457f821104b3be07692a93
         run: |
           ./gradlew assembleRelease --stacktrace
           cp app/build/outputs/apk/release/app-release.apk tebesa-dating.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs tebesa-dating.apk | head -3
+          CERT=$("$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs tebesa-dating.apk | grep -m1 "SHA-256 digest" | awk '{print $NF}')
+          echo "Signed with certificate SHA-256 $CERT"
+          if [ "$CERT" != "$OLD_APP_CERT" ]; then
+            echo "::error::This APK is not signed with the old Tebesa app's key, so it could not update the old app. Put the old release.keystore in TEBESA_KEYSTORE_B64 (and its password / alias). Nothing was published."
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging tebesa-dating.apk | head -1
           ls -lh tebesa-dating.apk
 
       - name: Build debug APK

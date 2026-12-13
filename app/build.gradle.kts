@@ -8,7 +8,8 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "app.sway"
+        // Same id as the old Tebesa app, so this version installs as an update over it (needs the old app's signing key).
+        applicationId = "com.tebesa.dating"
         minSdk = 26
         targetSdk = 34
         // GitHub's APK generator sets these from the build number, so every new APK installs over the last one.
@@ -24,8 +25,8 @@ android {
             create("tebesa") {
                 storeFile = keystoreFile
                 storePassword = System.getenv("TEBESA_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("TEBESA_KEY_ALIAS") ?: "tebesa"
-                keyPassword = System.getenv("TEBESA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("TEBESA_KEY_ALIAS")?.takeIf { it.isNotEmpty() } ?: "tebesa"
+                keyPassword = System.getenv("TEBESA_KEY_PASSWORD")?.takeIf { it.isNotEmpty() } ?: System.getenv("TEBESA_KEYSTORE_PASSWORD")
             }
         }
     }
