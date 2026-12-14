@@ -399,4 +399,6 @@ TI = {
 "pay_card_note_first": "ኣብ ላዕሊ ዘሎ ገጽ ክፍሊት መጀመርታ ክፈት፡ ድሕሪኡ ተመሊስካ ጠውቕ።",
 "pay_checking_title": "ክፍሊትካ ንረጋግጽ ኣለና",
 "pay_checking_body": "እዚ ብዙሕጊዜ ቁሩብ ካልኢት ይወስድ። ክፍሊት ምስ ተረጋገጸ Tebesa Plus ይበርህ። መፍለጢ ክመጸካ እዩ።",
+"pay_card_step2_live": "ደረሰኝ ካርድኩም ኣእትዉ",
+"pay_card_step2_live_body": "ድሕሪ ምኽፋልኩም፣ ስክሪንሾት ናይ ምርግጋጽ ክፍሊት (ወይ Polar ብኢመይል ዝሰደደልኩም ደረሰኝ) ወሲድኩም ኣብዚ ኣእትዉ። ኣረጋጊጽና Tebesa Plus ክንከፍት ኢና።",
 }

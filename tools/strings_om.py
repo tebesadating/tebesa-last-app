@@ -399,4 +399,6 @@ OM = {
 "pay_card_note_first": "Dura fuula kaffaltii olitti banii, achii as deebi'ii asitti tuqi.",
 "pay_checking_title": "Kaffaltii kee mirkaneessaa jirra",
 "pay_checking_body": "Kun yeroo baay'ee sekondii muraasa fudhata. Akkuma kaffaltiin mirkanaa'een Tebesa Plus ni banama. Beeksisni siif dhufa.",
+"pay_card_step2_live": "Nagahee kaardii kee ol fe'i",
+"pay_card_step2_live_body": "Erga kaffaltee booda, mirkaneessa kaffaltii (ykn nagahee Polar imeeliin siif erge) suuraa iskiriinii kaasii as ol fe'i. Ni mirkaneessinaa Tebesa Plus siif banna.",
 }

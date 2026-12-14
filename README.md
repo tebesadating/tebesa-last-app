@@ -1,58 +1,39 @@
-# Tebesa
+# Tebesa Dating — Android app
 
-An Android dating app built with Kotlin and Jetpack Compose, with a desktop website and an admin panel in the same design.
+Kotlin + Jetpack Compose app for Tebesa Dating. Same backend (Supabase edge functions) as the Telegram Mini App (`tebesa-last-bot`) and the web app (`tebesa-last-web`).
 
-> **Live build.** The app now talks to Supabase (same backend as the current Mini App and website): sign in with an email code or Telegram (4-digit code), real profiles, photos, discover, likes, matches, chat, block, report, ghost mode and delete account. Payments are not connected yet: the app says so instead of pretending. For the old offline demo, set `AppConfig.LIVE = false` in `data/LiveApi.kt`.
-> Tests: `./gradlew testDebugUnitTest` runs the live flows against a fake server (`app/src/test/.../LiveFlowTest.kt`).
-
-## What's inside
-
-| Folder | What it is |
+| | |
 |---|---|
-| `app/` | The Android app (Kotlin, Jetpack Compose, Material 3) |
-| `web/` | Desktop website version (`web/index.html`, open in a browser) |
-| `admin/` | Admin panel for the team: receipts, reports, verification, users, settings (`admin/index.html`) |
-| `preview/` | Clickable browser preview of the phone screens (`preview/index.html`) |
-| `tools/` | Language files (`strings_*.py`) and the scripts that generate the app/preview/web text |
+| Package | `com.tebesadating.app` (since 2.0.15, 2026-12-14). The code namespace is still `app.sway`. |
+| Min / target SDK | 26 / 34 |
+| Signing key | the "Dec 12" key, SHA-256 `4de231022d7fa18a841eb99a88f34df3e00571886256b632a5c38928e2a4301d` |
+| Store | APKPure (same package). Website download: tebesadating.com/download/tebesa-dating.apk |
 
-## Features
+## Branches
+- `main` — every push builds and publishes a release (see below). This is the real app.
+- `supabase-wiring` — kept equal to `main`.
 
-- 6 languages: English, Amharic, Arabic (right-to-left), Tigrinya, Afaan Oromoo, Somali
-- Sign up / sign in with email or Telegram
-- Profile setup: relationship goal, religion, country (Ethiopia first) and Ethiopian region, photos, bio, interests, live preview
-- Home, Discover (swipe cards with match %), Likes, Chats, Profile
-- Chat: emoji panel, block, delete chat, report, messaging before a match (Tebesa Plus)
-- Settings: privacy and Ghost Mode, blocked people, discovery filters (region, religion), log out, delete account
-- Tebesa Plus (100 / 500 / 1500 Birr) with one-page Telebirr payment and receipt upload
-- Light and dark mode
+## How a release is made (automatic)
+`.github/workflows/build-apk.yml` runs on every push to `main`:
+1. Version = `2.0.<run number>`, versionCode = `100 + run number`.
+2. Unit tests (`./gradlew testDebugUnitTest`, live flows against a fake server).
+3. If the signing secrets exist: signed release APK, then a check that it is signed with the key above (the build fails and nothing is published if not), then a GitHub Release `v2.0.x` with `tebesa-dating.apk`. `releases/latest/download/tebesa-dating.apk` always gives the newest signed build.
+4. Without the secrets: a debug APK as the `debug-latest` pre-release only.
 
-## Build the Android app
+Repository secrets (Settings → Secrets → Actions), entered by the owner only:
+`TEBESA_KEYSTORE_B64` (base64 of the .jks), `TEBESA_KEYSTORE_PASSWORD`, `TEBESA_KEY_ALIAS` (default `tebesa`), `TEBESA_KEY_PASSWORD`.
+Never commit a keystore (`.gitignore` blocks `*.jks`, `*.keystore`, `*.p12`).
 
-Requirements: Android Studio (or JDK 17) and the Android SDK.
+After a release, copy the APK to the website: `tebesa-site/download/tebesa-dating.apk` (and `store/tebesa-dating.apk`), and upload the new version on APKPure.
 
-1. Open the project folder in Android Studio, or create `local.properties` with your SDK path:
-   ```
-   sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk
-   ```
-2. Build a debug APK:
-   ```
-   ./gradlew assembleDebug
-   ```
-   The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+## Build locally
+JDK 17 + Android SDK. `./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`.
+Offline demo data: set `AppConfig.LIVE = false` in `app/src/main/java/app/sway/data/LiveApi.kt`.
 
-## Edit the text / translations
-
-All user-visible text lives in `tools/strings_en.py` and the other `tools/strings_*.py` files. After editing, regenerate:
-
-```
-python tools/gen_strings.py    # Android string resources
-python tools/gen_preview.py    # preview/index.html
-python tools/gen_web.py        # web/index.html
-```
-
-Translations other than English were machine-drafted and should be reviewed by native speakers.
+## Text and translations
+All visible text is in `tools/strings_<lang>.py` (en, am, ti, ar, om, so). After editing run `python tools/gen_strings.py`; it rewrites `app/src/main/res/values*/strings.xml`. Do not edit `strings.xml` by hand — the next run would remove the change.
+Non-English text was machine-drafted; a native speaker should review it.
 
 ## Configuration
-
-Payment details (Telebirr number, Telegram support handle) are in `PaymentConfig` in `app/src/main/java/app/sway/data/Models.kt`.
-All data access goes through `SwayRepository` (`app/src/main/java/app/sway/data/SwayRepository.kt`), so a Supabase implementation can replace `DemoRepository` without changing the screens.
+- Telebirr number and Telegram support handle: `PaymentConfig` in `app/src/main/java/app/sway/data/Models.kt`. Card payments are off (`PaymentConfig.CARD_PAYMENTS = false`).
+- Server calls: `app/src/main/java/app/sway/data/LiveApi.kt` (through `tebesa-gateway` sessions).

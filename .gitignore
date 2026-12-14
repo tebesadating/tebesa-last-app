@@ -1,4 +1,4 @@
-﻿.gradle/
+.gradle/
 .kotlin/
 build/
 local.properties
@@ -6,5 +6,11 @@ local.properties
 *.iml
 local-maven/
 *.apk
+*.aab
 *.rar
 *.zip
+# signing keys never go in the repo
+*.jks
+*.keystore
+*.p12
+keystore.properties

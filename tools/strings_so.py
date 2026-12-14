@@ -399,4 +399,6 @@ SO = {
 "pay_card_note_first": "Marka hore fur bogga lacag-bixinta ee kor ah, kadib ku soo noqo oo halkan taabo.",
 "pay_checking_title": "Waxaan hubinaynaa lacag-bixintaada",
 "pay_checking_body": "Tani caadi ahaan waxay qaadataa dhowr ilbiriqsi. Tebesa Plus wuu shaqayn doonaa isla marka lacag-bixinta la xaqiijiyo. Ogeysiis ayaad heli doontaa.",
+"pay_card_step2_live": "Soo geli rasiidka kaarka",
+"pay_card_step2_live_body": "Markaad bixiso kadib, sawir ka qaad xaqiijinta lacag-bixinta (ama rasiidka Polar iimaylka kuugu soo diro) oo halkan soo geli. Waan hubin doonnaa oo Tebesa Plus ayaan kuu shidi doonnaa.",
 }

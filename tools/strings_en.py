@@ -399,4 +399,6 @@ EN = {
 "pay_card_note_first": "Open the payment page above first, then come back and tap here.",
 "pay_checking_title": "Checking your payment",
 "pay_checking_body": "This usually takes a few seconds. Tebesa Plus will turn on as soon as the payment is confirmed. You'll get a notification.",
+"pay_card_step2_live": "Upload your card receipt",
+"pay_card_step2_live_body": "After you pay, take a screenshot of the payment confirmation (or the receipt Polar emails you) and upload it here. We'll check it and turn on Tebesa Plus.",
 }
