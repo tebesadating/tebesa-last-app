@@ -64,7 +64,7 @@
     <string name="ob_interests_title">ما اهتماماتك؟</string>
     <string name="ob_interests_body">اختر 3 على الأقل. تساعد على بدء المحادثات. (%1$d/5)</string>
     <string name="ob_photos_title">أضف صورك</string>
-    <string name="ob_photos_body">أضف صورتين على الأقل للمتابعة. نسخة تجريبية: انقر على خانة لإضافة صورة مُولّدة.</string>
+    <string name="ob_photos_body">أضف صورة واحدة على الأقل للمتابعة. يمكنك إضافة حتى 6 صور.</string>
     <string name="finish">إنهاء</string>
     <string name="notifications">الإشعارات</string>
     <string name="filters">عوامل التصفية</string>

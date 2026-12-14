@@ -64,7 +64,7 @@
     <string name="ob_interests_title">ምን ይወዳሉ?</string>
     <string name="ob_interests_body">ቢያንስ 3 ይምረጡ። ውይይት ለመጀመር ይረዳሉ። (%1$d/5)</string>
     <string name="ob_photos_title">ፎቶዎችዎን ያክሉ</string>
-    <string name="ob_photos_body">ለመቀጠል ቢያንስ 2 ያክሉ። የሙከራ ስሪት፦ የተፈጠረ ምስል ለማከል ቦታ ይንኩ።</string>
+    <string name="ob_photos_body">ለመቀጠል ቢያንስ 1 ፎቶ ያክሉ። እስከ 6 ማከል ይችላሉ።</string>
     <string name="finish">ጨርስ</string>
     <string name="notifications">ማሳወቂያዎች</string>
     <string name="filters">ማጣሪያዎች</string>

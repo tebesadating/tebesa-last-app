@@ -58,7 +58,7 @@ EN = {
 "ob_interests_title": "What are you into?",
 "ob_interests_body": "Pick at least 3. They help start conversations. (%1$d/5)",
 "ob_photos_title": "Add your photos",
-"ob_photos_body": "Add at least 2 to continue. Demo build: tap a slot to add a generated portrait.",
+"ob_photos_body": "Add at least 1 photo to continue. You can add up to 6.",
 "finish": "Finish",
 "notifications": "Notifications",
 "filters": "Filters",

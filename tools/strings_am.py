@@ -58,7 +58,7 @@ AM = {
 "ob_interests_title": "ምን ይወዳሉ?",
 "ob_interests_body": "ቢያንስ 3 ይምረጡ። ውይይት ለመጀመር ይረዳሉ። (%1$d/5)",
 "ob_photos_title": "ፎቶዎችዎን ያክሉ",
-"ob_photos_body": "ለመቀጠል ቢያንስ 2 ያክሉ። የሙከራ ስሪት፦ የተፈጠረ ምስል ለማከል ቦታ ይንኩ።",
+"ob_photos_body": "ለመቀጠል ቢያንስ 1 ፎቶ ያክሉ። እስከ 6 ማከል ይችላሉ።",
 "finish": "ጨርስ",
 "notifications": "ማሳወቂያዎች",
 "filters": "ማጣሪያዎች",

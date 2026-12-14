@@ -64,7 +64,7 @@
     <string name="ob_interests_title">እንታይ ትፈቱ?</string>
     <string name="ob_interests_body">እንተወሓደ 3 ምረጽ። ዘተ ንምጅማር ይሕግዙ። (%1$d/5)</string>
     <string name="ob_photos_title">ስእልታትካ ወስኽ</string>
-    <string name="ob_photos_body">ንምቕጻል እንተወሓደ 2 ወስኽ። ናይ ፈተነ ስሪት፦ ዝተፈጥረ ስእሊ ንምውሳኽ ቦታ ጠውቕ።</string>
+    <string name="ob_photos_body">ንምቕጻል እንተወሓደ 1 ስእሊ ወስኹ። ክሳብ 6 ክትውስኹ ትኽእሉ ኢኹም።</string>
     <string name="finish">ወድእ</string>
     <string name="notifications">ሓበሬታታት</string>
     <string name="filters">መጻረዪታት</string>

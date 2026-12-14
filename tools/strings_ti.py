@@ -58,7 +58,7 @@ TI = {
 "ob_interests_title": "እንታይ ትፈቱ?",
 "ob_interests_body": "እንተወሓደ 3 ምረጽ። ዘተ ንምጅማር ይሕግዙ። (%1$d/5)",
 "ob_photos_title": "ስእልታትካ ወስኽ",
-"ob_photos_body": "ንምቕጻል እንተወሓደ 2 ወስኽ። ናይ ፈተነ ስሪት፦ ዝተፈጥረ ስእሊ ንምውሳኽ ቦታ ጠውቕ።",
+"ob_photos_body": "ንምቕጻል እንተወሓደ 1 ስእሊ ወስኹ። ክሳብ 6 ክትውስኹ ትኽእሉ ኢኹም።",
 "finish": "ወድእ",
 "notifications": "ሓበሬታታት",
 "filters": "መጻረዪታት",

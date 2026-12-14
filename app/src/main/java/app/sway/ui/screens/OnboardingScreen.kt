@@ -94,7 +94,7 @@ fun OnboardingScreen(onExit: () -> Unit, onFinish: (name: String, age: Int, inte
         1 -> day.length in 1..2 && month.length in 1..2 && year.length == 4 && age >= 18
         2 -> gender != null
         3 -> goal != null && religion != null && country != null && (country != Countries.ETHIOPIA || region != null)
-        4 -> photos.size >= 2
+        4 -> photos.size >= 1
         5 -> bio.isNotBlank()
         else -> true
     }

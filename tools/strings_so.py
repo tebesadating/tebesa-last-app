@@ -58,7 +58,7 @@ SO = {
 "ob_interests_title": "Maxaad xiisaynaysaa?",
 "ob_interests_body": "Dooro ugu yaraan 3. Waxay kaa caawiyaan bilaabidda wada sheekaysiga. (%1$d/5)",
 "ob_photos_title": "Ku dar sawiradaada",
-"ob_photos_body": "Ku dar ugu yaraan 2 si aad u sii wadato. Nooca tijaabada: taabo meel si aad ugu darto sawir la sameeyay.",
+"ob_photos_body": "Ku dar ugu yaraan 1 sawir si aad u sii wadato. Waxaad ku dari kartaa ilaa 6.",
 "finish": "Dhammee",
 "notifications": "Ogeysiisyada",
 "filters": "Shaandheeyayaasha",

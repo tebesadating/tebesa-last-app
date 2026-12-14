@@ -58,7 +58,7 @@ OM = {
 "ob_interests_title": "Maal jaallatta?",
 "ob_interests_body": "Yoo xiqqaate 3 filadhu. Haasaa jalqabsiisuuf gargaaru. (%1$d/5)",
 "ob_photos_title": "Suuraawwan kee dabali",
-"ob_photos_body": "Itti fufuuf yoo xiqqaate 2 dabali. Gosa yaalii: suuraa uumame dabaluuf bakka tuqi.",
+"ob_photos_body": "Itti fufuuf yoo xiqqaate suuraa 1 dabali. Hanga 6 dabaluu dandeessa.",
 "finish": "Xumuri",
 "notifications": "Beeksisa",
 "filters": "Calleessitoota",
