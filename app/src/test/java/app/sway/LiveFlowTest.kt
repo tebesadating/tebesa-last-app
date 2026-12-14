@@ -49,10 +49,11 @@ class LiveFlowTest {
 
     private fun answer(path: String, b: JSONObject): Pair<Int, JSONObject> {
         if (path.endsWith("/auth/v1/otp")) return 200 to JSONObject()
-        if (path.endsWith("/tebesa-polar")) return when {
-            !polarUp -> 404 to JSONObject().put("error", "not_found")
+        if (path.endsWith("/tebesa-card")) return when {
+            b.optString("action") == "info" -> 200 to JSONObject().put("card", polarUp)
+            !polarUp -> 503 to JSONObject().put("error", "not_configured")
             b.optString("session") != session -> 401 to JSONObject().put("error", "unauthorized")
-            else -> 200 to JSONObject().put("url", "https://buy.polar.sh/polar_cl_X?reference_id=tb_me&plan=" + b.optString("plan"))
+            else -> 200 to JSONObject().put("url", "https://pay.paymegate.com/c/order-" + b.optString("plan"))
         }
         if (path.endsWith("/tebesa-location")) return if (b.optString("session") == session) 200 to JSONObject().put("ok", true) else 401 to JSONObject()
         if (path.endsWith("/auth/v1/verify")) return if (b.optString("token") == "123456") 200 to JSONObject().put("access_token", "tok") else 400 to JSONObject()
@@ -153,17 +154,17 @@ class LiveFlowTest {
         assertTrue(vm.state.value.premium); assertNull(vm.state.value.pendingPayment)
         assertTrue(synchronized(calls) { calls.toList() }.none { it.optString("api_action") == "stars_invoice" })
 
-        // Card through Polar, automatic: personal link, "I've paid" waits for the webhook to turn Plus on.
+        // Card through Paymegate, automatic: personal link, "I've paid" waits for the webhook to turn Plus on.
         gold = false; vm.refresh(); settle(1500) { !vm.state.value.premium }
         val url = runBlocking { vm.polarCheckoutUrl("week") }
-        assertEquals("https://buy.polar.sh/polar_cl_X?reference_id=tb_me&plan=week", url)
+        assertEquals("https://pay.paymegate.com/c/order-week", url)
         vm.confirmCardPayment("week"); settle(300)
         assertNotNull(vm.state.value.pendingPayment); assertFalse(vm.state.value.premium)
         vm.refresh(); settle(800)
         assertNotNull("a card payment keeps waiting across refreshes", vm.state.value.pendingPayment)
         gold = true; settle(5000) { vm.state.value.premium }
         assertTrue(vm.state.value.premium); assertNull(vm.state.value.pendingPayment)
-        // When tebesa-polar can't be reached, there's no personal link (the screen falls back to the receipt upload).
+        // When card payments aren't set up on the server, there's no personal link (the screen says so).
         polarUp = false; assertNull(runBlocking { vm.polarCheckoutUrl("week") })
 
         // Sign out ends the server session.

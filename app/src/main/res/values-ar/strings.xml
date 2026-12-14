@@ -468,9 +468,9 @@
     <string name="pay_card_renews_month">يتجدد تلقائيًا كل شهر. يمكنك الإلغاء في أي وقت.</string>
     <string name="pay_card_once">دفعة واحدة. لا يتجدد.</string>
     <string name="pay_card_step1">ادفع بالبطاقة</string>
-    <string name="pay_card_step1_body">ستدفع بالدولار الأمريكي في صفحة الدفع الآمنة من Polar، وتُفتح في متصفحك.</string>
+    <string name="pay_card_step1_body">ستدفع بالدولار الأمريكي في صفحة الدفع الآمنة من Paymegate، وتُفتح في متصفحك.</string>
     <string name="pay_card_btn">ادفع %1$s بالبطاقة</string>
-    <string name="pay_card_secure">تتم معالجة الدفع عبر Polar. لا يرى Tebesa بيانات بطاقتك أبدًا.</string>
+    <string name="pay_card_secure">تتم معالجة الدفع عبر Paymegate. لا يرى Tebesa بيانات بطاقتك أبدًا.</string>
     <string name="pay_card_step2">ثم عُد إلى هنا</string>
     <string name="pay_card_step2_body">بعد الدفع، ارجع إلى Tebesa واضغط «لقد دفعت». سنفعّل Tebesa Plus فور تأكيد الدفع.</string>
     <string name="pay_card_help">مشكلة في الدفع؟ راسل %1$s على تيليجرام.</string>
@@ -480,5 +480,6 @@
     <string name="pay_checking_title">نتحقق من دفعتك</string>
     <string name="pay_checking_body">يستغرق هذا عادةً بضع ثوانٍ. سيتم تفعيل Tebesa Plus فور تأكيد الدفع. سيصلك إشعار.</string>
     <string name="pay_card_step2_live">ارفع إيصال البطاقة</string>
-    <string name="pay_card_step2_live_body">بعد الدفع، التقط لقطة شاشة لتأكيد الدفع (أو الإيصال الذي يرسله Polar إلى بريدك) وارفعها هنا. سنتحقق منها ونفعّل Tebesa Plus.</string>
+    <string name="pay_card_step2_live_body">بعد الدفع، التقط لقطة شاشة لتأكيد الدفع (أو الإيصال الذي يرسله Paymegate إلى بريدك) وارفعها هنا. سنتحقق منها ونفعّل Tebesa Plus.</string>
+    <string name="pay_card_unavailable">الدفع بالبطاقة غير متاح الآن. حاول مرة أخرى بعد قليل، أو ادفع عبر تيلي بير.</string>
 </resources>

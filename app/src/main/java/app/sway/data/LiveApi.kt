@@ -188,12 +188,16 @@ object LiveApi {
     val PLAN = mapOf("day" to "daily", "week" to "weekly", "month" to "monthly")
 
     /**
-     * Card (Polar): a personal checkout link from the tebesa-polar function (it carries this account's reference,
-     * so Polar's webhook can turn Plus on by itself). Null when the function can't be reached: the app then uses the
-     * plain Polar link and the receipt upload.
+     * Card (Paymegate): a personal checkout link from the tebesa-card function (its order carries this payment's id,
+     * so Paymegate's signed webhook turns Plus on by itself). Null when no link can be made.
      */
+    suspend fun cardAvailable(): Boolean = runCatching {
+        val (code, j) = post("$SB_URL/functions/v1/tebesa-card", JSONObject().put("action", "info"), timeoutMs = 10000)
+        code in 200..299 && j.optBoolean("card", false)
+    }.getOrDefault(false)
+
     suspend fun polarCheckout(planId: String): String? = runCatching {
-        val (code, j) = post("$SB_URL/functions/v1/tebesa-polar", JSONObject().put("action", "checkout").put("plan", planId).put("session", session ?: ""), timeoutMs = 15000)
+        val (code, j) = post("$SB_URL/functions/v1/tebesa-card", JSONObject().put("action", "checkout").put("plan", planId).put("session", session ?: ""), timeoutMs = 15000)
         if (code in 200..299) j.optString("url").takeIf { it.startsWith("https://") } else null
     }.getOrNull()
 

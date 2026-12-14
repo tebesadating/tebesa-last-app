@@ -455,7 +455,7 @@ fun PremiumScreen(premium: Boolean, onClose: () -> Unit, onContinue: (Plan) -> U
                     color = SwayColors.Indigo, style = MaterialTheme.typography.labelLarge, maxLines = 1)
             }
             Spacer(Modifier.height(10.dp))
-            Text(stringResource(if (app.sway.data.PaymentConfig.CARD_PAYMENTS) R.string.recurring else R.string.pay_tele_once), color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            Text(stringResource(R.string.pay_tele_once), color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         }
     }
 }

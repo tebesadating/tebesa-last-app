@@ -468,9 +468,9 @@
     <string name="pay_card_renews_month">በየወሩ በራሱ ይታደሳል። በማንኛውም ጊዜ መሰረዝ ይችላሉ።</string>
     <string name="pay_card_once">የአንድ ጊዜ ክፍያ። አይታደስም።</string>
     <string name="pay_card_step1">በካርድ ይክፈሉ</string>
-    <string name="pay_card_step1_body">በአሜሪካ ዶላር በPolar ደህንነቱ በተጠበቀ የክፍያ ገጽ ይከፍላሉ፤ ገጹ በአሳሽዎ ይከፈታል።</string>
+    <string name="pay_card_step1_body">በአሜሪካ ዶላር በPaymegate ደህንነቱ በተጠበቀ የክፍያ ገጽ ይከፍላሉ፤ ገጹ በአሳሽዎ ይከፈታል።</string>
     <string name="pay_card_btn">%1$s በካርድ ይክፈሉ</string>
-    <string name="pay_card_secure">ክፍያው በPolar ይከናወናል። Tebesa የካርድ መረጃዎን በጭራሽ አያይም።</string>
+    <string name="pay_card_secure">ክፍያው በPaymegate ይከናወናል። Tebesa የካርድ መረጃዎን በጭራሽ አያይም።</string>
     <string name="pay_card_step2">ከዚያ ወደዚህ ይመለሱ</string>
     <string name="pay_card_step2_body">ከከፈሉ በኋላ ወደ Tebesa ተመልሰው “ከፍያለሁ” ይንኩ። ክፍያው እንደተረጋገጠ Tebesa Plus እናበራለን።</string>
     <string name="pay_card_help">ከክፍያዎ ጋር ችግር አለ? በቴሌግራም ለ%1$s መልዕክት ይላኩ።</string>
@@ -480,5 +480,6 @@
     <string name="pay_checking_title">ክፍያዎን እያረጋገጥን ነው</string>
     <string name="pay_checking_body">ይህ ብዙውን ጊዜ ጥቂት ሴኮንዶች ይወስዳል። ክፍያው እንደተረጋገጠ Tebesa Plus ይበራል። ማሳወቂያ ይደርስዎታል።</string>
     <string name="pay_card_step2_live">የካርድ ደረሰኝዎን ይጫኑ</string>
-    <string name="pay_card_step2_live_body">ከከፈሉ በኋላ የክፍያ ማረጋገጫውን (ወይም Polar በኢሜይል የሚልክልዎትን ደረሰኝ) ስክሪንሾት አንሥተው እዚህ ይጫኑ። አረጋግጠን Tebesa Plus እናበራለን።</string>
+    <string name="pay_card_step2_live_body">ከከፈሉ በኋላ የክፍያ ማረጋገጫውን (ወይም Paymegate በኢሜይል የሚልክልዎትን ደረሰኝ) ስክሪንሾት አንሥተው እዚህ ይጫኑ። አረጋግጠን Tebesa Plus እናበራለን።</string>
+    <string name="pay_card_unavailable">የካርድ ክፍያ አሁን አይገኝም። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ ወይም በቴሌብር ይክፈሉ።</string>
 </resources>

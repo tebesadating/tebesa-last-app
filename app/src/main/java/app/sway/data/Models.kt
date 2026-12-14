@@ -95,15 +95,10 @@ data class NotificationPrefs(
 
 /** Payment details. Change them here only. */
 object PaymentConfig {
-    /** Card payments (Polar, US dollars) are off: Polar doesn't accept dating apps (account review 2026-12-12). */
-    const val CARD_PAYMENTS = false
+    /** Card payments (Paymegate, US dollars, one-time). Off until the server says they are set up (tebesa-card "info"). */
+    @Volatile var CARD_PAYMENTS = false
     const val TELEBIRR_NUMBER = "0981151541"
     const val TELEGRAM_SUPPORT = "@tebesaadmin"
-
-    // Polar checkout links (card payments in US dollars). One product per plan.
-    const val POLAR_DAY = "https://buy.polar.sh/polar_cl_uQ1O6soxsafjzgIDhz1EquPj7JTMPgORRC2RA16EYBQ"
-    const val POLAR_WEEK = "https://buy.polar.sh/polar_cl_aJMe3qOS2kMoC4sk1PWqpO2JXnuTYN3xcG7ya2gDWGq"
-    const val POLAR_MONTH = "https://buy.polar.sh/polar_cl_OJbCPA7jwwQAHmV6lhZ4rl5nzp97XitbgQqTq0CKLWF"
 }
 
 enum class PayMethod { Telebirr, Card }
@@ -118,8 +113,8 @@ data class PendingPayment(
 )
 
 /**
- * A Tebesa Plus pass of [days] days. Birr via Telebirr (one-time); US dollars by card through Polar ([polarUrl]).
- * Weekly and monthly card plans renew automatically ([cardRenews]); the daily plan does not.
+ * A Tebesa Plus pass of [days] days. Birr via Telebirr, or US dollars by card through Paymegate. Both are one-time
+ * payments ([cardRenews] is false; [polarUrl] is unused and kept empty).
  */
 data class Plan(
     val id: String, val days: Int, val unitRes: Int, val periodRes: Int, val priceBirr: Int, val badgeRes: Int?,

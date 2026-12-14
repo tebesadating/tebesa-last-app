@@ -97,7 +97,7 @@ fun PaymentScreen(
     onCardReceipt: (Uri) -> Unit = {},   // Card (Polar), live: the receipt screenshot goes to the team
     cardNeedsReceipt: Boolean = false,   // live: card payments are checked from a receipt (Polar isn't linked to the server)
     busy: Boolean = false,               // a receipt is uploading
-    cardCheckout: suspend (String) -> String? = { null },   // live: personal Polar link (Plus turns on by itself)
+    cardCheckout: suspend (String) -> String? = { null },   // live: personal Paymegate link (Plus turns on by itself)
 ) {
     var method by remember { mutableStateOf(pending?.method ?: PayMethod.Telebirr) }
     var receipt by remember { mutableStateOf<Uri?>(null) }
@@ -105,7 +105,9 @@ fun PaymentScreen(
     // Live card payments: true = personal link (automatic), false = plain link + receipt upload, null = not opened yet.
     var polarAuto by remember { mutableStateOf<Boolean?>(null) }
     var polarUrl by remember(plan.id) { mutableStateOf<String?>(null) }
-    LaunchedEffect(plan.id, cardNeedsReceipt) { if (cardNeedsReceipt) polarUrl = cardCheckout(plan.id) }   // fetched early, so the tap opens at once
+    var cardMissing by remember(plan.id) { mutableStateOf(false) }
+    // Fetched early (only when card is chosen), so the tap opens at once.
+    LaunchedEffect(plan.id, method) { if (cardNeedsReceipt && PaymentConfig.CARD_PAYMENTS && method == PayMethod.Card && polarUrl == null) polarUrl = cardCheckout(plan.id) }
     val receiptCard = cardNeedsReceipt && polarAuto == false
     val uriHandler = LocalUriHandler.current
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) receipt = uri }
@@ -203,16 +205,17 @@ fun PaymentScreen(
                 }
 
                 if (isCard) {
-                    // Card through Polar
+                    // Card through Paymegate (one-time)
                     StepCard(1, stringResource(R.string.pay_card_step1), Icons.Rounded.CreditCard) {
                         Text(stringResource(R.string.pay_card_step1_body), style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
                         Spacer(Modifier.height(14.dp))
                         GradientButton(stringResource(R.string.pay_card_btn, plan.priceUsd), {
-                            cardOpened = true
                             val personal = polarUrl
-                            if (cardNeedsReceipt) polarAuto = personal != null
-                            runCatching { uriHandler.openUri(personal ?: plan.polarUrl) }
+                            if (personal != null) { cardOpened = true; cardMissing = false; polarAuto = true; runCatching { uriHandler.openUri(personal) } }
+                            else cardMissing = true
                         })
+                        if (cardMissing) Text(stringResource(R.string.pay_card_unavailable), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
                         Spacer(Modifier.height(10.dp))
                         Text(stringResource(R.string.pay_card_secure), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted,
                             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())

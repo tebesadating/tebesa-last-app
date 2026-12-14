@@ -112,6 +112,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             LiveApi.init(app)
             LiveApi.onSignedOut = { viewModelScope.launch { signOutLocal() } }
             loadLocalPrefs()
+            viewModelScope.launch { app.sway.data.PaymentConfig.CARD_PAYMENTS = LiveApi.cardAvailable() }
             if (LiveApi.session != null) viewModelScope.launch { boot() }
         } else {
             // Seed one existing conversation so the inbox is not empty on first look.
