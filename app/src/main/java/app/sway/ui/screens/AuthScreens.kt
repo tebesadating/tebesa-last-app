@@ -339,8 +339,8 @@ fun fieldColors() = OutlinedTextFieldDefaults.colors(
 )
 
 /**
- * Live Telegram sign-in (same as tebesa-web): the app shows a 4-digit code and opens Tebesa in Telegram; the person
- * types the code there, and the app picks up the new session by itself.
+ * Live Telegram sign-in: the app opens Tebesa's login page in Telegram, which logs in by itself (nothing to type),
+ * and the app picks up the new session by itself.
  */
 @Composable
 fun TelegramLoginScreen(onBack: () -> Unit, start: () -> app.sway.data.LiveApi.TelegramLogin, poll: suspend (app.sway.data.LiveApi.TelegramLogin) -> Boolean, onDone: () -> Unit) {
@@ -365,14 +365,11 @@ fun TelegramLoginScreen(onBack: () -> Unit, start: () -> app.sway.data.LiveApi.T
             Text(stringResource(R.string.continue_telegram), style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(8.dp))
             val l = login
-            Text(if (l != null) "Telegram is open. Type this code on the Tebesa page there:" else if (timedOut) "Login timed out. Please try again."
-                else "We'll open Tebesa in Telegram. You'll type a short code there to finish signing in.",
+            Text(if (l != null) "Telegram is open. Confirm there if Telegram asks, then come back here." else if (timedOut) "Login timed out. Please try again."
+                else "We'll open Tebesa in Telegram to sign you in. Then come back here.",
                 style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
             if (l != null) {
                 Spacer(Modifier.height(24.dp))
-                Text(l.code, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, letterSpacing = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp),
-                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(8.dp))
                 Text("Waiting for Telegram…", style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
         }
