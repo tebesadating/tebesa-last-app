@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         // Tebesa's Android app id (fresh start on 2026-12-13: the old 1.0.x app was never distributed).
-        applicationId = "com.tebesa.dating"
+        applicationId = "com.tebesadating.app"
         minSdk = 26
         targetSdk = 34
         // GitHub's APK generator sets these from the build number, so every new APK installs over the last one.
