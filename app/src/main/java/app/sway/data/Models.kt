@@ -46,6 +46,8 @@ data class Message(
     val text: String,
     val timeLabel: String,
     val read: Boolean = true,
+    /** My message, and the other person has read it (only when both share read receipts; server decides). */
+    val seen: Boolean = false,
 )
 
 data class Match(

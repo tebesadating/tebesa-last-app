@@ -34,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.EmojiEmotions
 import androidx.compose.material.icons.rounded.Keyboard
@@ -121,8 +122,9 @@ fun ChatScreen(
                 Column {
                     Text(p.name, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        when { typing -> stringResource(R.string.typing); !isMatch -> stringResource(R.string.not_matched_status); else -> stringResource(R.string.active_recently) },
-                        style = MaterialTheme.typography.bodySmall, color = if (typing) SwayColors.Teal else LocalSwayExtras.current.muted,
+                        when { typing -> stringResource(R.string.typing); !isMatch -> stringResource(R.string.not_matched_status)
+                            id in state.online -> stringResource(R.string.online_now); app.sway.data.AppConfig.LIVE -> ""; else -> stringResource(R.string.active_recently) },
+                        style = MaterialTheme.typography.bodySmall, color = if (typing || id in state.online) SwayColors.Teal else LocalSwayExtras.current.muted,
                     )
                 }
             }
@@ -184,6 +186,14 @@ fun ChatScreen(
                             color = if (m.fromMe) Color.White else MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.bodyLarge,
                         )
+                    }
+                }
+            }
+            msgs.lastOrNull()?.takeIf { it.fromMe && it.seen }?.let {
+                item(key = "seen") {
+                    Row(Modifier.fillMaxWidth().padding(end = 4.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.DoneAll, null, tint = SwayColors.Teal, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(4.dp))
+                        Text(stringResource(R.string.seen), style = MaterialTheme.typography.labelSmall, color = LocalSwayExtras.current.muted)
                     }
                 }
             }

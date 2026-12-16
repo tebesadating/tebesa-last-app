@@ -402,4 +402,8 @@ OM = {
 "pay_card_step2_live": "Nagahee kaardii kee ol fe'i",
 "pay_card_step2_live_body": "Erga kaffaltee booda, mirkaneessa kaffaltii (ykn nagahee Paymegate imeeliin siif erge) suuraa iskiriinii kaasii as ol fe'i. Ni mirkaneessinaa Tebesa Plus siif banna.",
 "pay_card_unavailable": "Kaffaltiin kaardiin amma hin jiru. Mee yeroo muraasa booda irra deebi'ii yaali, ykn Telebirr'n kaffali.",
+"super_you": "Jaalala addaa isiniif ergeera",
+"super_likes_title": "Jaalala addaa",
+"seen": "Ilaalameera",
+"online_now": "Amma toora irra jira",
 }

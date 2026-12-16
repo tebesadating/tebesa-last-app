@@ -402,4 +402,8 @@ TI = {
 "pay_card_step2_live": "ደረሰኝ ካርድኩም ኣእትዉ",
 "pay_card_step2_live_body": "ድሕሪ ምኽፋልኩም፣ ስክሪንሾት ናይ ምርግጋጽ ክፍሊት (ወይ Paymegate ብኢመይል ዝሰደደልኩም ደረሰኝ) ወሲድኩም ኣብዚ ኣእትዉ። ኣረጋጊጽና Tebesa Plus ክንከፍት ኢና።",
 "pay_card_unavailable": "ክፍሊት ብካርድ ሕጂ የለን። በጃኹም ቁሩብ ጸኒሕኩም እንደገና ፈትኑ ወይ ብቴሌብር ክፈሉ።",
+"super_you": "ፍሉይ ፍትወት ለኣኹልኩም",
+"super_likes_title": "ፍሉይ ፍትወታት",
+"seen": "ተራእዩ",
+"online_now": "ሕጂ ኣብ መስመር",
 }

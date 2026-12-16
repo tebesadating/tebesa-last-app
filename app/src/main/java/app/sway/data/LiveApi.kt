@@ -80,6 +80,14 @@ object LiveApi {
     }
     suspend fun app(action: String, extra: JSONObject = JSONObject()) = call("rapid-processor", action, extra)
     suspend fun chat(action: String, extra: JSONObject = JSONObject()) = call("tebesa-chat", action, extra)
+    /** Unmatch, super likes, read receipts / online privacy, "online now" (tebesa-social; takes the session directly). */
+    suspend fun social(action: String, extra: JSONObject = JSONObject()): JSONObject {
+        val s = session ?: run { onSignedOut?.invoke(); throw ApiError("unauthorized", 401) }
+        val (code, j) = post("$SB_URL/functions/v1/tebesa-social", JSONObject(extra.toString()).put("action", action).put("session", s))
+        if (code == 401) { session = null; onSignedOut?.invoke(); throw ApiError("unauthorized", 401) }
+        if (code >= 400) throw ApiError(j.optString("error").ifBlank { "http_$code" }, code)
+        return j
+    }
 
     // ---- sign-in -----------------------------------------------------------------------------
     /** Supabase Auth emails a 6-digit code. Returns null when sent, otherwise a message. */
@@ -243,6 +251,8 @@ object LiveApi {
         "not_found" -> "This profile is no longer available."
         "already_matched" -> "You already matched. Use Unmatch instead."
         "too_long" -> "That message is too long."
+        "unmatched" -> "You're no longer matched with this person."
+        "super_limit" -> "You've used today's super likes. Tebesa Plus gives you 5 a day."
         else -> "Something went wrong (${e.message}). Please try again."
     }
 }

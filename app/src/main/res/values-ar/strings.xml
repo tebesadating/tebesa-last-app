@@ -482,4 +482,8 @@
     <string name="pay_card_step2_live">ارفع إيصال البطاقة</string>
     <string name="pay_card_step2_live_body">بعد الدفع، التقط لقطة شاشة لتأكيد الدفع (أو الإيصال الذي يرسله Paymegate إلى بريدك) وارفعها هنا. سنتحقق منها ونفعّل Tebesa Plus.</string>
     <string name="pay_card_unavailable">الدفع بالبطاقة غير متاح الآن. حاول مرة أخرى بعد قليل، أو ادفع عبر تيلي بير.</string>
+    <string name="super_you">أرسل لك إعجابًا مميّزًا</string>
+    <string name="super_likes_title">إعجابات مميّزة</string>
+    <string name="seen">تمت القراءة</string>
+    <string name="online_now">متصل الآن</string>
 </resources>

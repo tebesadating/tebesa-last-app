@@ -60,7 +60,11 @@ data class UiState(
     val likesYou: List<Profile> = if (AppConfig.LIVE) emptyList() else SampleData.profiles.filter { it.likesYou },
     val pendingMatch: Profile? = null,
     val premium: Boolean = false,
-    val stars: Int = if (AppConfig.LIVE) 0 else 3,          // super likes are not on the server yet
+    val stars: Int = if (AppConfig.LIVE) 1 else 3,          // super likes left today (live: from tebesa-social)
+    /** People who super liked me and I haven't answered yet (live). Shown to free members too. */
+    val superLikers: List<Profile> = emptyList(),
+    /** Matches who are online now and let others see it (live). */
+    val online: Set<String> = emptySet(),
     val settings: DiscoverySettings = if (AppConfig.LIVE) DiscoverySettings(maxDistanceKm = 160f) else DiscoverySettings(),
     val notificationPrefs: NotificationPrefs = NotificationPrefs(),
     val notifications: List<AppNotification> = if (AppConfig.LIVE) emptyList() else initialNotifications(),
@@ -308,6 +312,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     else likes.optJSONArray("profiles").objects().map { People.from(it, likesYou = true) })
                 s
             }
+            refreshSocial()
+        }
+    }
+    private var privacyLoaded = false
+    /** Super likes, online status and the saved privacy choices (tebesa-social). Failures keep the screens as they are. */
+    private suspend fun refreshSocial() {
+        if (!privacyLoaded) runCatching { LiveApi.social("privacy_get") }.onSuccess { j ->
+            privacyLoaded = true
+            _state.update { it.copy(readReceipts = j.optBoolean("read_receipts", true), onlineStatus = j.optBoolean("show_online", true)) }
+            saveLocalPrefs()
+        }
+        runCatching { LiveApi.social("supers") }.onSuccess { j ->
+            val list = j.optJSONArray("profiles").objects().map { People.from(it, likesYou = true) }
+            _state.update { it.copy(superLikers = list, stars = j.optInt("left", it.stars)) }
+        }
+        val ids = (_state.value.matches.map { it.profile.id } + _state.value.conversations.keys).distinct().take(100)
+        if (ids.isNotEmpty()) runCatching { LiveApi.social("presence", JSONObject().put("ids", JSONArray(ids))) }.onSuccess { j ->
+            val on = j.optJSONObject("online") ?: JSONObject()
+            _state.update { it.copy(online = ids.filter { id -> on.optBoolean(id) }.toSet()) }
         }
     }
     private fun loadBlocked() = viewModelScope.launch {
@@ -385,7 +408,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun swipe(profile: Profile, action: SwipeAction) {
         val s = _state.value
-        if (action == SwipeAction.Star && s.stars <= 0) return // Super likes are limited for everyone (not a Tebesa Plus perk)
+        if (action == SwipeAction.Star && s.stars <= 0) { if (live) notice(ApiError("super_limit")); return } // limited per day (1 free, 5 with Plus)
         _state.update { st ->
             val deck = (st.deck as? DeckState.Ready)?.cards?.filterNot { it.id == profile.id } ?: emptyList()
             st.copy(
@@ -393,12 +416,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 lastSwiped = profile to action,
                 stars = if (action == SwipeAction.Star) st.stars - 1 else st.stars,
                 likesYou = st.likesYou.filterNot { it.id == profile.id },
+                superLikers = st.superLikers.filterNot { it.id == profile.id },
             )
         }
         viewModelScope.launch {
             val matched = if (!live) repo.sendLike(profile, action) else
-                runCatching { LiveApi.app("swipe", JSONObject().put("target", profile.id).put("dir", if (action == SwipeAction.Pass) "pass" else "like")).optBoolean("matched") }
+                runCatching {
+                    if (action == SwipeAction.Star) LiveApi.social("superlike", JSONObject().put("target", profile.id))
+                        .also { out -> _state.update { st -> st.copy(stars = out.optInt("left", st.stars)) } }.optBoolean("matched")
+                    else LiveApi.app("swipe", JSONObject().put("target", profile.id).put("dir", if (action == SwipeAction.Pass) "pass" else "like")).optBoolean("matched")
+                }
                     .getOrElse { e ->
+                        if (action == SwipeAction.Star) _state.update { st -> st.copy(stars = if ((e as? ApiError)?.code == "super_limit") 0 else st.stars + 1) }
                         if ((e as? ApiError)?.code != "swipe_limit")   // put the card back so nothing is lost
                             _state.update { st -> st.copy(deck = DeckState.Ready(listOf(profile) + ((st.deck as? DeckState.Ready)?.cards ?: emptyList())), lastSwiped = null) }
                         notice(e); false
@@ -462,12 +491,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     val out = LiveApi.chat("history", JSONObject().put("target", id))
                     val list = out.optJSONArray("messages").objects()
                     val msgs = list.mapIndexed { i, m -> Message(m.optString("id").hashCode().toLong().let { if (it < 0) -it else it } + i, m.optString("from") == "me",
-                        m.optString("text"), ago(m.optString("ts"))) }
+                        m.optString("text"), ago(m.optString("ts")), seen = m.optString("from") == "me" && m.optBoolean("read")) }
+                    val peerOnline = out.optJSONObject("peer")?.optBoolean("online") == true
                     _state.update { st -> val sending = st.conversations[id].orEmpty().filter { it.timeLabel == "…" }
-                        st.copy(conversations = st.conversations + (id to msgs + sending)) }
+                        st.copy(conversations = st.conversations + (id to msgs + sending), online = if (peerOnline) st.online + id else st.online - id) }
                     if (list.any { it.optString("from") == "them" && !it.optBoolean("read") }) runCatching { LiveApi.chat("read", JSONObject().put("target", id)) }
                 } catch (e: ApiError) {
-                    if (e.code in setOf("not_matched", "blocked", "not_found")) { notice(e); return@launch }
+                    if (e.code in setOf("not_matched", "blocked", "not_found", "unmatched")) {
+                        if (e.code == "unmatched") _state.update { st -> st.copy(matches = st.matches.filterNot { it.profile.id == id }, conversations = st.conversations - id) }
+                        notice(e); return@launch
+                    }
                 } catch (e: Exception) { }
                 delay(5000)
             }
@@ -531,8 +564,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun unmatch(id: String) {
         _state.update { st -> st.copy(matches = st.matches.filterNot { it.profile.id == id }, conversations = st.conversations - id) }
-        // Same as tebesa-web: unmatching = changing my like into a pass.
-        if (live) viewModelScope.launch { runCatching { LiveApi.app("swipe", JSONObject().put("target", id).put("dir", "pass")) }.onFailure { notice(it) }; refresh() }
+        // On the server: the match goes and the chat is hidden for both people. Older way if tebesa-social can't be reached.
+        if (live) viewModelScope.launch {
+            runCatching { LiveApi.social("unmatch", JSONObject().put("target", id)) }
+                .recoverCatching { LiveApi.app("swipe", JSONObject().put("target", id).put("dir", "pass")) }
+                .onFailure { notice(it) }
+            refresh()
+        }
     }
 
     fun report(id: String, reason: String) {
@@ -635,8 +673,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return true
     }
     // Read receipts and online status have no server setting yet: kept on this phone.
-    fun setReadReceipts(on: Boolean) { _state.update { it.copy(readReceipts = on) }; if (live) saveLocalPrefs() }
-    fun setOnlineStatus(on: Boolean) { _state.update { it.copy(onlineStatus = on) }; if (live) saveLocalPrefs() }
+    fun setReadReceipts(on: Boolean) { _state.update { it.copy(readReceipts = on) }; if (live) { saveLocalPrefs(); savePrivacy(JSONObject().put("read_receipts", on)) } }
+    fun setOnlineStatus(on: Boolean) { _state.update { it.copy(onlineStatus = on) }; if (live) { saveLocalPrefs(); savePrivacy(JSONObject().put("show_online", on)) } }
+    private fun savePrivacy(patch: JSONObject) = viewModelScope.launch {
+        runCatching { LiveApi.social("privacy_set", patch) }
+            .onSuccess { j -> _state.update { it.copy(readReceipts = j.optBoolean("read_receipts", it.readReceipts), onlineStatus = j.optBoolean("show_online", it.onlineStatus)) }; saveLocalPrefs() }
+            .onFailure { notice(it) }
+    }
     fun block(id: String) {
         _state.update { st ->
             val p = People.find(id) ?: return@update st

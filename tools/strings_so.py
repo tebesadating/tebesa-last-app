@@ -402,4 +402,8 @@ SO = {
 "pay_card_step2_live": "Soo geli rasiidka kaarka",
 "pay_card_step2_live_body": "Markaad bixiso kadib, sawir ka qaad xaqiijinta lacag-bixinta (ama rasiidka Paymegate iimaylka kuugu soo diro) oo halkan soo geli. Waan hubin doonnaa oo Tebesa Plus ayaan kuu shidi doonnaa.",
 "pay_card_unavailable": "Lacag-bixinta kaarka hadda lama heli karo. Fadlan mar kale isku day wax yar kadib, ama ku bixi Telebirr.",
+"super_you": "Wuxuu kuu soo diray jeclaysi gaar ah",
+"super_likes_title": "Jeclaysiyo gaar ah",
+"seen": "La arkay",
+"online_now": "Hadda wuu khadka ku jiraa",
 }

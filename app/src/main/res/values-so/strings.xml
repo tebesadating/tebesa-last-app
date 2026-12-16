@@ -482,4 +482,8 @@
     <string name="pay_card_step2_live">Soo geli rasiidka kaarka</string>
     <string name="pay_card_step2_live_body">Markaad bixiso kadib, sawir ka qaad xaqiijinta lacag-bixinta (ama rasiidka Paymegate iimaylka kuugu soo diro) oo halkan soo geli. Waan hubin doonnaa oo Tebesa Plus ayaan kuu shidi doonnaa.</string>
     <string name="pay_card_unavailable">Lacag-bixinta kaarka hadda lama heli karo. Fadlan mar kale isku day wax yar kadib, ama ku bixi Telebirr.</string>
+    <string name="super_you">Wuxuu kuu soo diray jeclaysi gaar ah</string>
+    <string name="super_likes_title">Jeclaysiyo gaar ah</string>
+    <string name="seen">La arkay</string>
+    <string name="online_now">Hadda wuu khadka ku jiraa</string>
 </resources>

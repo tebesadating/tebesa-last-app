@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Info
@@ -153,6 +154,7 @@ fun DiscoverScreen(
                         visible.forEachIndexed { i, p ->
                             val isTop = i == visible.lastIndex
                             key(p.id) {
+                                val superLikedMe = state.superLikers.any { it.id == p.id }
                                 SwipeCard(
                                     profile = p,
                                     matchPct = app.sway.data.matchPercent(state.me, p),
@@ -161,6 +163,11 @@ fun DiscoverScreen(
                                     onSwiped = { action -> onSwipe(p, action) },
                                     onInfo = { onOpenProfile(p.id) },
                                 )
+                                if (superLikedMe && isTop) Row(Modifier.padding(16.dp).clip(RoundedCornerShape(16.dp)).background(SwayColors.Indigo).padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Rounded.Star, null, tint = Color.White, modifier = Modifier.size(15.dp)); Spacer(Modifier.width(6.dp))
+                                    Text(stringResource(R.string.super_you), color = Color.White, style = MaterialTheme.typography.labelLarge)
+                                }
                             }
                         }
                     }
@@ -171,6 +178,8 @@ fun DiscoverScreen(
                     ) {
                         RoundAction(Icons.Rounded.Replay, SwayColors.Amber, 46.dp, onRewind, enabled = state.lastSwiped != null, contentDescription = stringResource(R.string.rewind))
                         RoundAction(Icons.Rounded.Close, SwayColors.Slate, 62.dp, { controller.request = SwipeAction.Pass }, contentDescription = stringResource(R.string.pass))
+                        RoundAction(Icons.Rounded.Star, SwayColors.Indigo, 50.dp, { if (state.stars > 0) controller.request = SwipeAction.Star else onSwipe(deck.cards.first(), SwipeAction.Star) },
+                            contentDescription = stringResource(R.string.super_like))
                         RoundAction(Icons.Rounded.Favorite, SwayColors.Teal, 62.dp, { controller.request = SwipeAction.Like }, contentDescription = stringResource(R.string.like))
                         // Tebesa Plus members can message before matching; others see why and how to upgrade
                         RoundAction(Icons.Rounded.ChatBubble, SwayColors.Indigo, 50.dp, { onMessage(deck.cards.first()) }, contentDescription = stringResource(R.string.message))

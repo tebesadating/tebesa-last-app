@@ -140,8 +140,26 @@ fun LikesScreen(state: UiState, onUpgrade: () -> Unit, onOpenProfile: (String) -
             Text(if (state.premium) stringResource(R.string.likes_sub_plus) else stringResource(R.string.likes_sub_free),
                 style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
         }
+        if (state.superLikers.isNotEmpty()) {
+            Text(stringResource(R.string.super_likes_title), style = MaterialTheme.typography.titleSmall, color = SwayColors.Indigo,
+                modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp))
+            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(state.superLikers, key = { it.id }) { p ->
+                    Box(Modifier.width(132.dp).aspectRatio(0.72f).clip(RoundedCornerShape(16.dp)).clickable { onOpenProfile(p.id) }) {
+                        ProfileArt(p.seed, 0, Modifier.fillMaxSize())
+                        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))))
+                        Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(24.dp).clip(CircleShape).background(SwayColors.Indigo), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Star, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                        }
+                        Text(listOf(p.name, p.age.takeIf { it > 0 }).filterNotNull().joinToString(", "), color = Color.White, style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.align(Alignment.BottomStart).padding(10.dp))
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
         if (state.likesYou.isEmpty()) {
-            EmptyState(Icons.Rounded.Favorite, stringResource(R.string.likes_empty_title), stringResource(R.string.likes_empty_body))
+            if (state.superLikers.isEmpty()) EmptyState(Icons.Rounded.Favorite, stringResource(R.string.likes_empty_title), stringResource(R.string.likes_empty_body))
             return
         }
         Box(Modifier.weight(1f)) {

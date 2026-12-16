@@ -482,4 +482,8 @@
     <string name="pay_card_step2_live">ደረሰኝ ካርድኩም ኣእትዉ</string>
     <string name="pay_card_step2_live_body">ድሕሪ ምኽፋልኩም፣ ስክሪንሾት ናይ ምርግጋጽ ክፍሊት (ወይ Paymegate ብኢመይል ዝሰደደልኩም ደረሰኝ) ወሲድኩም ኣብዚ ኣእትዉ። ኣረጋጊጽና Tebesa Plus ክንከፍት ኢና።</string>
     <string name="pay_card_unavailable">ክፍሊት ብካርድ ሕጂ የለን። በጃኹም ቁሩብ ጸኒሕኩም እንደገና ፈትኑ ወይ ብቴሌብር ክፈሉ።</string>
+    <string name="super_you">ፍሉይ ፍትወት ለኣኹልኩም</string>
+    <string name="super_likes_title">ፍሉይ ፍትወታት</string>
+    <string name="seen">ተራእዩ</string>
+    <string name="online_now">ሕጂ ኣብ መስመር</string>
 </resources>

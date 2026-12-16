@@ -402,4 +402,8 @@ AM = {
 "pay_card_step2_live": "የካርድ ደረሰኝዎን ይጫኑ",
 "pay_card_step2_live_body": "ከከፈሉ በኋላ የክፍያ ማረጋገጫውን (ወይም Paymegate በኢሜይል የሚልክልዎትን ደረሰኝ) ስክሪንሾት አንሥተው እዚህ ይጫኑ። አረጋግጠን Tebesa Plus እናበራለን።",
 "pay_card_unavailable": "የካርድ ክፍያ አሁን አይገኝም። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ ወይም በቴሌብር ይክፈሉ።",
+"super_you": "ልዩ ውደድ ልኮልዎታል",
+"super_likes_title": "ልዩ መውደዶች",
+"seen": "ታይቷል",
+"online_now": "አሁን መስመር ላይ",
 }

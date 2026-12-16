@@ -482,4 +482,8 @@
     <string name="pay_card_step2_live">የካርድ ደረሰኝዎን ይጫኑ</string>
     <string name="pay_card_step2_live_body">ከከፈሉ በኋላ የክፍያ ማረጋገጫውን (ወይም Paymegate በኢሜይል የሚልክልዎትን ደረሰኝ) ስክሪንሾት አንሥተው እዚህ ይጫኑ። አረጋግጠን Tebesa Plus እናበራለን።</string>
     <string name="pay_card_unavailable">የካርድ ክፍያ አሁን አይገኝም። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ ወይም በቴሌብር ይክፈሉ።</string>
+    <string name="super_you">ልዩ ውደድ ልኮልዎታል</string>
+    <string name="super_likes_title">ልዩ መውደዶች</string>
+    <string name="seen">ታይቷል</string>
+    <string name="online_now">አሁን መስመር ላይ</string>
 </resources>

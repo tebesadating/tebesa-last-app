@@ -402,4 +402,8 @@ EN = {
 "pay_card_step2_live": "Upload your card receipt",
 "pay_card_step2_live_body": "After you pay, take a screenshot of the payment confirmation (or the receipt Paymegate emails you) and upload it here. We'll check it and turn on Tebesa Plus.",
 "pay_card_unavailable": "Card payment isn't available right now. Please try again in a moment, or pay with Telebirr.",
+"super_you": "Super liked you",
+"super_likes_title": "Super likes",
+"seen": "Seen",
+"online_now": "Online now",
 }
