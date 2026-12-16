@@ -29,4 +29,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent { SwayApp(onLanguageChanged = { recreate() }) }
     }
+
+    // No phone notifications while the app is on screen; opening the app clears the ones shown.
+    override fun onStart() { super.onStart(); app.sway.data.Push.visible = true; androidx.core.app.NotificationManagerCompat.from(this).cancelAll() }
+    override fun onStop() { app.sway.data.Push.visible = false; super.onStop() }
 }

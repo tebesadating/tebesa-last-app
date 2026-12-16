@@ -261,6 +261,7 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
 private fun PermissionRequest(kind: String, next: () -> Unit, onGranted: () -> Unit = {}) {
     val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> if (granted) onGranted(); next() }
+    if (kind == "notifications" && app.sway.data.AppConfig.LIVE) app.sway.data.LiveApi.localSet("notif_asked", "1")
     PermissionScreen(kind, onAllow = {
         val perm = if (kind == "location") android.Manifest.permission.ACCESS_COARSE_LOCATION
         else if (android.os.Build.VERSION.SDK_INT >= 33) android.Manifest.permission.POST_NOTIFICATIONS else null
@@ -270,6 +271,15 @@ private fun PermissionRequest(kind: String, next: () -> Unit, onGranted: () -> U
 
 @Composable
 private fun MainScreen(state: UiState, vm: AppViewModel, nav: NavHostController) {
+    // People who signed in on an existing account never saw the notifications step: ask Android once.
+    if (android.os.Build.VERSION.SDK_INT >= 33 && app.sway.data.AppConfig.LIVE) {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            val granted = androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!granted && app.sway.data.LiveApi.localGet("notif_asked") == null) { app.sway.data.LiveApi.localSet("notif_asked", "1"); ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+        }
+    }
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
     val unread = state.conversations.values.count { msgs -> msgs.any { !it.read && !it.fromMe } } + state.matches.count { it.isNew }
     var filters by rememberSaveable { mutableStateOf(false) }

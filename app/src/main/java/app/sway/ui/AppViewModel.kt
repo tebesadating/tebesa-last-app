@@ -199,6 +199,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
     private fun signOutLocal() {
         refreshJob?.cancel(); chatJob?.cancel()
+        if (live) app.sway.data.Push.cancel(getApplication())
         _state.value = UiState(language = _state.value.language, darkMode = _state.value.darkMode)
     }
 
@@ -218,6 +219,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
     private fun afterSignIn() {
         loadDeck(); refresh(); loadBlocked()
+        app.sway.data.Push.schedule(getApplication())          // phone notifications (background check)
         // Location on: refresh the saved (rough) position at most every 6 hours.
         if (_state.value.settings.useLocation && System.currentTimeMillis() - (LiveApi.localGet("loc_at")?.toLongOrNull() ?: 0L) > 6 * 3600_000L)
             viewModelScope.launch { if (sendLocation()) loadDeck() }
@@ -356,7 +358,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return when { m < 1 -> "now"; m < 60 -> "${m}m"; m < 1440 -> "${m / 60}h"; else -> "${m / 1440}d" }
     }
     private fun loadLocalPrefs() {
-        _state.update { it.copy(readReceipts = LiveApi.localGet("receipts") != "0", onlineStatus = LiveApi.localGet("online") != "0", linkedEmail = LiveApi.localGet("email"),
+        _state.update { it.copy(notificationPrefs = app.sway.data.Push.loadPrefs(), readReceipts = LiveApi.localGet("receipts") != "0", onlineStatus = LiveApi.localGet("online") != "0", linkedEmail = LiveApi.localGet("email"),
             settings = it.settings.copy(useLocation = LiveApi.localGet("loc_on") == "1",
                 minDistanceKm = LiveApi.localGet("km_min")?.toFloatOrNull() ?: 0f, maxDistanceKm = LiveApi.localGet("km_max")?.toFloatOrNull() ?: 160f)) }
     }
@@ -598,7 +600,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (live && before.showMe != _state.value.settings.showMe && _state.value.onboarded)
             viewModelScope.launch { runCatching { saveProfile(_state.value.me) }.onFailure { notice(it) } }
     }
-    fun updateNotificationPrefs(transform: (NotificationPrefs) -> NotificationPrefs) = _state.update { it.copy(notificationPrefs = transform(it.notificationPrefs)) }
+    fun updateNotificationPrefs(transform: (NotificationPrefs) -> NotificationPrefs) {
+        _state.update { it.copy(notificationPrefs = transform(it.notificationPrefs)) }
+        if (live) app.sway.data.Push.savePrefs(_state.value.notificationPrefs)
+    }
     fun setSimulateOffline(v: Boolean) = _state.update { it.copy(simulateOffline = v) }
     fun setDarkMode(v: Boolean?) = _state.update { it.copy(darkMode = v) }
     fun activatePremium() = _state.update { it.copy(premium = true) }
