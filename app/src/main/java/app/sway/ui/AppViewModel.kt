@@ -303,9 +303,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     s = s.copy(conversations = conv)
                 }
                 if (notifs != null) s = s.copy(notifications = notifs.optJSONArray("items").objects().mapIndexed { i, n ->
-                    AppNotification(n.optInt("id", i), R.string.notifications, R.string.notifications, ago(n.optString("at")),
-                        when (n.optString("type")) { "like" -> AppNotification.Kind.Like; "match" -> AppNotification.Kind.Match; else -> AppNotification.Kind.System },
-                        !n.optBoolean("read"), text = n.optString("text")) })
+                    // Likes and matches are saved without text on the server (JSON null): use the app's own words, never "null".
+                    val text = if (n.isNull("text")) null else n.optString("text").ifBlank { null }
+                    val name = if (n.isNull("name")) null else n.optString("name").ifBlank { null }
+                    val type = n.optString("type")
+                    val kind = when (type) { "like" -> AppNotification.Kind.Like; "match" -> AppNotification.Kind.Match; else -> AppNotification.Kind.System }
+                    val at = runCatching { java.time.Instant.parse(n.optString("at")).toEpochMilli() }.getOrNull()
+                    when {
+                        text != null -> AppNotification(n.optInt("id", i), R.string.notifications, R.string.notifications, ago(n.optString("at")), kind, !n.optBoolean("read"), text = text, atMs = at)
+                        type == "like" -> AppNotification(n.optInt("id", i), if (name != null) R.string.notif_like_name else R.string.notif_like_someone,
+                            if (name != null) R.string.notif_like_body else R.string.notif_likes_body, ago(n.optString("at")), kind, !n.optBoolean("read"), titleArg = name, atMs = at)
+                        type == "match" -> AppNotification(n.optInt("id", i), R.string.notif_match_title, R.string.notif_match_body, ago(n.optString("at")), kind,
+                            !n.optBoolean("read"), bodyArg = name ?: "", atMs = at)
+                        else -> AppNotification(n.optInt("id", i), R.string.notifications, R.string.notifications, ago(n.optString("at")), kind, !n.optBoolean("read"), text = "", atMs = at)
+                    } })
                 if (likes != null) s = s.copy(likesYou = if (likes.optBoolean("locked"))
                     // Free members only learn how many people like them: blurred placeholders.
                     List(likes.optInt("count").coerceAtMost(24)) { i -> Profile("locked$i", "", 0, "", null, -1, "", emptyList(), emptyList(), 1, 11 + i * 13) }

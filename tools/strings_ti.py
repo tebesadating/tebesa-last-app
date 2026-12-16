@@ -406,4 +406,7 @@ TI = {
 "super_likes_title": "ፍሉይ ፍትወታት",
 "seen": "ተራእዩ",
 "online_now": "ሕጂ ኣብ መስመር",
+"notif_like_someone": "ሓደ ሰብ ፈትዩኩም",
+"notif_like_name": "%1$s ፈትዩኩም",
+"notif_like_body": "ንምዝማድ ብወገንኩም ፍተውዎም።",
 }

@@ -68,6 +68,8 @@ data class AppNotification(
     val bodyArg: Any? = null,
     /** Live data: the text the server wrote (shown instead of the title/body strings). */
     val text: String? = null,
+    /** Live data: when it happened (ms), so Home can show only the last 3 days. */
+    val atMs: Long? = null,
 ) {
     enum class Kind { Match, Like, Message, System }
 }

@@ -406,4 +406,7 @@ EN = {
 "super_likes_title": "Super likes",
 "seen": "Seen",
 "online_now": "Online now",
+"notif_like_someone": "Someone liked you",
+"notif_like_name": "%1$s liked you",
+"notif_like_body": "Like them back to match.",
 }

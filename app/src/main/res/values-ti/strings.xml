@@ -486,4 +486,7 @@
     <string name="super_likes_title">ፍሉይ ፍትወታት</string>
     <string name="seen">ተራእዩ</string>
     <string name="online_now">ሕጂ ኣብ መስመር</string>
+    <string name="notif_like_someone">ሓደ ሰብ ፈትዩኩም</string>
+    <string name="notif_like_name">%1$s ፈትዩኩም</string>
+    <string name="notif_like_body">ንምዝማድ ብወገንኩም ፍተውዎም።</string>
 </resources>

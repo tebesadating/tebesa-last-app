@@ -406,4 +406,7 @@ OM = {
 "super_likes_title": "Jaalala addaa",
 "seen": "Ilaalameera",
 "online_now": "Amma toora irra jira",
+"notif_like_someone": "Namni tokko isin jaallateera",
+"notif_like_name": "%1$s isin jaallateera",
+"notif_like_body": "Walsimuuf deebisaa jaalladhaa.",
 }

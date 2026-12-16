@@ -486,4 +486,7 @@
     <string name="super_likes_title">Jaalala addaa</string>
     <string name="seen">Ilaalameera</string>
     <string name="online_now">Amma toora irra jira</string>
+    <string name="notif_like_someone">Namni tokko isin jaallateera</string>
+    <string name="notif_like_name">%1$s isin jaallateera</string>
+    <string name="notif_like_body">Walsimuuf deebisaa jaalladhaa.</string>
 </resources>

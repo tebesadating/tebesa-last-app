@@ -186,7 +186,8 @@ fun HomeScreen(
 
         // Recent activity
         SectionHeader(stringResource(R.string.home_activity), stringResource(R.string.view_all), onNotifications)
-        val recent = state.notifications.take(3)
+        // Only the last 3 days (live items carry their time; demo items always show).
+        val recent = state.notifications.filter { n -> n.atMs == null || System.currentTimeMillis() - n.atMs < 3 * 86_400_000L }.take(3)
         if (recent.isEmpty()) {
             Text(stringResource(R.string.home_no_activity), style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted,
                 modifier = Modifier.padding(horizontal = 20.dp))

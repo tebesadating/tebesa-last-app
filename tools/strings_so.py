@@ -406,4 +406,7 @@ SO = {
 "super_likes_title": "Jeclaysiyo gaar ah",
 "seen": "La arkay",
 "online_now": "Hadda wuu khadka ku jiraa",
+"notif_like_someone": "Qof ayaa ku jeclaystay",
+"notif_like_name": "%1$s ayaa ku jeclaystay",
+"notif_like_body": "Dib u jeclee si aad isku beegtaan.",
 }

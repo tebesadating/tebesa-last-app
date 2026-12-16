@@ -486,4 +486,7 @@
     <string name="super_likes_title">Jeclaysiyo gaar ah</string>
     <string name="seen">La arkay</string>
     <string name="online_now">Hadda wuu khadka ku jiraa</string>
+    <string name="notif_like_someone">Qof ayaa ku jeclaystay</string>
+    <string name="notif_like_name">%1$s ayaa ku jeclaystay</string>
+    <string name="notif_like_body">Dib u jeclee si aad isku beegtaan.</string>
 </resources>

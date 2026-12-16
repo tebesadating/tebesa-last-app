@@ -406,4 +406,7 @@ AM = {
 "super_likes_title": "ልዩ መውደዶች",
 "seen": "ታይቷል",
 "online_now": "አሁን መስመር ላይ",
+"notif_like_someone": "አንድ ሰው ወዶዎታል",
+"notif_like_name": "%1$s ወዶዎታል",
+"notif_like_body": "ለመዛመድ መልሰው ይውደዱ።",
 }

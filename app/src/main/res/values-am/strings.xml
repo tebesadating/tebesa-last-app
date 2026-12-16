@@ -486,4 +486,7 @@
     <string name="super_likes_title">ልዩ መውደዶች</string>
     <string name="seen">ታይቷል</string>
     <string name="online_now">አሁን መስመር ላይ</string>
+    <string name="notif_like_someone">አንድ ሰው ወዶዎታል</string>
+    <string name="notif_like_name">%1$s ወዶዎታል</string>
+    <string name="notif_like_body">ለመዛመድ መልሰው ይውደዱ።</string>
 </resources>

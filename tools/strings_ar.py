@@ -406,4 +406,7 @@ AR = {
 "super_likes_title": "إعجابات مميّزة",
 "seen": "تمت القراءة",
 "online_now": "متصل الآن",
+"notif_like_someone": "أُعجب بك شخص ما",
+"notif_like_name": "أُعجب بك %1$s",
+"notif_like_body": "بادله الإعجاب لتحصل على تطابق.",
 }

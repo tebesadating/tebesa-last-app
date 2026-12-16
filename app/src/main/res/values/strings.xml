@@ -487,4 +487,7 @@
     <string name="super_likes_title">Super likes</string>
     <string name="seen">Seen</string>
     <string name="online_now">Online now</string>
+    <string name="notif_like_someone">Someone liked you</string>
+    <string name="notif_like_name">%1$s liked you</string>
+    <string name="notif_like_body">Like them back to match.</string>
 </resources>
