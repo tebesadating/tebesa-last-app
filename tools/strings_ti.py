@@ -409,4 +409,6 @@ TI = {
 "notif_like_someone": "ሓደ ሰብ ፈትዩኩም",
 "notif_like_name": "%1$s ፈትዩኩም",
 "notif_like_body": "ንምዝማድ ብወገንኩም ፍተውዎም።",
+"height": "ቁመት",
+"height_none": "ክገልጽ ኣይደልን",
 }

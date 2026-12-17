@@ -409,4 +409,6 @@ SO = {
 "notif_like_someone": "Qof ayaa ku jeclaystay",
 "notif_like_name": "%1$s ayaa ku jeclaystay",
 "notif_like_body": "Dib u jeclee si aad isku beegtaan.",
+"height": "Dherer",
+"height_none": "Ma doonayo inaan sheego",
 }

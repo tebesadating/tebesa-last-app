@@ -489,4 +489,6 @@
     <string name="notif_like_someone">ሓደ ሰብ ፈትዩኩም</string>
     <string name="notif_like_name">%1$s ፈትዩኩም</string>
     <string name="notif_like_body">ንምዝማድ ብወገንኩም ፍተውዎም።</string>
+    <string name="height">ቁመት</string>
+    <string name="height_none">ክገልጽ ኣይደልን</string>
 </resources>

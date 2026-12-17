@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Height
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Visibility
@@ -90,6 +91,8 @@ fun EditProfileScreen(me: Profile, premium: Boolean, onBack: () -> Unit, onSave:
     var religion by remember { mutableStateOf(me.religion) }
     var countrySheet by remember { mutableStateOf(false) }
     var regionSheet by remember { mutableStateOf(false) }
+    var height by remember { mutableStateOf(me.heightCm) }
+    var heightSheet by remember { mutableStateOf(false) }
     val interests = remember { mutableStateListOf(*me.interests.toTypedArray()) }
     val photos = remember { mutableStateListOf(*(if (me.seed < 0) app.sway.data.Photos.singles(me.seed) else List(me.photoCount) { me.seed + it * 13 }).toTypedArray()) }
 
@@ -103,6 +106,7 @@ fun EditProfileScreen(me: Profile, premium: Boolean, onBack: () -> Unit, onSave:
             interests = interests.toList(), photoCount = photos.size,
             seed = if (photos.any { it < 0 }) app.sway.data.Photos.combine(photos) else photos.firstOrNull() ?: me.seed,
             countryCode = country, region = if (country == Countries.ETHIOPIA) region else null, relationshipGoal = goal, religion = religion,
+            heightCm = height,
         ))
         onBack()
     }
@@ -178,6 +182,13 @@ fun EditProfileScreen(me: Profile, premium: Boolean, onBack: () -> Unit, onSave:
                         )
                     }
                 }
+                FieldTitle(stringResource(R.string.height), top = 14.dp)
+                SelectField(
+                    value = height?.let(::heightText),
+                    placeholder = stringResource(R.string.height_none),
+                    leading = { Icon(Icons.Rounded.Height, null, tint = if (height != null) MaterialTheme.colorScheme.primary else LocalSwayExtras.current.muted) },
+                    onClick = { heightSheet = true },
+                )
             }
 
             // Relationship goal
@@ -224,6 +235,16 @@ fun EditProfileScreen(me: Profile, premium: Boolean, onBack: () -> Unit, onSave:
             onPick = { if (it != country) region = null; country = it; countrySheet = false }, onDismiss = { countrySheet = false },
         )
     }
+    if (heightSheet) {
+        val none = stringResource(R.string.height_none)
+        PickerSheet(
+            title = stringResource(R.string.height), items = listOf("") + (140..210).map { it.toString() },
+            label = { it.toIntOrNull()?.let(::heightText) ?: none },
+            leading = { Icon(Icons.Rounded.Height, null, tint = LocalSwayExtras.current.muted, modifier = Modifier.size(22.dp)) },
+            selected = height?.toString() ?: "", searchable = false, dividerAfterFirst = true,
+            onPick = { height = it.toIntOrNull(); heightSheet = false }, onDismiss = { heightSheet = false },
+        )
+    }
     if (regionSheet) {
         val labels = EthiopiaRegion.entries.associate { it.code to stringResource(it.labelRes) }
         PickerSheet(
@@ -234,6 +255,9 @@ fun EditProfileScreen(me: Profile, premium: Boolean, onBack: () -> Unit, onSave:
         )
     }
 }
+
+/** 172 → "172 cm · 5′8″" */
+internal fun heightText(cm: Int): String { val inches = Math.round(cm / 2.54).toInt(); return "$cm cm · ${inches / 12}′${inches % 12}″" }
 
 @Composable
 private fun FieldTitle(text: String, top: androidx.compose.ui.unit.Dp = 0.dp) {

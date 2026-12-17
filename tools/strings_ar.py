@@ -409,4 +409,6 @@ AR = {
 "notif_like_someone": "أُعجب بك شخص ما",
 "notif_like_name": "أُعجب بك %1$s",
 "notif_like_body": "بادله الإعجاب لتحصل على تطابق.",
+"height": "الطول",
+"height_none": "أفضّل عدم الإفصاح",
 }

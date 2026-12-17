@@ -65,6 +65,8 @@ data class UiState(
     val superLikers: List<Profile> = emptyList(),
     /** Matches who are online now and let others see it (live). */
     val online: Set<String> = emptySet(),
+    /** Other people's heights from the server (live); 0 = asked, none set. */
+    val heights: Map<String, Int> = emptyMap(),
     val settings: DiscoverySettings = if (AppConfig.LIVE) DiscoverySettings(maxDistanceKm = 160f) else DiscoverySettings(),
     val notificationPrefs: NotificationPrefs = NotificationPrefs(),
     val notifications: List<AppNotification> = if (AppConfig.LIVE) emptyList() else initialNotifications(),
@@ -255,6 +257,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val saved = out.optJSONArray("photos").strings()
         _state.update { it.copy(me = me.copy(seed = Photos.idFor(saved), photoCount = saved.size.coerceAtLeast(1))) }
         LiveApi.localSet("goal", me.relationshipGoal); LiveApi.localSet("job", me.job.ifBlank { null })
+        if (privacyLoaded && me.heightCm != serverHeight) {
+            val h = LiveApi.social("profile_set", JSONObject().put("height", me.heightCm ?: JSONObject.NULL))
+            serverHeight = if (h.isNull("height")) null else h.optInt("height").takeIf { it > 0 }
+        }
     }
     private fun filters(): JSONObject {
         val s = _state.value.settings
@@ -329,11 +335,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
     private var privacyLoaded = false
+    /** Height as saved on the server (tebesa-social); the main profile function doesn't know about it. */
+    private var serverHeight: Int? = null
+    /** Asks the server once for a person's height and shows it on their profile. */
+    fun loadHeight(id: String) {
+        if (!live || id == "me" || id in _state.value.heights) return
+        _state.update { it.copy(heights = it.heights + (id to 0)) }
+        viewModelScope.launch {
+            runCatching { LiveApi.social("heights", JSONObject().put("ids", JSONArray(listOf(id)))) }.onSuccess { j ->
+                val h = j.optJSONObject("heights")?.optInt(id, 0) ?: 0
+                if (h > 0) _state.update { it.copy(heights = it.heights + (id to h)) }
+            }
+        }
+    }
     /** Super likes, online status and the saved privacy choices (tebesa-social). Failures keep the screens as they are. */
     private suspend fun refreshSocial() {
         if (!privacyLoaded) runCatching { LiveApi.social("privacy_get") }.onSuccess { j ->
             privacyLoaded = true
-            _state.update { it.copy(readReceipts = j.optBoolean("read_receipts", true), onlineStatus = j.optBoolean("show_online", true)) }
+            serverHeight = if (j.isNull("height")) null else j.optInt("height").takeIf { it > 0 }
+            _state.update { it.copy(readReceipts = j.optBoolean("read_receipts", true), onlineStatus = j.optBoolean("show_online", true),
+                me = it.me.copy(heightCm = serverHeight)) }
             saveLocalPrefs()
         }
         runCatching { LiveApi.social("supers") }.onSuccess { j ->

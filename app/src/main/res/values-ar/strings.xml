@@ -489,4 +489,6 @@
     <string name="notif_like_someone">أُعجب بك شخص ما</string>
     <string name="notif_like_name">أُعجب بك %1$s</string>
     <string name="notif_like_body">بادله الإعجاب لتحصل على تطابق.</string>
+    <string name="height">الطول</string>
+    <string name="height_none">أفضّل عدم الإفصاح</string>
 </resources>

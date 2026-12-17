@@ -409,4 +409,6 @@ EN = {
 "notif_like_someone": "Someone liked you",
 "notif_like_name": "%1$s liked you",
 "notif_like_body": "Like them back to match.",
+"height": "Height",
+"height_none": "Prefer not to say",
 }

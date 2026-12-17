@@ -409,4 +409,6 @@ AM = {
 "notif_like_someone": "አንድ ሰው ወዶዎታል",
 "notif_like_name": "%1$s ወዶዎታል",
 "notif_like_body": "ለመዛመድ መልሰው ይውደዱ።",
+"height": "ቁመት",
+"height_none": "መግለጽ አልፈልግም",
 }

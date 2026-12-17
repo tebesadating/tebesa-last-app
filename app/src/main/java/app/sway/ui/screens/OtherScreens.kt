@@ -135,7 +135,7 @@ fun ProfileDetailScreen(profile: Profile, canAct: Boolean, onBack: () -> Unit, o
                 Fact(Icons.Rounded.Work, profile.job)
                 profile.school?.let { Fact(Icons.Rounded.School, it) }
                 Fact(Icons.Rounded.LocationOn, app.sway.ui.distanceText(profile))
-                profile.heightCm?.let { Fact(Icons.Rounded.Height, stringResource(R.string.height_cm, it)) }
+                profile.heightCm?.let { Fact(Icons.Rounded.Height, heightText(it)) }
                 Fact(Icons.Rounded.Search, profile.lookingFor)
                 HorizontalDivider(Modifier.padding(vertical = 18.dp), color = LocalSwayExtras.current.line)
                 Text(stringResource(R.string.about), style = MaterialTheme.typography.titleMedium)

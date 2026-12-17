@@ -409,4 +409,6 @@ OM = {
 "notif_like_someone": "Namni tokko isin jaallateera",
 "notif_like_name": "%1$s isin jaallateera",
 "notif_like_body": "Walsimuuf deebisaa jaalladhaa.",
+"height": "Dheerina",
+"height_none": "Ibsuu hin barbaadu",
 }

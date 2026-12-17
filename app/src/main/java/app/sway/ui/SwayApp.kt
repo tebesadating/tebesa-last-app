@@ -187,7 +187,9 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
             composable(Routes.Profile,
                 enterTransition = { slideInVertically(tween(320)) { it } }, popExitTransition = { slideOutVertically(tween(280)) { it } }) { e ->
                 val id = e.arguments?.getString("id").orEmpty()
-                val p = if (id == "me") state.me else app.sway.data.People.find(id)
+                androidx.compose.runtime.LaunchedEffect(id) { vm.loadHeight(id) }
+                val p = (if (id == "me") state.me else app.sway.data.People.find(id))
+                    ?.let { pr -> if (pr.heightCm == null) state.heights[id]?.takeIf { it > 0 }?.let { pr.copy(heightCm = it) } ?: pr else pr }
                 if (p != null) {
                     val inDeck = (state.deck as? DeckState.Ready)?.cards?.any { it.id == id } == true
                     var noMatch by remember { mutableStateOf(false) }

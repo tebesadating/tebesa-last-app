@@ -489,4 +489,6 @@
     <string name="notif_like_someone">አንድ ሰው ወዶዎታል</string>
     <string name="notif_like_name">%1$s ወዶዎታል</string>
     <string name="notif_like_body">ለመዛመድ መልሰው ይውደዱ።</string>
+    <string name="height">ቁመት</string>
+    <string name="height_none">መግለጽ አልፈልግም</string>
 </resources>
