@@ -188,6 +188,7 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
                 enterTransition = { slideInVertically(tween(320)) { it } }, popExitTransition = { slideOutVertically(tween(280)) { it } }) { e ->
                 val id = e.arguments?.getString("id").orEmpty()
                 androidx.compose.runtime.LaunchedEffect(id) { vm.loadHeight(id) }
+                @Suppress("UNUSED_VARIABLE") val v = state.detailsVersion   // redraw when religion/place arrive
                 val p = (if (id == "me") state.me else app.sway.data.People.find(id))
                     ?.let { pr -> if (pr.heightCm == null) state.heights[id]?.takeIf { it > 0 }?.let { pr.copy(heightCm = it) } ?: pr else pr }
                 if (p != null) {

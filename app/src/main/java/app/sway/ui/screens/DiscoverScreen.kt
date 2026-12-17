@@ -2,6 +2,8 @@ package app.sway.ui.screens
 
 import androidx.compose.ui.res.stringResource
 import app.sway.R
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -158,6 +160,7 @@ fun DiscoverScreen(
                                 SwipeCard(
                                     profile = p,
                                     matchPct = app.sway.data.matchPercent(state.me, p),
+                                    myInterests = state.me.interests.toSet(),
                                     isTop = isTop,
                                     controller = controller,
                                     onSwiped = { action -> onSwipe(p, action) },
@@ -192,7 +195,7 @@ fun DiscoverScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SwipeCard(profile: Profile, matchPct: Int, isTop: Boolean, controller: DeckController, onSwiped: (SwipeAction) -> Unit, onInfo: () -> Unit) {
+private fun SwipeCard(profile: Profile, matchPct: Int, myInterests: Set<String>, isTop: Boolean, controller: DeckController, onSwiped: (SwipeAction) -> Unit, onInfo: () -> Unit) {
     val scope = rememberCoroutineScope()
     val offsetX = remember { Animatable(0f) }
     val offsetY = remember { Animatable(0f) }
@@ -299,8 +302,8 @@ private fun SwipeCard(profile: Profile, matchPct: Int, isTop: Boolean, controlle
             // info gradient
             Column(
                 Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f))))
-                    .padding(start = 18.dp, end = 18.dp, top = 80.dp, bottom = 20.dp)
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.35f), Color.Black.copy(alpha = 0.86f))))
+                    .padding(start = 16.dp, end = 16.dp, top = 110.dp, bottom = 16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(profile.name, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
@@ -312,23 +315,61 @@ private fun SwipeCard(profile: Profile, matchPct: Int, isTop: Boolean, controlle
                         Icon(Icons.Rounded.Info, stringResource(R.string.more_info), tint = Color.White, modifier = Modifier.size(20.dp))
                     }
                 }
-                Spacer(Modifier.height(6.dp))
-                when (photo) {
-                    0 -> {
-                        InfoLine(Icons.Rounded.Work, profile.job)
-                        InfoLine(Icons.Rounded.LocationOn, app.sway.ui.distanceText(profile))
-                    }
-                    1 -> Text(profile.bio, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
-                    else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        profile.interests.forEach {
-                            Text(app.sway.ui.interestLabel(it), color = Color.White, style = MaterialTheme.typography.labelMedium,
-                                modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.2f)).padding(horizontal = 10.dp, vertical = 6.dp))
-                        }
-                    }
+                Spacer(Modifier.height(4.dp))
+                // Every photo: place (with flag) and chips — faith, height, interests (shared ones first, highlighted).
+                // First photo also shows the job, second the bio.
+                if (photo == 0 && profile.job.isNotBlank()) InfoLine(Icons.Rounded.Work, profile.job)
+                val place = listOf(
+                    if (profile.distanceKm >= 0) stringResource(R.string.km_away, profile.distanceKm) else profile.place.orEmpty(),
+                    placeLabel(profile),
+                ).filter { it.isNotBlank() }.joinToString(" · ")
+                if (place.isNotBlank()) InfoLine(Icons.Rounded.LocationOn, place)
+                if (photo == 1 && profile.bio.isNotBlank()) Text(profile.bio, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = 2,
+                    modifier = Modifier.padding(top = 6.dp))
+                val ints = profile.interests.sortedByDescending { it in myInterests }
+                val faith = app.sway.data.Religion.entries.firstOrNull { it.code == profile.religion }?.takeIf { FAITH_ICON.containsKey(it.code) }
+                val chips = buildList {
+                    if (faith != null) add(Triple("${FAITH_ICON[faith.code]} " + stringResource(faith.labelRes), ChipKind.Faith, "f"))
+                    profile.heightCm?.let { add(Triple("📏 $it cm", ChipKind.Plain, "h")) }
+                    ints.take(4).forEach { add(Triple((if (it in myInterests) "✨ " else "") + app.sway.ui.interestLabel(it), if (it in myInterests) ChipKind.Same else ChipKind.Plain, it)) }
+                    if (ints.size > 4) add(Triple("+${ints.size - 4}", ChipKind.More, "more"))
                 }
+                if (chips.isNotEmpty()) FlowRow(
+                    Modifier.padding(top = 10.dp).heightIn(max = 70.dp).clipToBounds(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) { chips.forEachIndexed { k, (text, kind, key) -> key(profile.id + key) { CardChip(text, kind, k) } } }
             }
         }
     }
+}
+
+private val FAITH_ICON = mapOf("ethiopian_orthodox" to "☦️", "protestant" to "✝️", "catholic" to "✝️", "seventh_day_adventist" to "✝️",
+    "jehovahs_witness" to "✝️", "other_christian" to "✝️", "muslim" to "☪️", "traditional" to "🌿")
+private enum class ChipKind { Plain, Faith, Same, More }
+
+/** "🇪🇹 Addis Ababa" / "🇺🇸 United States" from the profile's region or country. */
+@Composable
+private fun placeLabel(p: Profile): String {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    app.sway.data.EthiopiaRegion.fromCode(p.region)?.let { return "🇪🇹 " + stringResource(it.labelRes) }
+    return p.countryCode?.let { app.sway.data.Countries.flag(it) + " " + app.sway.data.Countries.name(it, locale) }.orEmpty()
+}
+
+/** A glass chip on the photo that rises in, one after the other. */
+@Composable
+private fun CardChip(text: String, kind: ChipKind, index: Int) {
+    val shown = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60L + index * 55L); shown.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 300f)) }
+    val shape = RoundedCornerShape(15.dp)
+    val bg = when (kind) {
+        ChipKind.Same -> Modifier.background(Brush.linearGradient(listOf(Color(0xE65B4CF0), Color(0xE614B8A6))), shape)
+        ChipKind.Faith -> Modifier.background(Color(0x4DF5A524), shape).border(1.dp, Color(0x99F5A524), shape)
+        ChipKind.More -> Modifier.background(Color.Black.copy(alpha = 0.28f), shape).border(1.dp, Color.White.copy(alpha = 0.28f), shape)
+        ChipKind.Plain -> Modifier.background(Color.White.copy(alpha = 0.18f), shape).border(1.dp, Color.White.copy(alpha = 0.28f), shape)
+    }
+    Text(text, color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1,
+        modifier = Modifier.graphicsLayer { alpha = shown.value.coerceIn(0f, 1f); translationY = (1f - shown.value) * 18f; val s = 0.92f + 0.08f * shown.value; scaleX = s; scaleY = s }
+            .clip(shape).then(bg).padding(horizontal = 11.dp, vertical = 5.dp))
 }
 
 @Composable

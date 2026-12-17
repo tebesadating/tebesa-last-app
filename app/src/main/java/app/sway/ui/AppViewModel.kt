@@ -67,6 +67,8 @@ data class UiState(
     val online: Set<String> = emptySet(),
     /** Other people's heights from the server (live); 0 = asked, none set. */
     val heights: Map<String, Int> = emptyMap(),
+    /** Bumped when card details (religion, place) arrive, so open profiles redraw. */
+    val detailsVersion: Int = 0,
     val settings: DiscoverySettings = if (AppConfig.LIVE) DiscoverySettings(maxDistanceKm = 160f) else DiscoverySettings(),
     val notificationPrefs: NotificationPrefs = NotificationPrefs(),
     val notifications: List<AppNotification> = if (AppConfig.LIVE) emptyList() else initialNotifications(),
@@ -337,8 +339,39 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var privacyLoaded = false
     /** Height as saved on the server (tebesa-social); the main profile function doesn't know about it. */
     private var serverHeight: Int? = null
+    private val detailsAsked = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+    /** Religion, place and height for cards (tebesa-social "details"; the deck itself doesn't send religion). */
+    fun loadCardDetails(ids: List<String>) {
+        if (!live) return
+        val want = ids.filter { it != "me" && detailsAsked.add(it) }.take(100)
+        if (want.isEmpty()) return
+        viewModelScope.launch {
+            runCatching { LiveApi.social("details", JSONObject().put("ids", JSONArray(want))) }.onFailure { detailsAsked.removeAll(want.toSet()) }.onSuccess { j ->
+                val all = j.optJSONObject("details") ?: return@onSuccess
+                val patched = mutableMapOf<String, Profile>()
+                for (id in want) {
+                    val d = all.optJSONObject(id) ?: continue
+                    val p = People.map[id] ?: continue
+                    val city = d.optString("city")
+                    val region = LiveApi.codeOf(LiveApi.REGION, city)
+                    val country = if (region != null) app.sway.data.Countries.ETHIOPIA
+                        else java.util.Locale.getISOCountries().firstOrNull { city.isNotBlank() && LiveApi.countryName(it) == city }
+                    val known = region != null || country != null
+                    val np = p.copy(religion = LiveApi.codeOf(LiveApi.RELIGION, d.optString("religion")), region = region, countryCode = country,
+                        heightCm = if (d.isNull("height")) p.heightCm else d.optInt("height").takeIf { it > 0 } ?: p.heightCm,
+                        place = if (known && p.place == city) null else p.place, job = if (known && p.job == city) "" else p.job)
+                    People.map[id] = np; patched[id] = np
+                }
+                if (patched.isNotEmpty()) _state.update { st ->
+                    st.copy(deck = (st.deck as? DeckState.Ready)?.let { r -> DeckState.Ready(r.cards.map { patched[it.id] ?: it }) } ?: st.deck,
+                        detailsVersion = st.detailsVersion + 1)
+                }
+            }
+        }
+    }
     /** Asks the server once for a person's height and shows it on their profile. */
     fun loadHeight(id: String) {
+        loadCardDetails(listOf(id))
         if (!live || id == "me" || id in _state.value.heights) return
         _state.update { it.copy(heights = it.heights + (id to 0)) }
         viewModelScope.launch {
@@ -428,6 +461,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     .onSuccess { out ->
                         val cards = out.optJSONArray("profiles").objects().map { People.from(it) }.filter(::kmOk)
                         _state.update { it.copy(deck = DeckState.Ready(cards)) }
+                        loadCardDetails(cards.map { it.id })
                         if (out.optBoolean("limitReached")) _state.update { it.copy(notice = "You've used today's free swipes. Come back tomorrow, or get Tebesa Plus for unlimited likes.") }
                     }
                     .onFailure { _state.update { s -> s.copy(deck = DeckState.Error) } }
@@ -481,6 +515,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 runCatching { LiveApi.app("discover", JSONObject().put("filters", filters())) }.onSuccess { out ->
                     _state.update { st -> val have = (st.deck as? DeckState.Ready)?.cards.orEmpty(); val ids = have.map { it.id }.toSet()
                         st.copy(deck = DeckState.Ready(have + out.optJSONArray("profiles").objects().map { People.from(it) }.filter(::kmOk).filterNot { it.id in ids || it.id == profile.id })) }
+                    loadCardDetails((_state.value.deck as? DeckState.Ready)?.cards.orEmpty().map { it.id })
                 }
             }
         }

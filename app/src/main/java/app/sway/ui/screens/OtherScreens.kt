@@ -33,6 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
@@ -136,6 +137,7 @@ fun ProfileDetailScreen(profile: Profile, canAct: Boolean, onBack: () -> Unit, o
                 profile.school?.let { Fact(Icons.Rounded.School, it) }
                 Fact(Icons.Rounded.LocationOn, app.sway.ui.distanceText(profile))
                 profile.heightCm?.let { Fact(Icons.Rounded.Height, heightText(it)) }
+                app.sway.data.Religion.entries.firstOrNull { it.code == profile.religion }?.let { Fact(Icons.Rounded.AutoAwesome, stringResource(it.labelRes)) }
                 Fact(Icons.Rounded.Search, profile.lookingFor)
                 HorizontalDivider(Modifier.padding(vertical = 18.dp), color = LocalSwayExtras.current.line)
                 Text(stringResource(R.string.about), style = MaterialTheme.typography.titleMedium)
