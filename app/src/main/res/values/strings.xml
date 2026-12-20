@@ -499,4 +499,6 @@
     <string name="code_wrong">That code is wrong or has expired.</string>
     <string name="swipes_out">You\'ve used today\'s free swipes. Come back tomorrow, or get Tebesa Plus for unlimited likes.</string>
     <string name="waiting_telegram">Waiting for Telegram…</string>
+    <string name="loc_blocked">Location is blocked for Tebesa. Open settings, tap Permissions → Location, and choose Allow.</string>
+    <string name="open_settings">Open settings</string>
 </resources>

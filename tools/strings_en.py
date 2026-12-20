@@ -418,4 +418,6 @@ EN = {
 "code_wrong": "That code is wrong or has expired.",
 "swipes_out": "You've used today's free swipes. Come back tomorrow, or get Tebesa Plus for unlimited likes.",
 "waiting_telegram": "Waiting for Telegram…",
+"loc_blocked": "Location is blocked for Tebesa. Open settings, tap Permissions → Location, and choose Allow.",
+"open_settings": "Open settings",
 }

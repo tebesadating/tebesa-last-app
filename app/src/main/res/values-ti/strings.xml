@@ -498,4 +498,6 @@
     <string name="code_wrong">እቲ ኮድ ጌጋ እዩ ወይ ግዚኡ ሓሊፉ እዩ።</string>
     <string name="swipes_out">ናይ ሎሚ ነጻ ምንሽርታታትካ ወዲእካ። ጽባሕ ተመለስ፣ ወይ ንዘይተገደበ ፍትወት Tebesa Plus ውሰድ።</string>
     <string name="waiting_telegram">ንቴሌግራም ይጽበ ኣሎ…</string>
+    <string name="loc_blocked">ቦታ ንTebesa ተዓጊቱ ኣሎ። ቅጥዒታት ክፈት፣ ፍቓዳት → ቦታ ጠውቕ፣ ድሕሪኡ ፍቐድ ምረጽ።</string>
+    <string name="open_settings">ቅጥዒታት ክፈት</string>
 </resources>

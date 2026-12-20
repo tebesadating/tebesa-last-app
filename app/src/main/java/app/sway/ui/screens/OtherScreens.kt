@@ -498,9 +498,27 @@ fun NotificationsScreen(items: List<AppNotification>, onBack: () -> Unit, onSeen
  */
 @Composable
 private fun LiveDistanceControls(s: DiscoverySettings, onUpdate: ((DiscoverySettings) -> DiscoverySettings) -> Unit, sliderColors: androidx.compose.material3.SliderColors) {
-    val ask = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> if (granted) onUpdate { it.copy(useLocation = true) } }
     val context = androidx.compose.ui.platform.LocalContext.current
+    var blocked by remember { mutableStateOf(false) }
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) onUpdate { it.copy(useLocation = true) }
+        else {
+            // Android doesn't show the question any more after "Don't allow" twice: say how to turn it on.
+            val act = generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()
+            if (act == null || !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(act, android.Manifest.permission.ACCESS_COARSE_LOCATION)) blocked = true
+        }
+    }
+    if (blocked) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { blocked = false },
+        text = { Text(stringResource(R.string.loc_blocked)) },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = {
+            blocked = false
+            runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.fromParts("package", context.packageName, null)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }) { Text(stringResource(R.string.open_settings)) } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = { blocked = false }) { Text(stringResource(R.string.not_now)) } },
+    )
     Column(Modifier.padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

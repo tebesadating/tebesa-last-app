@@ -266,6 +266,7 @@ private fun PermissionRequest(kind: String, next: () -> Unit, onGranted: () -> U
     val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> if (granted) onGranted(); next() }
     if (kind == "notifications" && app.sway.data.AppConfig.LIVE) app.sway.data.LiveApi.localSet("notif_asked", "1")
+    if (kind == "location" && app.sway.data.AppConfig.LIVE) app.sway.data.LiveApi.localSet("loc_asked", "1")
     PermissionScreen(kind, onAllow = {
         val perm = if (kind == "location") android.Manifest.permission.ACCESS_COARSE_LOCATION
         else if (android.os.Build.VERSION.SDK_INT >= 33) android.Manifest.permission.POST_NOTIFICATIONS else null
@@ -275,13 +276,27 @@ private fun PermissionRequest(kind: String, next: () -> Unit, onGranted: () -> U
 
 @Composable
 private fun MainScreen(state: UiState, vm: AppViewModel, nav: NavHostController) {
-    // People who signed in on an existing account never saw the notifications step: ask Android once.
-    if (android.os.Build.VERSION.SDK_INT >= 33 && app.sway.data.AppConfig.LIVE) {
+    // People who signed in on an existing account never saw the permission steps: ask Android once for
+    // notifications, then once for location (so Discover can show distances). Each is asked one time only.
+    if (app.sway.data.AppConfig.LIVE) {
         val ctx = androidx.compose.ui.platform.LocalContext.current
-        val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
+        val has = { perm: String -> androidx.core.content.ContextCompat.checkSelfPermission(ctx, perm) == android.content.pm.PackageManager.PERMISSION_GRANTED }
+        val askLoc = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) vm.locationAllowed()
+        }
+        val locNext = {
+            if (!has(android.Manifest.permission.ACCESS_COARSE_LOCATION) && !state.settings.useLocation && app.sway.data.LiveApi.localGet("loc_asked") == null) {
+                app.sway.data.LiveApi.localSet("loc_asked", "1"); askLoc.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+            } else if (has(android.Manifest.permission.ACCESS_COARSE_LOCATION) && app.sway.data.LiveApi.localGet("loc_asked") == null) {
+                // Allowed earlier (e.g. at sign-up) but distances never switched on: switch them on once.
+                app.sway.data.LiveApi.localSet("loc_asked", "1"); vm.locationAllowed()
+            }
+        }
+        val askNotif = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { locNext() }
         androidx.compose.runtime.LaunchedEffect(Unit) {
-            val granted = androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            if (!granted && app.sway.data.LiveApi.localGet("notif_asked") == null) { app.sway.data.LiveApi.localSet("notif_asked", "1"); ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+            if (android.os.Build.VERSION.SDK_INT >= 33 && !has(android.Manifest.permission.POST_NOTIFICATIONS) && app.sway.data.LiveApi.localGet("notif_asked") == null) {
+                app.sway.data.LiveApi.localSet("notif_asked", "1"); askNotif.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            } else locNext()
         }
     }
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }

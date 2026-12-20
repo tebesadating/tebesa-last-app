@@ -418,4 +418,6 @@ SO = {
 "code_wrong": "Koodhkaasi waa khalad ama wuu dhacay.",
 "swipes_out": "Waxaad isticmaashay swipe-yada bilaashka ah ee maanta. Soo noqo berri, ama hel Tebesa Plus si aad u hesho jeclaysi aan xad lahayn.",
 "waiting_telegram": "Sugaya Telegram…",
+"loc_blocked": "Goobta waa ka xannibantahay Tebesa. Fur goobaha, taabo Oggolaanshaha → Goobta, kadibna dooro Oggolow.",
+"open_settings": "Fur goobaha",
 }

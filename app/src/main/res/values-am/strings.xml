@@ -498,4 +498,6 @@
     <string name="code_wrong">ኮዱ የተሳሳተ ነው ወይም ጊዜው አልፎበታል።</string>
     <string name="swipes_out">የዛሬ ነጻ ማንሸራተቻዎችህን ጨርሰሃል። ነገ ተመለስ፣ ወይም ያልተገደበ መውደድ ለማግኘት Tebesa Plus ውሰድ።</string>
     <string name="waiting_telegram">ቴሌግራምን በመጠበቅ ላይ…</string>
+    <string name="loc_blocked">አካባቢ ለTebesa ታግዷል። ቅንብሮችን ክፈት፣ ፈቃዶች → አካባቢ ንካ፣ ከዚያ ፍቀድን ምረጥ።</string>
+    <string name="open_settings">ቅንብሮችን ክፈት</string>
 </resources>

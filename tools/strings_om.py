@@ -418,4 +418,6 @@ OM = {
 "code_wrong": "Koodiin sun dogoggora ykn yeroon isaa darbeera.",
 "swipes_out": "Harka-sochoosuu bilisaa har'aa xumurteetta. Boru deebi'i, ykn jaallachuu daangaa hin qabneef Tebesa Plus argadhu.",
 "waiting_telegram": "Telegram eegaa jira…",
+"loc_blocked": "Bakki Tebesa'f dhorkameera. Qindaa'ina bani, Hayyama → Bakka tuqi, achiis Hayyami filadhu.",
+"open_settings": "Qindaa'ina bani",
 }
