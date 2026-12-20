@@ -500,4 +500,7 @@
     <string name="waiting_telegram">Telegram eegaa jira…</string>
     <string name="loc_blocked">Bakki Tebesa\'f dhorkameera. Qindaa\'ina bani, Hayyama → Bakka tuqi, achiis Hayyami filadhu.</string>
     <string name="open_settings">Qindaa\'ina bani</string>
+    <string name="plus_welcome_title">Tebesa Plus argatteetta! 🎉</string>
+    <string name="plus_until">Hanga %1$s ni hojjeta</string>
+    <string name="plus_start">Qorachuu jalqabi</string>
 </resources>

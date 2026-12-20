@@ -252,6 +252,7 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
                 NotificationsScreen(state.notifications, onBack = { nav.popBackStack() }, onSeen = vm::markNotificationsRead)
             }
         }
+        state.plusCelebration?.let { until -> app.sway.ui.screens.PlusCelebration(until, onClose = vm::dismissPlusCelebration) }
         // Live mode: errors and "not connected yet" messages.
         state.notice?.let { msg ->
             androidx.compose.material3.AlertDialog(onDismissRequest = vm::dismissNotice, text = { androidx.compose.material3.Text(msg) },

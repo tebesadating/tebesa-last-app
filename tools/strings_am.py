@@ -420,4 +420,7 @@ AM = {
 "waiting_telegram": "ቴሌግራምን በመጠበቅ ላይ…",
 "loc_blocked": "አካባቢ ለTebesa ታግዷል። ቅንብሮችን ክፈት፣ ፈቃዶች → አካባቢ ንካ፣ ከዚያ ፍቀድን ምረጥ።",
 "open_settings": "ቅንብሮችን ክፈት",
+"plus_welcome_title": "Tebesa Plus አግኝተሃል! 🎉",
+"plus_until": "እስከ %1$s ድረስ ይሰራል",
+"plus_start": "ማሰስ ጀምር",
 }

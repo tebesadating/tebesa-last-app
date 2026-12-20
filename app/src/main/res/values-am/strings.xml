@@ -500,4 +500,7 @@
     <string name="waiting_telegram">ቴሌግራምን በመጠበቅ ላይ…</string>
     <string name="loc_blocked">አካባቢ ለTebesa ታግዷል። ቅንብሮችን ክፈት፣ ፈቃዶች → አካባቢ ንካ፣ ከዚያ ፍቀድን ምረጥ።</string>
     <string name="open_settings">ቅንብሮችን ክፈት</string>
+    <string name="plus_welcome_title">Tebesa Plus አግኝተሃል! 🎉</string>
+    <string name="plus_until">እስከ %1$s ድረስ ይሰራል</string>
+    <string name="plus_start">ማሰስ ጀምር</string>
 </resources>

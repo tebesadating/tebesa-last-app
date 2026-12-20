@@ -500,4 +500,7 @@
     <string name="waiting_telegram">في انتظار تيليجرام…</string>
     <string name="loc_blocked">الموقع محظور لتطبيق Tebesa. افتح الإعدادات، واضغط الأذونات ← الموقع، ثم اختر السماح.</string>
     <string name="open_settings">فتح الإعدادات</string>
+    <string name="plus_welcome_title">حصلت على Tebesa Plus! 🎉</string>
+    <string name="plus_until">فعّال حتى %1$s</string>
+    <string name="plus_start">ابدأ الاستكشاف</string>
 </resources>

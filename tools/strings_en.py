@@ -420,4 +420,7 @@ EN = {
 "waiting_telegram": "Waiting for Telegram…",
 "loc_blocked": "Location is blocked for Tebesa. Open settings, tap Permissions → Location, and choose Allow.",
 "open_settings": "Open settings",
+"plus_welcome_title": "You got Tebesa Plus! 🎉",
+"plus_until": "Active until %1$s",
+"plus_start": "Start exploring",
 }

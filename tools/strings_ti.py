@@ -420,4 +420,7 @@ TI = {
 "waiting_telegram": "ንቴሌግራም ይጽበ ኣሎ…",
 "loc_blocked": "ቦታ ንTebesa ተዓጊቱ ኣሎ። ቅጥዒታት ክፈት፣ ፍቓዳት → ቦታ ጠውቕ፣ ድሕሪኡ ፍቐድ ምረጽ።",
 "open_settings": "ቅጥዒታት ክፈት",
+"plus_welcome_title": "Tebesa Plus ረኺብካ! 🎉",
+"plus_until": "ክሳብ %1$s ይሰርሕ",
+"plus_start": "ምድህሳስ ጀምር",
 }

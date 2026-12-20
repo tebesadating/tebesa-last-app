@@ -420,4 +420,7 @@ AR = {
 "waiting_telegram": "في انتظار تيليجرام…",
 "loc_blocked": "الموقع محظور لتطبيق Tebesa. افتح الإعدادات، واضغط الأذونات ← الموقع، ثم اختر السماح.",
 "open_settings": "فتح الإعدادات",
+"plus_welcome_title": "حصلت على Tebesa Plus! 🎉",
+"plus_until": "فعّال حتى %1$s",
+"plus_start": "ابدأ الاستكشاف",
 }

@@ -62,6 +62,8 @@ data class UiState(
     val premium: Boolean = false,
     /** This account is a Tebesa admin (from the server's status); shows the Admin panel button. */
     val isAdmin: Boolean = false,
+    /** Set when Tebesa Plus just switched on (or got longer): the "You got Tebesa Plus" pop-up shows this end date. */
+    val plusCelebration: String? = null,
     val stars: Int = if (AppConfig.LIVE) 1 else 3,          // super likes left today (live: from tebesa-social)
     /** People who super liked me and I haven't answered yet (live). Shown to free members too. */
     val superLikers: List<Profile> = emptyList(),
@@ -281,8 +283,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val inbox = runCatching { LiveApi.chat("inbox") }.getOrNull()
             val notifs = runCatching { LiveApi.app("notifications") }.getOrNull()
             val likes = runCatching { LiveApi.app("likes") }.getOrNull()
+            val celebrate = status?.let { plusCheck(it, notifs) }
             _state.update { st ->
                 var s = st
+                if (celebrate != null) s = s.copy(plusCelebration = celebrate)
                 if (status != null) {
                     s = s.copy(isAdmin = status.optBoolean("is_admin"))
                     val gold = status.optBoolean("gold")
@@ -340,6 +344,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
     private var privacyLoaded = false
+    /** "You got Tebesa Plus" once for each new Plus (or a longer one): a fresh "Plus is active until" notice from the
+     *  last 2 days, or an end date later than the last one shown. Returns the end date to show, or null. */
+    private fun plusCheck(status: JSONObject, notifs: JSONObject?): String? {
+        if (!status.optBoolean("gold") || status.isNull("until")) return null
+        val until = status.optString("until").ifBlank { return null }
+        val seen = LiveApi.localGet("plus_seen")
+        if (seen == until) return null
+        val now = System.currentTimeMillis()
+        val fresh = notifs?.optJSONArray("items").objects().any { n ->
+            n.optString("type") == "gold" && !n.isNull("text") && n.optString("text").contains("active until", ignoreCase = true) &&
+                (runCatching { java.time.Instant.parse(n.optString("at")).toEpochMilli() }.getOrNull()?.let { now - it < 2 * 86_400_000L } ?: false)
+        }
+        val ms = { v: String? -> v?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() } }
+        val longer = seen != null && (ms(until) ?: 0) > (ms(seen) ?: Long.MAX_VALUE)
+        LiveApi.localSet("plus_seen", until)
+        return if (fresh || longer) until else null
+    }
+    fun dismissPlusCelebration() { _state.update { it.copy(plusCelebration = null) } }
     /** Height as saved on the server (tebesa-social); the main profile function doesn't know about it. */
     private var serverHeight: Int? = null
     private val detailsAsked = java.util.Collections.synchronizedSet(mutableSetOf<String>())

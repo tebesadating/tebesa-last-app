@@ -420,4 +420,7 @@ SO = {
 "waiting_telegram": "Sugaya Telegram…",
 "loc_blocked": "Goobta waa ka xannibantahay Tebesa. Fur goobaha, taabo Oggolaanshaha → Goobta, kadibna dooro Oggolow.",
 "open_settings": "Fur goobaha",
+"plus_welcome_title": "Waxaad heshay Tebesa Plus! 🎉",
+"plus_until": "Wuu shaqaynayaa ilaa %1$s",
+"plus_start": "Bilow sahaminta",
 }

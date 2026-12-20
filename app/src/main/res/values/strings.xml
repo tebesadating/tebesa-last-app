@@ -501,4 +501,7 @@
     <string name="waiting_telegram">Waiting for Telegram…</string>
     <string name="loc_blocked">Location is blocked for Tebesa. Open settings, tap Permissions → Location, and choose Allow.</string>
     <string name="open_settings">Open settings</string>
+    <string name="plus_welcome_title">You got Tebesa Plus! 🎉</string>
+    <string name="plus_until">Active until %1$s</string>
+    <string name="plus_start">Start exploring</string>
 </resources>

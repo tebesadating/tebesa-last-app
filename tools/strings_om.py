@@ -420,4 +420,7 @@ OM = {
 "waiting_telegram": "Telegram eegaa jira…",
 "loc_blocked": "Bakki Tebesa'f dhorkameera. Qindaa'ina bani, Hayyama → Bakka tuqi, achiis Hayyami filadhu.",
 "open_settings": "Qindaa'ina bani",
+"plus_welcome_title": "Tebesa Plus argatteetta! 🎉",
+"plus_until": "Hanga %1$s ni hojjeta",
+"plus_start": "Qorachuu jalqabi",
 }
