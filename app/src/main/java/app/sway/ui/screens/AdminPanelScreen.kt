@@ -62,6 +62,9 @@ fun AdminPanelScreen(onBack: () -> Unit) {
                         settings.domStorageEnabled = true
                         settings.allowFileAccess = false
                         settings.allowContentAccess = false
+                        // Always the newest admin page (no stored copy after an update).
+                        settings.cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
+                        clearCache(true)
                         addJavascriptInterface(bridge, "TebesaApp")
                         webViewClient = object : WebViewClient() {
                             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -76,7 +79,7 @@ fun AdminPanelScreen(onBack: () -> Unit) {
                             }
                             override fun onPageFinished(view: WebView, url: String?) { loading = false }
                         }
-                        loadUrl(ADMIN_URL)
+                        loadUrl(ADMIN_URL + "?v=" + System.currentTimeMillis())
                         web = this
                     }
                 },
