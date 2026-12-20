@@ -370,7 +370,7 @@ fun TelegramLoginScreen(onBack: () -> Unit, start: () -> app.sway.data.LiveApi.T
                 style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
             if (l != null) {
                 Spacer(Modifier.height(24.dp))
-                Text("Waiting for Telegram…", style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.waiting_telegram), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
         }
         Box(Modifier.padding(24.dp)) {

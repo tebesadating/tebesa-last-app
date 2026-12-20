@@ -491,4 +491,11 @@
     <string name="notif_like_body">ለመዛመድ መልሰው ይውደዱ።</string>
     <string name="height">ቁመት</string>
     <string name="height_none">መግለጽ አልፈልግም</string>
+    <string name="loc_use">አካባቢዬን ተጠቀም</string>
+    <string name="loc_use_body">ሰዎች ምን ያህል እንደሚርቁ ያሳያል፣ ርቀትም እንድትመርጥ ያስችልሃል። ትክክለኛ ቦታህ ሳይሆን ግምታዊ አካባቢ (1 ኪ.ሜ ገደማ) ብቻ ይቀመጣል።</string>
+    <string name="loc_others_shown">አካባቢያቸውን ያላጋሩ ሰዎችም ከከተማቸው ጋር ይታያሉ።</string>
+    <string name="loc_denied_app">አካባቢ ጠፍቷል ወይም አልተፈቀደም። በስልክህ ቅንብሮች ውስጥ ለTebesa አካባቢን አብራ፣ ከዚያ እንደገና ሞክር።</string>
+    <string name="code_wrong">ኮዱ የተሳሳተ ነው ወይም ጊዜው አልፎበታል።</string>
+    <string name="swipes_out">የዛሬ ነጻ ማንሸራተቻዎችህን ጨርሰሃል። ነገ ተመለስ፣ ወይም ያልተገደበ መውደድ ለማግኘት Tebesa Plus ውሰድ።</string>
+    <string name="waiting_telegram">ቴሌግራምን በመጠበቅ ላይ…</string>
 </resources>

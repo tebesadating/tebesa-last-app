@@ -411,4 +411,11 @@ SO = {
 "notif_like_body": "Dib u jeclee si aad isku beegtaan.",
 "height": "Dherer",
 "height_none": "Ma doonayo inaan sheego",
+"loc_use": "Isticmaal goobtayda",
+"loc_use_body": "Wuxuu muujiyaa inta ay dadku u jiraan wuxuuna kuu oggolaanayaa inaad doorato masaafo. Kaliya aag qiyaas ah (qiyaastii 1 km) ayaa la kaydiyaa, marnaba goobtaada saxda ah.",
+"loc_others_shown": "Dadka aan wadaagin goobtooda weli waa la muujiyaa, iyagoo leh magaaladooda.",
+"loc_denied_app": "Goobta waa la damiyay ama lama oggolaan. Ka shid goobta Tebesa goobaha taleefankaaga, kadibna isku day mar kale.",
+"code_wrong": "Koodhkaasi waa khalad ama wuu dhacay.",
+"swipes_out": "Waxaad isticmaashay swipe-yada bilaashka ah ee maanta. Soo noqo berri, ama hel Tebesa Plus si aad u hesho jeclaysi aan xad lahayn.",
+"waiting_telegram": "Sugaya Telegram…",
 }

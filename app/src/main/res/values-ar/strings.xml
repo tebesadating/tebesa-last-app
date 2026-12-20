@@ -491,4 +491,11 @@
     <string name="notif_like_body">بادله الإعجاب لتحصل على تطابق.</string>
     <string name="height">الطول</string>
     <string name="height_none">أفضّل عدم الإفصاح</string>
+    <string name="loc_use">استخدم موقعي</string>
+    <string name="loc_use_body">يُظهر مدى بُعد الأشخاص ويتيح لك اختيار المسافة. تُحفظ منطقة تقريبية فقط (حوالي 1 كم)، وليس موقعك الدقيق أبدًا.</string>
+    <string name="loc_others_shown">الأشخاص الذين لم يشاركوا موقعهم يظهرون أيضًا، مع مدينتهم.</string>
+    <string name="loc_denied_app">الموقع متوقف أو غير مسموح. شغّل الموقع لتطبيق Tebesa من إعدادات هاتفك، ثم حاول مرة أخرى.</string>
+    <string name="code_wrong">هذا الرمز خاطئ أو منتهي الصلاحية.</string>
+    <string name="swipes_out">لقد استخدمت التمريرات المجانية لهذا اليوم. عُد غدًا، أو احصل على Tebesa Plus لإعجابات غير محدودة.</string>
+    <string name="waiting_telegram">في انتظار تيليجرام…</string>
 </resources>

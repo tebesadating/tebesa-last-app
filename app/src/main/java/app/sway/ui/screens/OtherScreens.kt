@@ -504,8 +504,8 @@ private fun LiveDistanceControls(s: DiscoverySettings, onUpdate: ((DiscoverySett
     Column(Modifier.padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Use my location", style = MaterialTheme.typography.titleSmall)
-                Text("Shows how far people are and lets you choose a distance. Only a rough area (about 1 km) is saved, never your exact spot.",
+                Text(stringResource(R.string.loc_use), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.loc_use_body),
                     style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
             }
             androidx.compose.material3.Switch(s.useLocation, { on ->
@@ -520,7 +520,7 @@ private fun LiveDistanceControls(s: DiscoverySettings, onUpdate: ((DiscoverySett
             Row { Text(stringResource(R.string.max_distance), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                 Text("${s.minDistanceKm.toInt()} – ${if (s.maxDistanceKm >= 160f) "160+" else s.maxDistanceKm.toInt().toString()} km", color = LocalSwayExtras.current.muted) }
             RangeSlider(s.minDistanceKm..s.maxDistanceKm, { r -> onUpdate { it.copy(minDistanceKm = r.start, maxDistanceKm = r.endInclusive) } }, valueRange = 0f..160f, colors = sliderColors)
-            Text("People who haven't shared their location are still shown, with their city.", style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
+            Text(stringResource(R.string.loc_others_shown), style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
         }
     }
 }

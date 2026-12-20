@@ -411,4 +411,11 @@ OM = {
 "notif_like_body": "Walsimuuf deebisaa jaalladhaa.",
 "height": "Dheerina",
 "height_none": "Ibsuu hin barbaadu",
+"loc_use": "Bakka koo fayyadami",
+"loc_use_body": "Namoonni hammam fagoo akka jiran agarsiisa, fageenyas akka filattu si dandeessisa. Naannoo tilmaamaa (gara km 1) qofatu kuufama, bakki kee sirriin gonkumaa hin kuufamu.",
+"loc_others_shown": "Namoonni bakka isaanii hin qoodne illee magaalaa isaanii wajjin ni mul'atu.",
+"loc_denied_app": "Bakki cufameera ykn hin hayyamamne. Qindaa'ina bilbila keetii keessatti Tebesa'f bakka banii, achiis irra deebi'ii yaali.",
+"code_wrong": "Koodiin sun dogoggora ykn yeroon isaa darbeera.",
+"swipes_out": "Harka-sochoosuu bilisaa har'aa xumurteetta. Boru deebi'i, ykn jaallachuu daangaa hin qabneef Tebesa Plus argadhu.",
+"waiting_telegram": "Telegram eegaa jira…",
 }

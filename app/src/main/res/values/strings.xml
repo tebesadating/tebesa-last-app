@@ -492,4 +492,11 @@
     <string name="notif_like_body">Like them back to match.</string>
     <string name="height">Height</string>
     <string name="height_none">Prefer not to say</string>
+    <string name="loc_use">Use my location</string>
+    <string name="loc_use_body">Shows how far people are and lets you choose a distance. Only a rough area (about 1 km) is saved, never your exact spot.</string>
+    <string name="loc_others_shown">People who haven\'t shared their location are still shown, with their city.</string>
+    <string name="loc_denied_app">Location is off or not allowed. Turn on location for Tebesa in your phone settings, then try again.</string>
+    <string name="code_wrong">That code is wrong or has expired.</string>
+    <string name="swipes_out">You\'ve used today\'s free swipes. Come back tomorrow, or get Tebesa Plus for unlimited likes.</string>
+    <string name="waiting_telegram">Waiting for Telegram…</string>
 </resources>

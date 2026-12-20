@@ -158,7 +158,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return ok
         }
         val ok = runCatching { LiveApi.emailLogin(target, code) }.getOrElse { notice(it); return false }
-        if (!ok) { _state.update { it.copy(notice = "That code is wrong or has expired.") }; return false }
+        if (!ok) { _state.update { it.copy(notice = getApplication<Application>().getString(app.sway.R.string.code_wrong)) }; return false }
         boot(); return true
     }
     suspend fun signInWithEmail(email: String, password: String): Boolean {
@@ -431,7 +431,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Sends the phone's rough position to tebesa-location. Returns false (and shows why) when it can't. */
     private suspend fun sendLocation(): Boolean {
         val pos = runCatching { LiveApi.phoneLocation() }.getOrNull()
-        if (pos == null) { _state.update { it.copy(notice = "Location is off or not allowed. Turn on location for Tebesa in your phone settings, then try again.") }; return false }
+        if (pos == null) { _state.update { it.copy(notice = getApplication<Application>().getString(app.sway.R.string.loc_denied_app)) }; return false }
         val msg = runCatching { LiveApi.sendLocation(pos.first, pos.second) }.getOrElse { LiveApi.errorText(it) }
         if (msg != null) { _state.update { it.copy(notice = msg) }; return false }
         LiveApi.localSet("loc_at", System.currentTimeMillis().toString()); return true
@@ -465,7 +465,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         val cards = out.optJSONArray("profiles").objects().map { People.from(it) }.filter(::kmOk)
                         _state.update { it.copy(deck = DeckState.Ready(cards)) }
                         loadCardDetails(cards.map { it.id })
-                        if (out.optBoolean("limitReached")) _state.update { it.copy(notice = "You've used today's free swipes. Come back tomorrow, or get Tebesa Plus for unlimited likes.") }
+                        if (out.optBoolean("limitReached")) _state.update { it.copy(notice = getApplication<Application>().getString(app.sway.R.string.swipes_out)) }
                     }
                     .onFailure { _state.update { s -> s.copy(deck = DeckState.Error) } }
                 return@launch

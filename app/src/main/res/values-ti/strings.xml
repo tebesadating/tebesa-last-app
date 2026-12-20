@@ -491,4 +491,11 @@
     <string name="notif_like_body">ንምዝማድ ብወገንኩም ፍተውዎም።</string>
     <string name="height">ቁመት</string>
     <string name="height_none">ክገልጽ ኣይደልን</string>
+    <string name="loc_use">ቦታይ ተጠቐም</string>
+    <string name="loc_use_body">ሰባት ክንደይ ከም ዝርሕቁ የርኢ፣ ርሕቀት ንክትመርጽ ድማ የኽእለካ። ልክዕ ቦታኻ ዘይኮነስ ግምታዊ ከባቢ (ዳርጋ 1 ኪ.ሜ) ጥራይ እዩ ዝዕቀብ።</string>
+    <string name="loc_others_shown">ቦታኦም ዘየካፈሉ ሰባት\'ውን ምስ ከተማኦም ይርኣዩ እዮም።</string>
+    <string name="loc_denied_app">ቦታ ጠፊኡ ወይ ኣይተፈቕደን። ኣብ ቅጥዒታት ስልክኻ ንTebesa ቦታ ኣወልዕ፣ ደሓር ከም ብሓድሽ ፈትን።</string>
+    <string name="code_wrong">እቲ ኮድ ጌጋ እዩ ወይ ግዚኡ ሓሊፉ እዩ።</string>
+    <string name="swipes_out">ናይ ሎሚ ነጻ ምንሽርታታትካ ወዲእካ። ጽባሕ ተመለስ፣ ወይ ንዘይተገደበ ፍትወት Tebesa Plus ውሰድ።</string>
+    <string name="waiting_telegram">ንቴሌግራም ይጽበ ኣሎ…</string>
 </resources>

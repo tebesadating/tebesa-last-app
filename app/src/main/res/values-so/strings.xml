@@ -491,4 +491,11 @@
     <string name="notif_like_body">Dib u jeclee si aad isku beegtaan.</string>
     <string name="height">Dherer</string>
     <string name="height_none">Ma doonayo inaan sheego</string>
+    <string name="loc_use">Isticmaal goobtayda</string>
+    <string name="loc_use_body">Wuxuu muujiyaa inta ay dadku u jiraan wuxuuna kuu oggolaanayaa inaad doorato masaafo. Kaliya aag qiyaas ah (qiyaastii 1 km) ayaa la kaydiyaa, marnaba goobtaada saxda ah.</string>
+    <string name="loc_others_shown">Dadka aan wadaagin goobtooda weli waa la muujiyaa, iyagoo leh magaaladooda.</string>
+    <string name="loc_denied_app">Goobta waa la damiyay ama lama oggolaan. Ka shid goobta Tebesa goobaha taleefankaaga, kadibna isku day mar kale.</string>
+    <string name="code_wrong">Koodhkaasi waa khalad ama wuu dhacay.</string>
+    <string name="swipes_out">Waxaad isticmaashay swipe-yada bilaashka ah ee maanta. Soo noqo berri, ama hel Tebesa Plus si aad u hesho jeclaysi aan xad lahayn.</string>
+    <string name="waiting_telegram">Sugaya Telegram…</string>
 </resources>
