@@ -235,7 +235,7 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
             }
             composable(Routes.Premium,
                 enterTransition = { slideInVertically(tween(320)) { it } }, popExitTransition = { slideOutVertically(tween(280)) { it } }) {
-                PremiumScreen(state.premium, onClose = { nav.popBackStack() }, onContinue = { nav.navigate("checkout/${it.id}") },
+                PremiumScreen(state.premium, plusUntil = state.plusUntil, onClose = { nav.popBackStack() }, onContinue = { nav.navigate("checkout/${it.id}") },
                     paymentPending = state.pendingPayment != null)
             }
             composable(Routes.Checkout) { e ->

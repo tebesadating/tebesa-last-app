@@ -60,6 +60,8 @@ data class UiState(
     val likesYou: List<Profile> = if (AppConfig.LIVE) emptyList() else SampleData.profiles.filter { it.likesYou },
     val pendingMatch: Profile? = null,
     val premium: Boolean = false,
+    /** When Tebesa Plus ends (ISO time from the server), shown to members instead of "Upgrade" / "Get Plus". */
+    val plusUntil: String? = null,
     /** This account is a Tebesa admin (from the server's status); shows the Admin panel button. */
     val isAdmin: Boolean = false,
     /** Set when Tebesa Plus just switched on (or got longer): the "You got Tebesa Plus" pop-up shows this end date. */
@@ -299,7 +301,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         p != null && p.method == PayMethod.Card && p.receipt == null && System.currentTimeMillis() - p.submittedAt < 15 * 60_000 -> p
                         else -> null
                     }
-                    s = s.copy(premium = gold, ghostMode = status.optBoolean("ghost_mode"), pendingPayment = pending)
+                    s = s.copy(premium = gold, plusUntil = if (gold && !status.isNull("until")) status.optString("until").ifBlank { null } else null,
+                        ghostMode = status.optBoolean("ghost_mode"), pendingPayment = pending)
                 }
                 if (matches != null) {
                     val old = s.matches.associateBy { it.profile.id }

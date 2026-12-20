@@ -360,9 +360,9 @@ fun MeScreen(state: UiState, onEdit: () -> Unit, onSettings: () -> Unit, onAdmin
                     Text(if (state.premium) "Tebesa Plus · " + stringResource(R.string.plus_active) else "Tebesa Plus", color = Color.White, style = MaterialTheme.typography.titleLarge)
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(stringResource(R.string.plus_card_body), color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(if (state.premium) R.string.plus_member else R.string.plus_card_body), color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(14.dp))
-                Text(if (state.premium) stringResource(R.string.manage) else stringResource(R.string.get_plus), color = SwayColors.Indigo, style = MaterialTheme.typography.labelLarge,
+                Text(if (state.premium) "✓ " + plusUntilLabel(state.plusUntil) else stringResource(R.string.get_plus), color = SwayColors.Indigo, style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 18.dp, vertical = 10.dp))
             }
         }

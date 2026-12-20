@@ -223,7 +223,7 @@ fun SettingsScreen(state: UiState, onBack: () -> Unit, onUpdate: ((DiscoverySett
                 }
             }
             SectionLabel(stringResource(R.string.set_subscription))
-            Card { ValueRow(stringResource(R.string.set_your_plan), if (state.premium) "Tebesa Plus" else stringResource(R.string.plan_free), onPremium) }
+            Card { ValueRow(stringResource(R.string.set_your_plan), if (state.premium) (if (state.plusUntil != null) plusUntilLabel(state.plusUntil) else "Tebesa Plus") else stringResource(R.string.plan_free), onPremium) }
             DiscoveryControls(s, onUpdate)
             SectionLabel(stringResource(R.string.notifications))
             Card {
@@ -386,7 +386,7 @@ fun FiltersSheet(s: DiscoverySettings, onUpdate: ((DiscoverySettings) -> Discove
 /* ----------------------------------------- Premium ----------------------------------------- */
 
 @Composable
-fun PremiumScreen(premium: Boolean, onClose: () -> Unit, onContinue: (Plan) -> Unit, paymentPending: Boolean = false) {
+fun PremiumScreen(premium: Boolean, onClose: () -> Unit, onContinue: (Plan) -> Unit, paymentPending: Boolean = false, plusUntil: String? = null) {
     var selected by remember { mutableStateOf(SampleData.plans[1]) } // Weekly preselected
     // icon, title, optional short description
     val perks = listOf(
@@ -406,6 +406,8 @@ fun PremiumScreen(premium: Boolean, onClose: () -> Unit, onContinue: (Plan) -> U
             Spacer(Modifier.height(8.dp))
             Text("Tebesa Plus", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
             Text(if (premium) stringResource(R.string.plus_member) else stringResource(R.string.plus_pitch), color = Color.White.copy(alpha = 0.85f))
+            if (premium) Text("✓ " + plusUntilLabel(plusUntil), color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                modifier = Modifier.padding(top = 10.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.18f)).padding(horizontal = 14.dp, vertical = 6.dp))
             Spacer(Modifier.height(24.dp))
             perks.forEach { (icon, label, desc) ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {

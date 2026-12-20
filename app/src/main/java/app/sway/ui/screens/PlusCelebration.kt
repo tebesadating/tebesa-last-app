@@ -59,6 +59,17 @@ import kotlin.random.Random
 private val Gold1 = Color(0xFFFFD66B); private val Gold2 = Color(0xFFF5A524); private val Gold3 = Color(0xFFE8762C)
 private val Indigo = Color(0xFF5B4CF0); private val Teal = Color(0xFF14B8A6)
 
+/** For members: "Active until 27 December 2026" (or "Tebesa Plus · active" when the end date isn't known). */
+@Composable
+fun plusUntilLabel(untilIso: String?): String {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val day = untilIso?.let {
+        runCatching { java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.LONG).withLocale(locale)
+            .format(java.time.Instant.parse(it).atZone(java.time.ZoneId.systemDefault())) }.getOrNull()
+    }
+    return if (day != null) stringResource(R.string.plus_until, day) else "Tebesa Plus · " + stringResource(R.string.plus_active)
+}
+
 /** "You got Tebesa Plus!" — shown once when Plus switches on (or gets longer). Same design as the bot and web app. */
 @Composable
 fun PlusCelebration(untilIso: String, onClose: () -> Unit) {
