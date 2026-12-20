@@ -53,7 +53,7 @@ object LiveApi {
     /** Called when the server says the session is no longer valid. */
     var onSignedOut: (() -> Unit)? = null
 
-    private suspend fun post(url: String, body: JSONObject, auth: Boolean = true, timeoutMs: Int = 20000): Pair<Int, JSONObject> = withContext(Dispatchers.IO) {
+    internal suspend fun post(url: String, body: JSONObject, auth: Boolean = true, timeoutMs: Int = 20000): Pair<Int, JSONObject> = withContext(Dispatchers.IO) {
         val c = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"; connectTimeout = timeoutMs; readTimeout = timeoutMs; doOutput = true
             setRequestProperty("Content-Type", "application/json"); setRequestProperty("apikey", SB_KEY)

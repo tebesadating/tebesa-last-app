@@ -204,7 +204,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun signOut() {
-        if (live) viewModelScope.launch { LiveApi.signOut() }
+        if (live) { val s = LiveApi.session; viewModelScope.launch { app.sway.data.FcmTokens.unregister(s); LiveApi.signOut() } }
         signOutLocal()
     }
     private fun signOutLocal() {
@@ -230,6 +230,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun afterSignIn() {
         loadDeck(); refresh(); loadBlocked()
         app.sway.data.Push.schedule(getApplication())          // phone notifications (background check)
+        app.sway.data.FcmTokens.register(getApplication())     // instant notifications (Firebase wakes the check)
         // Location on: refresh the saved (rough) position at most every 6 hours.
         if (_state.value.settings.useLocation && System.currentTimeMillis() - (LiveApi.localGet("loc_at")?.toLongOrNull() ?: 0L) > 6 * 3600_000L)
             viewModelScope.launch { if (sendLocation()) loadDeck() }

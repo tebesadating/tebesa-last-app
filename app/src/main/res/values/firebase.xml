@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Firebase (instant notifications). Same values the google-services plugin would generate from google-services.json.
+     These are public app identifiers, not secrets. -->
+<resources>
+    <string name="google_app_id" translatable="false">1:45409035637:android:d791fb6ae96765d9c8df3c</string>
+    <string name="gcm_defaultSenderId" translatable="false">45409035637</string>
+    <string name="google_api_key" translatable="false">AIzaSyAM4HDeDOUCOqZlp2eJST8TFpuLp1ec-xs</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyAM4HDeDOUCOqZlp2eJST8TFpuLp1ec-xs</string>
+    <string name="project_id" translatable="false">tebesa-dating</string>
+    <string name="google_storage_bucket" translatable="false">tebesa-dating.firebasestorage.app</string>
+</resources>
