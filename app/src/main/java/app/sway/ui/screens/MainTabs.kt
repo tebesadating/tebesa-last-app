@@ -2,6 +2,8 @@ package app.sway.ui.screens
 
 import androidx.compose.ui.res.stringResource
 import app.sway.R
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
@@ -286,7 +288,7 @@ fun ChatsScreen(state: UiState, onOpenChat: (String) -> Unit, onLikes: () -> Uni
 /* ------------------------------------------- Me -------------------------------------------- */
 
 @Composable
-fun MeScreen(state: UiState, onEdit: () -> Unit, onSettings: () -> Unit, onPremium: () -> Unit, onPreview: () -> Unit, onPrivacy: () -> Unit) {
+fun MeScreen(state: UiState, onEdit: () -> Unit, onSettings: () -> Unit, onAdmin: () -> Unit = {}, onPremium: () -> Unit, onPreview: () -> Unit, onPrivacy: () -> Unit) {
     val me = state.me
     val completeness = listOf(me.bio.isNotBlank(), me.interests.size >= 3, me.photoCount >= 4, me.verified, me.prompts.isNotEmpty(), me.school != null)
         .count { it } * 100 / 6
@@ -331,6 +333,25 @@ fun MeScreen(state: UiState, onEdit: () -> Unit, onSettings: () -> Unit, onPremi
             }
         }
         Spacer(Modifier.height(28.dp))
+        // Admin panel (only for Tebesa admins, same as the Telegram bot)
+        if (state.isAdmin) {
+            Row(
+                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                    .border(2.dp, SwayColors.Indigo, RoundedCornerShape(20.dp)).clickable(onClick = onAdmin).padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(44.dp).clip(CircleShape).background(SwayColors.Indigo), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Security, null, tint = Color.White)
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Admin panel", style = MaterialTheme.typography.titleMedium)
+                    Text("Payments, reports, users and Plus", style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted)
+                }
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = LocalSwayExtras.current.muted)
+            }
+            Spacer(Modifier.height(16.dp))
+        }
         // Premium card
         Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(SwayColors.PremiumGradient).clickable(onClick = onPremium).padding(20.dp)) {
             Column {

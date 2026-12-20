@@ -60,6 +60,8 @@ data class UiState(
     val likesYou: List<Profile> = if (AppConfig.LIVE) emptyList() else SampleData.profiles.filter { it.likesYou },
     val pendingMatch: Profile? = null,
     val premium: Boolean = false,
+    /** This account is a Tebesa admin (from the server's status); shows the Admin panel button. */
+    val isAdmin: Boolean = false,
     val stars: Int = if (AppConfig.LIVE) 1 else 3,          // super likes left today (live: from tebesa-social)
     /** People who super liked me and I haven't answered yet (live). Shown to free members too. */
     val superLikers: List<Profile> = emptyList(),
@@ -282,6 +284,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { st ->
                 var s = st
                 if (status != null) {
+                    s = s.copy(isAdmin = status.optBoolean("is_admin"))
                     val gold = status.optBoolean("gold")
                     // A receipt under review shows as "Receipt sent"; approved -> Plus, rejected -> back to the plans.
                     val p = s.pendingPayment

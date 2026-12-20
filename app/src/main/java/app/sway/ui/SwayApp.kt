@@ -70,7 +70,7 @@ object Routes {
     const val Splash = "splash"; const val Welcome = "welcome"; const val Auth = "auth/{mode}"; const val Email = "email/{mode}"
     const val Telegram = "telegram/{mode}"; const val Verify = "verify/{mode}/{target}"
     const val Onboarding = "onboarding"; const val Permission = "permission/{kind}"; const val Main = "main"
-    const val Chat = "chat/{id}"; const val Profile = "profile/{id}"; const val Edit = "edit"; const val Settings = "settings"
+    const val Chat = "chat/{id}"; const val Profile = "profile/{id}"; const val Edit = "edit"; const val Settings = "settings"; const val Admin = "admin"
     const val Language = "language"; const val LanguageFromSettings = "language/settings"
     const val Premium = "premium"; const val Checkout = "checkout/{plan}"; const val Notifications = "notifications"
     const val Privacy = "privacy"; const val Blocked = "blocked"; const val LinkEmail = "link_email"
@@ -221,6 +221,7 @@ fun SwayApp(vm: AppViewModel = viewModel(), onLanguageChanged: () -> Unit = {}) 
                 PrivacyScreen(state, onBack = { nav.popBackStack() }, onGhost = vm::setGhostMode, onReadReceipts = vm::setReadReceipts,
                     onOnline = vm::setOnlineStatus, onPremium = { nav.navigate(Routes.Premium) })
             }
+            composable(Routes.Admin) { app.sway.ui.screens.AdminPanelScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.Blocked) { BlockedListScreen(state.blocked, onBack = { nav.popBackStack() }, onUnblock = vm::unblock) }
             composable(Routes.LinkEmail) {
                 LinkEmailScreen(state.linkedEmail, onBack = { nav.popBackStack() }, sendCode = vm::sendEmailLinkCode, confirm = vm::confirmEmailLink)
@@ -308,7 +309,7 @@ private fun MainScreen(state: UiState, vm: AppViewModel, nav: NavHostController)
                             })
                         Tab.Likes -> LikesScreen(state, onUpgrade = { nav.navigate(Routes.Premium) }, onOpenProfile = { nav.navigate("profile/$it") })
                         Tab.Chats -> ChatsScreen(state, onOpenChat = { nav.navigate("chat/$it") }, onLikes = { tab = Tab.Likes })
-                        Tab.Me -> MeScreen(state, onEdit = { nav.navigate(Routes.Edit) }, onSettings = { nav.navigate(Routes.Settings) },
+                        Tab.Me -> MeScreen(state, onEdit = { nav.navigate(Routes.Edit) }, onSettings = { nav.navigate(Routes.Settings) }, onAdmin = { nav.navigate(Routes.Admin) },
                             onPremium = { nav.navigate(Routes.Premium) }, onPreview = { nav.navigate("profile/me") },
                             onPrivacy = { nav.navigate(Routes.Privacy) })
                     }
