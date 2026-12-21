@@ -198,8 +198,8 @@ private fun rememberBlur(dataUrl: String?): androidx.compose.ui.graphics.ImageBi
 }
 
 /**
- * Likes tab for free members: how many people like you, then a row of blurred cards you swipe sideways
- * ("+N" at the end), and a button to Tebesa Plus. Live: the server sends 12-px thumbnails only, so the
+ * Likes tab for free members: how many people like you, then blurred cards in two columns that scroll up and down
+ * ("+N" at the end), with the Tebesa Plus button kept at the bottom. Live: the server sends 12-px thumbnails only, so the
  * real photos never reach the phone; scaling them up makes the blur (works on every Android version).
  */
 @Composable
@@ -207,17 +207,22 @@ private fun LikesFree(state: UiState, onUpgrade: () -> Unit, onOpenProfile: (Str
     val count = state.likesPreviewCount ?: state.likesYou.size
     val blurs = state.likesPreview
     val shown = if (state.likesPreviewCount != null) blurs.size else minOf(count, 12)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(stringResource(R.string.likes_count, count), style = MaterialTheme.typography.headlineMedium)
-            Text(stringResource(R.string.likes_sub_free), style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
-        }
-        if (state.superLikers.isNotEmpty()) {
-            Text(stringResource(R.string.super_likes_title), style = MaterialTheme.typography.titleSmall, color = SwayColors.Indigo,
-                modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp))
-            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(state.superLikers, key = { it.id }) { p ->
-                    Box(Modifier.width(132.dp).aspectRatio(0.72f).clip(RoundedCornerShape(16.dp)).clickable { onOpenProfile(p.id) }) {
+    val full = androidx.compose.foundation.lazy.grid.GridItemSpan(2)
+    Box(Modifier.fillMaxSize()) {
+        LazyVerticalGrid(GridCells.Fixed(2), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 110.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item(span = { full }) {
+                Column {
+                    Text(stringResource(R.string.likes_count, count), style = MaterialTheme.typography.headlineMedium)
+                    Text(stringResource(R.string.likes_sub_free), style = MaterialTheme.typography.bodyMedium, color = LocalSwayExtras.current.muted)
+                }
+            }
+            if (state.superLikers.isNotEmpty()) {
+                item(span = { full }) {
+                    Text(stringResource(R.string.super_likes_title), style = MaterialTheme.typography.titleSmall, color = SwayColors.Indigo, modifier = Modifier.padding(top = 6.dp))
+                }
+                items(state.superLikers, key = { "s" + it.id }) { p ->
+                    Box(Modifier.aspectRatio(0.72f).clip(RoundedCornerShape(16.dp)).clickable { onOpenProfile(p.id) }) {
                         ProfileArt(p.seed, 0, Modifier.fillMaxSize())
                         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))))
                         Text(listOf(p.name, p.age.takeIf { it > 0 }).filterNotNull().joinToString(", "), color = Color.White, style = MaterialTheme.typography.titleSmall,
@@ -225,18 +230,12 @@ private fun LikesFree(state: UiState, onUpgrade: () -> Unit, onOpenProfile: (Str
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
-        }
-        if (count == 0) {
-            if (state.superLikers.isEmpty()) EmptyState(Icons.Rounded.Favorite, stringResource(R.string.likes_empty_title), stringResource(R.string.likes_empty_body))
-            return@Column
-        }
-        if (count > 2) Text(stringResource(R.string.likes_swipe) + " →", style = MaterialTheme.typography.labelMedium, color = LocalSwayExtras.current.muted,
-            modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp))
-        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (count == 0 && state.superLikers.isEmpty()) item(span = { full }) {
+                EmptyState(Icons.Rounded.Favorite, stringResource(R.string.likes_empty_title), stringResource(R.string.likes_empty_body))
+            }
             items(shown) { i ->
                 val bmp = if (state.likesPreviewCount != null) rememberBlur(blurs.getOrNull(i)) else null
-                Box(Modifier.width(142.dp).height(196.dp).clip(RoundedCornerShape(18.dp))
+                Box(Modifier.aspectRatio(0.72f).clip(RoundedCornerShape(18.dp))
                     .background(Brush.linearGradient(listOf(Color(0xFFC9C2FF), Color(0xFFF5B8D2)))).clickable(onClick = onUpgrade)) {
                     when {
                         bmp != null -> androidx.compose.foundation.Image(bmp, null, Modifier.fillMaxSize().then(
@@ -252,14 +251,13 @@ private fun LikesFree(state: UiState, onUpgrade: () -> Unit, onOpenProfile: (Str
                 }
             }
             if (count > shown) item {
-                Box(Modifier.width(142.dp).height(196.dp).clip(RoundedCornerShape(18.dp)).background(SwayColors.PremiumGradient).clickable(onClick = onUpgrade),
+                Box(Modifier.aspectRatio(0.72f).clip(RoundedCornerShape(18.dp)).background(SwayColors.PremiumGradient).clickable(onClick = onUpgrade),
                     contentAlignment = Alignment.Center) { Text("+${count - shown}", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold) }
             }
         }
-        Box(Modifier.padding(16.dp)) {
+        if (count > 0) Box(Modifier.align(Alignment.BottomCenter).padding(24.dp)) {
             GradientButton(stringResource(R.string.see_who_likes_you), onUpgrade, brush = SwayColors.PremiumGradient)
         }
-        Spacer(Modifier.height(80.dp))
     }
 }
 
@@ -278,20 +276,9 @@ fun ChatsScreen(state: UiState, onOpenChat: (String) -> Unit, onLikes: () -> Uni
             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), singleLine = true,
                 placeholder = { Text(stringResource(R.string.search_matches, state.matches.size)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) },
                 shape = RoundedCornerShape(26.dp), colors = fieldColors())
-            Text(stringResource(R.string.new_matches), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 10.dp))
-            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                item {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(76.dp).clickable(onClick = onLikes)) {
-                        Box(Modifier.size(76.dp, 100.dp).clip(RoundedCornerShape(14.dp)).background(SwayColors.PremiumGradient), contentAlignment = Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Rounded.Favorite, null, tint = Color.White)
-                                Text("${state.likesYou.size}", color = Color.White, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        Text(stringResource(R.string.tab_likes), style = MaterialTheme.typography.labelMedium)
-                    }
-                }
+            // "New matches" shows matched people only (no Likes tile); hidden when there are none.
+            if (newMatches.isNotEmpty()) Text(stringResource(R.string.new_matches), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 10.dp))
+            if (newMatches.isNotEmpty()) LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 items(newMatches, key = { it.profile.id }) { m ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(76.dp).clickable { onOpenChat(m.profile.id) }) {
                         Box {
