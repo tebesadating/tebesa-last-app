@@ -93,7 +93,8 @@ fun ChatScreen(
     if (p == null || state.blocked.any { it.id == id }) { LaunchedEffect(Unit) { onBack() }; return }
     val isMatch = match != null
     val left = state.preMatchLeft()
-    val canType = isMatch || left > 0
+    val wrote = state.theyWrote(id)
+    val canType = isMatch || wrote || left > 0
     val msgs = state.conversations[id].orEmpty()
     val typing = id in state.typing
     var text by remember { mutableStateOf("") }
@@ -156,7 +157,8 @@ fun ChatScreen(
                         Text(stringResource(R.string.not_matched_title, p.name), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            if (state.premium) stringResource(R.string.prematch_left, left, app.sway.ui.PRE_MATCH_DAILY)
+                            if (wrote) stringResource(R.string.reply_allowed, p.name)
+                            else if (state.premium) stringResource(R.string.prematch_left, left, app.sway.ui.PRE_MATCH_DAILY)
                             else stringResource(R.string.prematch_free, app.sway.ui.PRE_MATCH_DAILY),
                             style = MaterialTheme.typography.bodySmall, color = LocalSwayExtras.current.muted, textAlign = TextAlign.Center,
                             modifier = Modifier.padding(horizontal = 24.dp),

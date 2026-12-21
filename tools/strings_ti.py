@@ -423,4 +423,6 @@ TI = {
 "plus_welcome_title": "Tebesa Plus ረኺብካ! 🎉",
 "plus_until": "ክሳብ %1$s ይሰርሕ",
 "plus_start": "ምድህሳስ ጀምር",
+"reply_allowed": "%1$s ቅድም ጽሒፉልካ፤ ስለዚ ብነጻ ክትምልስ ትኽእል።",
+"likes_swipe": "ተወሳኺ ንምርኣይ ኣንሸራቱ",
 }

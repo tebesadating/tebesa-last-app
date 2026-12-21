@@ -503,4 +503,6 @@
     <string name="plus_welcome_title">Tebesa Plus አግኝተሃል! 🎉</string>
     <string name="plus_until">እስከ %1$s ድረስ ይሰራል</string>
     <string name="plus_start">ማሰስ ጀምር</string>
+    <string name="reply_allowed">%1$s መጀመሪያ ጽፎልሃል፤ ስለዚህ በነጻ መመለስ ትችላለህ።</string>
+    <string name="likes_swipe">ተጨማሪ ለማየት አንሸራትት</string>
 </resources>

@@ -423,4 +423,6 @@ SO = {
 "plus_welcome_title": "Waxaad heshay Tebesa Plus! 🎉",
 "plus_until": "Wuu shaqaynayaa ilaa %1$s",
 "plus_start": "Bilow sahaminta",
+"reply_allowed": "%1$s ayaa marka hore kuu soo qoray, markaa bilaash ayaad ugu jawaabi kartaa.",
+"likes_swipe": "U jiid si aad wax badan u aragto",
 }

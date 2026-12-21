@@ -423,4 +423,6 @@ OM = {
 "plus_welcome_title": "Tebesa Plus argatteetta! 🎉",
 "plus_until": "Hanga %1$s ni hojjeta",
 "plus_start": "Qorachuu jalqabi",
+"reply_allowed": "%1$s jalqaba siif barreesse, kanaaf bilisaan deebisuu dandeessa.",
+"likes_swipe": "Dabalata ilaaluuf harkisi",
 }

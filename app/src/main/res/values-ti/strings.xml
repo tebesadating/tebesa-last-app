@@ -503,4 +503,6 @@
     <string name="plus_welcome_title">Tebesa Plus ረኺብካ! 🎉</string>
     <string name="plus_until">ክሳብ %1$s ይሰርሕ</string>
     <string name="plus_start">ምድህሳስ ጀምር</string>
+    <string name="reply_allowed">%1$s ቅድም ጽሒፉልካ፤ ስለዚ ብነጻ ክትምልስ ትኽእል።</string>
+    <string name="likes_swipe">ተወሳኺ ንምርኣይ ኣንሸራቱ</string>
 </resources>

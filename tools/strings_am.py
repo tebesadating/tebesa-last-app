@@ -423,4 +423,6 @@ AM = {
 "plus_welcome_title": "Tebesa Plus አግኝተሃል! 🎉",
 "plus_until": "እስከ %1$s ድረስ ይሰራል",
 "plus_start": "ማሰስ ጀምር",
+"reply_allowed": "%1$s መጀመሪያ ጽፎልሃል፤ ስለዚህ በነጻ መመለስ ትችላለህ።",
+"likes_swipe": "ተጨማሪ ለማየት አንሸራትት",
 }

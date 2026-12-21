@@ -69,6 +69,9 @@ data class UiState(
     val stars: Int = if (AppConfig.LIVE) 1 else 3,          // super likes left today (live: from tebesa-social)
     /** People who super liked me and I haven't answered yet (live). Shown to free members too. */
     val superLikers: List<Profile> = emptyList(),
+    /** Free members (live): how many people liked me + tiny blurred thumbnails (data: URLs) from tebesa-social "likes_preview". */
+    val likesPreviewCount: Int? = null,
+    val likesPreview: List<String?> = emptyList(),
     /** Matches who are online now and let others see it (live). */
     val online: Set<String> = emptySet(),
     /** Other people's heights from the server (live); 0 = asked, none set. */
@@ -99,6 +102,8 @@ data class UiState(
     val notice: String? = null,
 ) {
     fun isMatched(id: String) = matches.any { it.profile.id == id }
+    /** They wrote to me first (no match): anyone may answer, free or Plus (tebesa-chat allows it). */
+    fun theyWrote(id: String) = !isMatched(id) && conversations[id].orEmpty().any { !it.fromMe }
     fun preMatchLeft(): Int =
         if (!premium) 0 else PRE_MATCH_DAILY - (if (preMatchDay == java.time.LocalDate.now()) preMatchSent else 0)
 }
@@ -286,7 +291,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val inbox = runCatching { LiveApi.chat("inbox") }.getOrNull()
             val notifs = runCatching { LiveApi.app("notifications") }.getOrNull()
             val likes = runCatching { LiveApi.app("likes") }.getOrNull()
-            val celebrate = status?.let { plusCheck(it, notifs) }
+            val celebrate = status?.let { plusCheck(it) }
             _state.update { st ->
                 var s = st
                 if (celebrate != null) s = s.copy(plusCelebration = celebrate)
@@ -350,20 +355,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var privacyLoaded = false
     /** "You got Tebesa Plus" once for each new Plus (or a longer one): a fresh "Plus is active until" notice from the
      *  last 2 days, or an end date later than the last one shown. Returns the end date to show, or null. */
-    private fun plusCheck(status: JSONObject, notifs: JSONObject?): String? {
+    /**
+     * "You got Tebesa Plus" pop-up: only asks the server when this Plus end date is new on this phone; the server
+     * (tebesa-social "plus_popup", users.plus_seen_until) says "show" once per purchase on any device, so signing in
+     * again never brings it back.
+     */
+    private suspend fun plusCheck(status: JSONObject): String? {
         if (!status.optBoolean("gold") || status.isNull("until")) return null
-        val until = status.optString("until").ifBlank { return null }
-        val seen = LiveApi.localGet("plus_seen")
-        if (seen == until) return null
-        val now = System.currentTimeMillis()
-        val fresh = notifs?.optJSONArray("items").objects().any { n ->
-            n.optString("type") == "gold" && !n.isNull("text") && n.optString("text").contains("active until", ignoreCase = true) &&
-                (runCatching { java.time.Instant.parse(n.optString("at")).toEpochMilli() }.getOrNull()?.let { now - it < 2 * 86_400_000L } ?: false)
-        }
-        val ms = { v: String? -> v?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() } }
-        val longer = seen != null && (ms(until) ?: 0) > (ms(seen) ?: Long.MAX_VALUE)
-        LiveApi.localSet("plus_seen", until)
-        return if (fresh || longer) until else null
+        val key = status.optString("until").ifBlank { return null }.take(19)
+        if (LiveApi.localGet("plus_seen") == key) return null
+        val r = runCatching { LiveApi.social("plus_popup") }.getOrNull() ?: return null
+        LiveApi.localSet("plus_seen", key)
+        return if (r.optBoolean("show")) r.optString("until").ifBlank { status.optString("until") } else null
     }
     fun dismissPlusCelebration() { _state.update { it.copy(plusCelebration = null) } }
     /** Height as saved on the server (tebesa-social); the main profile function doesn't know about it. */
@@ -418,6 +421,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(readReceipts = j.optBoolean("read_receipts", true), onlineStatus = j.optBoolean("show_online", true),
                 me = it.me.copy(heightCm = serverHeight)) }
             saveLocalPrefs()
+        }
+        if (!_state.value.premium) runCatching { LiveApi.social("likes_preview") }.onSuccess { j ->
+            val prev = j.optJSONArray("previews").objects().map { p -> if (p.isNull("blur")) null else p.optString("blur").ifBlank { null } }
+            _state.update { it.copy(likesPreviewCount = j.optInt("count"), likesPreview = prev) }
         }
         runCatching { LiveApi.social("supers") }.onSuccess { j ->
             val list = j.optJSONArray("profiles").objects().map { People.from(it, likesYou = true) }
@@ -642,7 +649,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun sendBeforeMatch(id: String, text: String): Boolean {
         val st = _state.value
-        if (text.isBlank() || st.isMatched(id)) { send(id, text); return true }
+        if (text.isBlank() || st.isMatched(id) || st.theyWrote(id)) { send(id, text); return true }
         if (st.preMatchLeft() <= 0) return false
         if (live) { liveSend(id, text.trim()); return true }      // the server counts the real number
         val today = java.time.LocalDate.now()

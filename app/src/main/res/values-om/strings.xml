@@ -503,4 +503,6 @@
     <string name="plus_welcome_title">Tebesa Plus argatteetta! 🎉</string>
     <string name="plus_until">Hanga %1$s ni hojjeta</string>
     <string name="plus_start">Qorachuu jalqabi</string>
+    <string name="reply_allowed">%1$s jalqaba siif barreesse, kanaaf bilisaan deebisuu dandeessa.</string>
+    <string name="likes_swipe">Dabalata ilaaluuf harkisi</string>
 </resources>

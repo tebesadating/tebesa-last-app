@@ -423,4 +423,6 @@ AR = {
 "plus_welcome_title": "حصلت على Tebesa Plus! 🎉",
 "plus_until": "فعّال حتى %1$s",
 "plus_start": "ابدأ الاستكشاف",
+"reply_allowed": "%1$s راسلك أولًا، لذا يمكنك الرد مجانًا.",
+"likes_swipe": "اسحب لرؤية المزيد",
 }

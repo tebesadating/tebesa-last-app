@@ -423,4 +423,6 @@ EN = {
 "plus_welcome_title": "You got Tebesa Plus! 🎉",
 "plus_until": "Active until %1$s",
 "plus_start": "Start exploring",
+"reply_allowed": "%1$s wrote to you first, so you can reply for free.",
+"likes_swipe": "Swipe to see more",
 }

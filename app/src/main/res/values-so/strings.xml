@@ -503,4 +503,6 @@
     <string name="plus_welcome_title">Waxaad heshay Tebesa Plus! 🎉</string>
     <string name="plus_until">Wuu shaqaynayaa ilaa %1$s</string>
     <string name="plus_start">Bilow sahaminta</string>
+    <string name="reply_allowed">%1$s ayaa marka hore kuu soo qoray, markaa bilaash ayaad ugu jawaabi kartaa.</string>
+    <string name="likes_swipe">U jiid si aad wax badan u aragto</string>
 </resources>
