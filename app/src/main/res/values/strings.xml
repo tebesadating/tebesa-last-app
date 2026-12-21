@@ -123,7 +123,7 @@
     <string name="edit_profile">Edit profile</string>
     <string name="safety">Safety</string>
     <string name="plus_active">active</string>
-    <string name="plus_card_body">See who likes you, unlimited likes, 3 messages a day before matching and more.</string>
+    <string name="plus_card_body">See who likes you, more likes every day, 3 messages a day before matching and more.</string>
     <string name="manage">MANAGE</string>
     <string name="get_plus">GET TEBESA PLUS</string>
     <string name="super_likes_count">%1$s Super likes</string>
@@ -170,7 +170,7 @@
     <string name="school">School</string>
     <string name="add_school">Add school</string>
     <string name="preview_profile">Preview profile</string>
-    <string name="plus_settings_body">Unlimited likes, rewinds and more</string>
+    <string name="plus_settings_body">More likes, rewinds and more</string>
     <string name="tips_offers">Tips &amp; offers</string>
     <string name="appearance">Appearance</string>
     <string name="theme_system">System</string>
@@ -330,7 +330,7 @@
     <string name="home_messages_none">No new messages</string>
     <string name="home_messages_some">Unread messages: %1$d</string>
     <string name="home_messages_body">Continue where the connection started.</string>
-    <string name="home_plus_body">See who likes you, unlimited likes and more.</string>
+    <string name="home_plus_body">See who likes you and get more likes every day.</string>
     <string name="home_upgrade">Upgrade</string>
     <string name="home_activity">Recent activity</string>
     <string name="view_all">View all</string>
@@ -424,7 +424,7 @@
     <string name="nomatch_plus">Upgrade to Tebesa Plus to send up to %1$d messages a day before matching.</string>
     <string name="nomatch_out">You\'ve used today\'s %1$d messages before matching. You\'ll get more tomorrow.</string>
     <string name="sent_before_match">Sent before matching</string>
-    <string name="perk_unlimited_likes">Unlimited likes</string>
+    <string name="perk_unlimited_likes">More likes and swipes every day</string>
     <string name="perk_messages">3 messages a day without a match</string>
     <string name="unit_day">day</string>
     <string name="unit_week">week</string>
@@ -497,7 +497,7 @@
     <string name="loc_others_shown">People who haven\'t shared their location are still shown, with their city.</string>
     <string name="loc_denied_app">Location is off or not allowed. Turn on location for Tebesa in your phone settings, then try again.</string>
     <string name="code_wrong">That code is wrong or has expired.</string>
-    <string name="swipes_out">You\'ve used today\'s free swipes. Come back tomorrow, or get Tebesa Plus for unlimited likes.</string>
+    <string name="swipes_out">You\'ve used today\'s free swipes. Come back tomorrow, or get Tebesa Plus for more likes.</string>
     <string name="waiting_telegram">Waiting for Telegram…</string>
     <string name="loc_blocked">Location is blocked for Tebesa. Open settings, tap Permissions → Location, and choose Allow.</string>
     <string name="open_settings">Open settings</string>
@@ -506,4 +506,7 @@
     <string name="plus_start">Start exploring</string>
     <string name="reply_allowed">%1$s wrote to you first, so you can reply for free.</string>
     <string name="likes_swipe">Swipe to see more</string>
+    <string name="like_limit_free">You\'ve used today\'s %1$d free likes. You can still pass, or get Tebesa Plus for more likes.</string>
+    <string name="like_limit_plus">You\'ve used today\'s %1$d likes. You can still pass. More likes tomorrow.</string>
+    <string name="swipe_limit_plus">You\'ve used today\'s %1$d swipes. More tomorrow.</string>
 </resources>

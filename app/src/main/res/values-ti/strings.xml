@@ -122,7 +122,7 @@
     <string name="edit_profile">ፕሮፋይል ኣመዓራርይ</string>
     <string name="safety">ድሕንነት</string>
     <string name="plus_active">ንጡፍ</string>
-    <string name="plus_card_body">ዝፈተዉኻ ርአ፡ ዘይተገደበ ላይክ፡ ቅድሚ ምስምማዕ ብመዓልቲ 3 መልእኽትታትን ካልእን።</string>
+    <string name="plus_card_body">መን ከም ዝፈተወካ ርአ፣ መዓልታዊ ተወሳኺ ፍትወት፣ ቅድሚ ምርኻብ ኣብ መዓልቲ 3 መልእኽቲ ከምኡውን ካልእ።</string>
     <string name="manage">ኣመሓድር</string>
     <string name="get_plus">TEBESA PLUS ርኸብ</string>
     <string name="super_likes_count">%1$s ፍሉይ ፍትወታት</string>
@@ -169,7 +169,7 @@
     <string name="school">ቤት ትምህርቲ</string>
     <string name="add_school">ቤት ትምህርቲ ወስኽ</string>
     <string name="preview_profile">ፕሮፋይል ቅድመ-ርአ</string>
-    <string name="plus_settings_body">ደረት ዘይብሉ ፍትወታት፣ ምምላስን ካልእን</string>
+    <string name="plus_settings_body">ተወሳኺ ፍትወት፣ ምምላስን ካልእን</string>
     <string name="tips_offers">ምኽርታትን ቅናሻትን</string>
     <string name="appearance">ትርኢት</string>
     <string name="theme_system">ሲስተም</string>
@@ -329,7 +329,7 @@
     <string name="home_messages_none">ሓድሽ መልእኽቲ የለን</string>
     <string name="home_messages_some">%1$d ዘይተነበቡ መልእኽትታት</string>
     <string name="home_messages_body">ካብቲ ርክብ ዝጀመረሉ ቀጽል።</string>
-    <string name="home_plus_body">ዝፈተዉኻ ርአ፡ ዘይተገደበ ላይክን ካልእን።</string>
+    <string name="home_plus_body">መን ከም ዝፈተወካ ርአ፣ መዓልታዊ ድማ ተወሳኺ ፍትወት ረክብ።</string>
     <string name="home_upgrade">ኣመሓይሽ</string>
     <string name="home_activity">ናይ ቀረባ ግዜ ንጥፈታት</string>
     <string name="view_all">ኩሉ ርአ</string>
@@ -423,7 +423,7 @@
     <string name="nomatch_plus">ቅድሚ ምስምማዕ ብመዓልቲ ክሳብ %1$d መልእኽትታት ንምልኣኽ ናብ Tebesa Plus ኣመሓይሽ።</string>
     <string name="nomatch_out">ናይ ሎሚ %1$d መልእኽትታት ቅድሚ ምስምማዕ ተጠቒምካዮም። ጽባሕ ተወሳኺ ክትረክብ ኢኻ።</string>
     <string name="sent_before_match">ቅድሚ ምስምማዕ ዝተሰዱ</string>
-    <string name="perk_unlimited_likes">ዘይተገደበ ላይክ</string>
+    <string name="perk_unlimited_likes">መዓልታዊ ተወሳኺ ፍትወትን ምንሽርታትን</string>
     <string name="perk_messages">ብዘይ ምስምማዕ ብመዓልቲ 3 መልእኽትታት</string>
     <string name="unit_day">መዓልቲ</string>
     <string name="unit_week">ሰሙን</string>
@@ -496,7 +496,7 @@
     <string name="loc_others_shown">ቦታኦም ዘየካፈሉ ሰባት\'ውን ምስ ከተማኦም ይርኣዩ እዮም።</string>
     <string name="loc_denied_app">ቦታ ጠፊኡ ወይ ኣይተፈቕደን። ኣብ ቅጥዒታት ስልክኻ ንTebesa ቦታ ኣወልዕ፣ ደሓር ከም ብሓድሽ ፈትን።</string>
     <string name="code_wrong">እቲ ኮድ ጌጋ እዩ ወይ ግዚኡ ሓሊፉ እዩ።</string>
-    <string name="swipes_out">ናይ ሎሚ ነጻ ምንሽርታታትካ ወዲእካ። ጽባሕ ተመለስ፣ ወይ ንዘይተገደበ ፍትወት Tebesa Plus ውሰድ።</string>
+    <string name="swipes_out">ናይ ሎሚ ነጻ ምንሽርታታትካ ወዲእካ። ጽባሕ ተመለስ፣ ወይ ንተወሳኺ ፍትወት Tebesa Plus ውሰድ።</string>
     <string name="waiting_telegram">ንቴሌግራም ይጽበ ኣሎ…</string>
     <string name="loc_blocked">ቦታ ንTebesa ተዓጊቱ ኣሎ። ቅጥዒታት ክፈት፣ ፍቓዳት → ቦታ ጠውቕ፣ ድሕሪኡ ፍቐድ ምረጽ።</string>
     <string name="open_settings">ቅጥዒታት ክፈት</string>
@@ -505,4 +505,7 @@
     <string name="plus_start">ምድህሳስ ጀምር</string>
     <string name="reply_allowed">%1$s ቅድም ጽሒፉልካ፤ ስለዚ ብነጻ ክትምልስ ትኽእል።</string>
     <string name="likes_swipe">ተወሳኺ ንምርኣይ ኣንሸራቱ</string>
+    <string name="like_limit_free">ናይ ሎሚ %1$d ነጻ ፍትወታትካ ወዲእካ። ሕጂ\'ውን ክትሓልፍ ትኽእል፣ ወይ ንተወሳኺ ፍትወት Tebesa Plus ውሰድ።</string>
+    <string name="like_limit_plus">ናይ ሎሚ %1$d ፍትወታትካ ወዲእካ። ሕጂ\'ውን ክትሓልፍ ትኽእል። ጽባሕ ተወሳኺ ፍትወት ኣሎ።</string>
+    <string name="swipe_limit_plus">ናይ ሎሚ %1$d ምንሽርታታትካ ወዲእካ። ጽባሕ ተወሳኺ ኣሎ።</string>
 </resources>

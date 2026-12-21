@@ -22,7 +22,7 @@ object AppConfig {
     const val LIVE = true
 }
 
-class ApiError(val code: String, val status: Int = 0) : Exception(code)
+class ApiError(val code: String, val status: Int = 0, val data: JSONObject? = null) : Exception(code)
 
 /**
  * The same backend the current Mini App and website use (Supabase Edge Functions), reached the same way as
@@ -85,7 +85,7 @@ object LiveApi {
         val s = session ?: run { onSignedOut?.invoke(); throw ApiError("unauthorized", 401) }
         val (code, j) = post("$SB_URL/functions/v1/tebesa-social", JSONObject(extra.toString()).put("action", action).put("session", s))
         if (code == 401) { session = null; onSignedOut?.invoke(); throw ApiError("unauthorized", 401) }
-        if (code >= 400) throw ApiError(j.optString("error").ifBlank { "http_$code" }, code)
+        if (code >= 400) throw ApiError(j.optString("error").ifBlank { "http_$code" }, code, j)
         return j
     }
 

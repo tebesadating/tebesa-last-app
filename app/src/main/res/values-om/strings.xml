@@ -122,7 +122,7 @@
     <string name="edit_profile">Profaayilii gulaali</string>
     <string name="safety">Nageenya</string>
     <string name="plus_active">hojii irra</string>
-    <string name="plus_card_body">Kan si jaallatan ilaali, laayikii daangaa hin qabne, walsimuu dura guyyaatti ergaa 3 fi kkf.</string>
+    <string name="plus_card_body">Eenyu akka si jaallate ilaali, guyyaa guyyaan jaalala dabalataa, osoo hin walsimin dura guyyaatti ergaa 3 fi kan biroo.</string>
     <string name="manage">BULCHI</string>
     <string name="get_plus">TEBESA PLUS ARGADHU</string>
     <string name="super_likes_count">Jaalala addaa %1$s</string>
@@ -169,7 +169,7 @@
     <string name="school">Mana barumsaa</string>
     <string name="add_school">Mana barumsaa dabali</string>
     <string name="preview_profile">Profaayilii duraan ilaali</string>
-    <string name="plus_settings_body">Jaalalloota daangaa hin qabne, deebisuu fi kkf</string>
+    <string name="plus_settings_body">Jaalala dabalataa, deebisuu fi kan biroo</string>
     <string name="tips_offers">Gorsaa fi dhiyeessii</string>
     <string name="appearance">Bifa</string>
     <string name="theme_system">Sirna</string>
@@ -329,7 +329,7 @@
     <string name="home_messages_none">Ergaan haaraan hin jiru</string>
     <string name="home_messages_some">Ergaawwan hin dubbifamne %1$d</string>
     <string name="home_messages_body">Bakka walitti dhufeenyi itti jalqabe irraa itti fufi.</string>
-    <string name="home_plus_body">Kan si jaallatan ilaali, laayikii daangaa hin qabne fi kkf.</string>
+    <string name="home_plus_body">Eenyu akka si jaallate ilaali, guyyaa guyyaanis jaalala dabalataa argadhu.</string>
     <string name="home_upgrade">Fooyyessi</string>
     <string name="home_activity">Sochii dhiyoo</string>
     <string name="view_all">Hunda ilaali</string>
@@ -423,7 +423,7 @@
     <string name="nomatch_plus">Walsimuu dura guyyaatti hanga ergaa %1$d erguuf gara Tebesa Plus fooyyessi.</string>
     <string name="nomatch_out">Ergaa har\'aa %1$d walsimuu dura fayyadamteetta. Boru dabalataan ni argatta.</string>
     <string name="sent_before_match">Walsimuu dura kan ergaman</string>
-    <string name="perk_unlimited_likes">Laayikii daangaa hin qabne</string>
+    <string name="perk_unlimited_likes">Guyyaa guyyaan jaalala fi harkisuu dabalataa</string>
     <string name="perk_messages">Walsimuu malee guyyaatti ergaa 3</string>
     <string name="unit_day">guyyaa</string>
     <string name="unit_week">torban</string>
@@ -496,7 +496,7 @@
     <string name="loc_others_shown">Namoonni bakka isaanii hin qoodne illee magaalaa isaanii wajjin ni mul\'atu.</string>
     <string name="loc_denied_app">Bakki cufameera ykn hin hayyamamne. Qindaa\'ina bilbila keetii keessatti Tebesa\'f bakka banii, achiis irra deebi\'ii yaali.</string>
     <string name="code_wrong">Koodiin sun dogoggora ykn yeroon isaa darbeera.</string>
-    <string name="swipes_out">Harka-sochoosuu bilisaa har\'aa xumurteetta. Boru deebi\'i, ykn jaallachuu daangaa hin qabneef Tebesa Plus argadhu.</string>
+    <string name="swipes_out">Harkisuu bilisaa har\'aa xumurteetta. Boru deebi\'i, ykn jaalala dabalataaf Tebesa Plus argadhu.</string>
     <string name="waiting_telegram">Telegram eegaa jira…</string>
     <string name="loc_blocked">Bakki Tebesa\'f dhorkameera. Qindaa\'ina bani, Hayyama → Bakka tuqi, achiis Hayyami filadhu.</string>
     <string name="open_settings">Qindaa\'ina bani</string>
@@ -505,4 +505,7 @@
     <string name="plus_start">Qorachuu jalqabi</string>
     <string name="reply_allowed">%1$s jalqaba siif barreesse, kanaaf bilisaan deebisuu dandeessa.</string>
     <string name="likes_swipe">Dabalata ilaaluuf harkisi</string>
+    <string name="like_limit_free">Jaalala bilisaa har\'aa %1$d xumurteetta. Ammas darbuu dandeessa, ykn jaalala dabalataaf Tebesa Plus argadhu.</string>
+    <string name="like_limit_plus">Jaalala har\'aa %1$d xumurteetta. Ammas darbuu dandeessa. Boru jaalala dabalataa.</string>
+    <string name="swipe_limit_plus">Harkisuu har\'aa %1$d xumurteetta. Boru dabalataa.</string>
 </resources>

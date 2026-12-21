@@ -55,6 +55,15 @@ class LiveFlowTest {
             b.optString("session") != session -> 401 to JSONObject().put("error", "unauthorized")
             else -> 200 to JSONObject().put("url", "https://pay.paymegate.com/c/order-" + b.optString("plan"))
         }
+        if (path.endsWith("/tebesa-social")) {   // daily rules: discover and swipe go through tebesa-social
+            if (b.optString("session") != session) return 401 to JSONObject().put("error", "unauthorized")
+            return 200 to when (b.optString("action")) {
+                "discover" -> JSONObject().put("profiles", JSONArray().put(prof(3, "Selam, 24")).put(prof(4, "Liya, 27"))
+                    .put(prof(5, "Far, 30").put("distance", "90 km away")).put(prof(6, "NoLoc, 29").put("distance", "Addis Ababa")))
+                "swipe" -> JSONObject().put("ok", true).put("matched", b.optString("target") == uid(3))
+                else -> JSONObject().put("ok", true)
+            }
+        }
         if (path.endsWith("/tebesa-location")) return if (b.optString("session") == session) 200 to JSONObject().put("ok", true) else 401 to JSONObject()
         if (path.endsWith("/auth/v1/verify")) return if (b.optString("token") == "123456") 200 to JSONObject().put("access_token", "tok") else 400 to JSONObject()
         val a = b.optString("action")

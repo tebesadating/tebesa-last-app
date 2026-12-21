@@ -122,7 +122,7 @@
     <string name="edit_profile">Wax ka beddel astaanta</string>
     <string name="safety">Badbaado</string>
     <string name="plus_active">firfircoon</string>
-    <string name="plus_card_body">Arag cidda ku jecel, like aan xad lahayn, 3 fariimood maalintii ka hor is-beegidda iyo wax kale.</string>
+    <string name="plus_card_body">Arag cidda ku jeceshahay, jeclaysi badan maalin kasta, 3 fariin maalintii ka hor isku-beegidda iyo wax kale.</string>
     <string name="manage">MAAREE</string>
     <string name="get_plus">HEL TEBESA PLUS</string>
     <string name="super_likes_count">%1$s jeclaysi gaar ah</string>
@@ -169,7 +169,7 @@
     <string name="school">Iskuulka</string>
     <string name="add_school">Ku dar iskuul</string>
     <string name="preview_profile">Horay u eeg astaanta</string>
-    <string name="plus_settings_body">Jeclaysiyo aan xad lahayn, dib u celin iyo wax ka badan</string>
+    <string name="plus_settings_body">Jeclaysi badan, dib-u-celin iyo wax kale</string>
     <string name="tips_offers">Talooyin iyo dalabyo</string>
     <string name="appearance">Muuqaalka</string>
     <string name="theme_system">Nidaamka</string>
@@ -329,7 +329,7 @@
     <string name="home_messages_none">Fariin cusub ma jirto</string>
     <string name="home_messages_some">%1$d fariimood oo aan la akhrin</string>
     <string name="home_messages_body">Ka sii wad halkii xiriirku ka bilowday.</string>
-    <string name="home_plus_body">Arag cidda ku jecel, like aan xad lahayn iyo wax kale.</string>
+    <string name="home_plus_body">Arag cidda ku jeceshahay oo hel jeclaysi badan maalin kasta.</string>
     <string name="home_upgrade">Kor u qaad</string>
     <string name="home_activity">Dhaqdhaqaaqa u dambeeyay</string>
     <string name="view_all">Arag dhammaan</string>
@@ -423,7 +423,7 @@
     <string name="nomatch_plus">U cusboonaysii Tebesa Plus si aad maalintii ugu dirto ilaa %1$d fariimood ka hor is-beegidda.</string>
     <string name="nomatch_out">Waxaad isticmaashay %1$d-da fariimood ee maanta ka hor is-beegidda. Berri waxaad heli doontaa kuwo kale.</string>
     <string name="sent_before_match">La diray ka hor is-beegidda</string>
-    <string name="perk_unlimited_likes">Like aan xad lahayn</string>
+    <string name="perk_unlimited_likes">Jeclaysi iyo swipe badan maalin kasta</string>
     <string name="perk_messages">3 fariimood maalintii adigoon la beegmin</string>
     <string name="unit_day">maalin</string>
     <string name="unit_week">toddobaad</string>
@@ -496,7 +496,7 @@
     <string name="loc_others_shown">Dadka aan wadaagin goobtooda weli waa la muujiyaa, iyagoo leh magaaladooda.</string>
     <string name="loc_denied_app">Goobta waa la damiyay ama lama oggolaan. Ka shid goobta Tebesa goobaha taleefankaaga, kadibna isku day mar kale.</string>
     <string name="code_wrong">Koodhkaasi waa khalad ama wuu dhacay.</string>
-    <string name="swipes_out">Waxaad isticmaashay swipe-yada bilaashka ah ee maanta. Soo noqo berri, ama hel Tebesa Plus si aad u hesho jeclaysi aan xad lahayn.</string>
+    <string name="swipes_out">Waxaad isticmaashay swipe-yada bilaashka ah ee maanta. Soo noqo berri, ama hel Tebesa Plus si aad u hesho jeclaysi badan.</string>
     <string name="waiting_telegram">Sugaya Telegram…</string>
     <string name="loc_blocked">Goobta waa ka xannibantahay Tebesa. Fur goobaha, taabo Oggolaanshaha → Goobta, kadibna dooro Oggolow.</string>
     <string name="open_settings">Fur goobaha</string>
@@ -505,4 +505,7 @@
     <string name="plus_start">Bilow sahaminta</string>
     <string name="reply_allowed">%1$s ayaa marka hore kuu soo qoray, markaa bilaash ayaad ugu jawaabi kartaa.</string>
     <string name="likes_swipe">U jiid si aad wax badan u aragto</string>
+    <string name="like_limit_free">Waxaad isticmaashay %1$d jeclaysi ee bilaashka ah ee maanta. Weli waad dhaafi kartaa, ama hel Tebesa Plus si aad u hesho jeclaysi badan.</string>
+    <string name="like_limit_plus">Waxaad isticmaashay %1$d jeclaysi ee maanta. Weli waad dhaafi kartaa. Jeclaysi badan berri.</string>
+    <string name="swipe_limit_plus">Waxaad isticmaashay %1$d swipe ee maanta. Wax badan berri.</string>
 </resources>

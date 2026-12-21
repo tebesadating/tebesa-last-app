@@ -122,7 +122,7 @@
     <string name="edit_profile">መገለጫ አርትዕ</string>
     <string name="safety">ደህንነት</string>
     <string name="plus_active">ንቁ</string>
-    <string name="plus_card_body">የወደዱዎትን ይመልከቱ፣ ያልተገደበ ላይክ፣ ከመዛመድ በፊት በቀን 3 መልዕክቶች እና ሌሎችም።</string>
+    <string name="plus_card_body">ማን እንደወደደህ እይ፣ በየቀኑ ተጨማሪ መውደዶች፣ ከመገናኘትህ በፊት በቀን 3 መልእክቶች እና ሌሎችም።</string>
     <string name="manage">አስተዳድር</string>
     <string name="get_plus">TEBESA PLUS ያግኙ</string>
     <string name="super_likes_count">%1$s ልዩ መውደዶች</string>
@@ -169,7 +169,7 @@
     <string name="school">ትምህርት ቤት</string>
     <string name="add_school">ትምህርት ቤት አክል</string>
     <string name="preview_profile">መገለጫውን ቅድመ እይታ</string>
-    <string name="plus_settings_body">ያልተገደቡ መውደዶች፣ መመለሶች እና ሌሎችም</string>
+    <string name="plus_settings_body">ተጨማሪ መውደዶች፣ መመለሻ እና ሌሎችም</string>
     <string name="tips_offers">ምክሮች እና ቅናሾች</string>
     <string name="appearance">ገጽታ</string>
     <string name="theme_system">ሲስተም</string>
@@ -329,7 +329,7 @@
     <string name="home_messages_none">አዲስ መልዕክት የለም</string>
     <string name="home_messages_some">%1$d ያልተነበቡ መልዕክቶች</string>
     <string name="home_messages_body">ግንኙነቱ ከጀመረበት ይቀጥሉ።</string>
-    <string name="home_plus_body">የወደዱዎትን ይመልከቱ፣ ያልተገደቡ ላይኮች እና ሌሎችም።</string>
+    <string name="home_plus_body">ማን እንደወደደህ እይ፣ በየቀኑም ተጨማሪ መውደዶች አግኝ።</string>
     <string name="home_upgrade">አሻሽል</string>
     <string name="home_activity">የቅርብ ጊዜ እንቅስቃሴ</string>
     <string name="view_all">ሁሉንም ይመልከቱ</string>
@@ -423,7 +423,7 @@
     <string name="nomatch_plus">ከመዛመድዎ በፊት በቀን እስከ %1$d መልዕክቶችን ለመላክ ወደ Tebesa Plus ያሻሽሉ።</string>
     <string name="nomatch_out">ከመዛመድ በፊት ያሉትን የዛሬ %1$d መልዕክቶች ተጠቅመዋል። ነገ ተጨማሪ ያገኛሉ።</string>
     <string name="sent_before_match">ከመዛመድ በፊት የተላኩ</string>
-    <string name="perk_unlimited_likes">ያልተገደበ ላይክ</string>
+    <string name="perk_unlimited_likes">በየቀኑ ተጨማሪ መውደዶች እና ማንሸራተቻዎች</string>
     <string name="perk_messages">ያለ ተዛማጅ በቀን 3 መልዕክቶች</string>
     <string name="unit_day">ቀን</string>
     <string name="unit_week">ሳምንት</string>
@@ -496,7 +496,7 @@
     <string name="loc_others_shown">አካባቢያቸውን ያላጋሩ ሰዎችም ከከተማቸው ጋር ይታያሉ።</string>
     <string name="loc_denied_app">አካባቢ ጠፍቷል ወይም አልተፈቀደም። በስልክህ ቅንብሮች ውስጥ ለTebesa አካባቢን አብራ፣ ከዚያ እንደገና ሞክር።</string>
     <string name="code_wrong">ኮዱ የተሳሳተ ነው ወይም ጊዜው አልፎበታል።</string>
-    <string name="swipes_out">የዛሬ ነጻ ማንሸራተቻዎችህን ጨርሰሃል። ነገ ተመለስ፣ ወይም ያልተገደበ መውደድ ለማግኘት Tebesa Plus ውሰድ።</string>
+    <string name="swipes_out">የዛሬ ነጻ ማንሸራተቻዎችህን ጨርሰሃል። ነገ ተመለስ፣ ወይም ለተጨማሪ መውደዶች Tebesa Plus ውሰድ።</string>
     <string name="waiting_telegram">ቴሌግራምን በመጠበቅ ላይ…</string>
     <string name="loc_blocked">አካባቢ ለTebesa ታግዷል። ቅንብሮችን ክፈት፣ ፈቃዶች → አካባቢ ንካ፣ ከዚያ ፍቀድን ምረጥ።</string>
     <string name="open_settings">ቅንብሮችን ክፈት</string>
@@ -505,4 +505,7 @@
     <string name="plus_start">ማሰስ ጀምር</string>
     <string name="reply_allowed">%1$s መጀመሪያ ጽፎልሃል፤ ስለዚህ በነጻ መመለስ ትችላለህ።</string>
     <string name="likes_swipe">ተጨማሪ ለማየት አንሸራትት</string>
+    <string name="like_limit_free">የዛሬ %1$d ነጻ መውደዶችህን ጨርሰሃል። አሁንም ማለፍ ትችላለህ፣ ወይም ለተጨማሪ መውደዶች Tebesa Plus ውሰድ።</string>
+    <string name="like_limit_plus">የዛሬ %1$d መውደዶችህን ጨርሰሃል። አሁንም ማለፍ ትችላለህ። ነገ ተጨማሪ መውደዶች ይኖራሉ።</string>
+    <string name="swipe_limit_plus">የዛሬ %1$d ማንሸራተቻዎችህን ጨርሰሃል። ነገ ተጨማሪ ይኖራሉ።</string>
 </resources>

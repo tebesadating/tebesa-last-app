@@ -122,7 +122,7 @@
     <string name="edit_profile">تعديل الملف</string>
     <string name="safety">الأمان</string>
     <string name="plus_active">نشط</string>
-    <string name="plus_card_body">اعرف من أعجب بك، إعجابات غير محدودة، 3 رسائل يوميًا قبل التوافق والمزيد.</string>
+    <string name="plus_card_body">اعرف من أعجب بك، إعجابات أكثر كل يوم، 3 رسائل يوميًا قبل التطابق والمزيد.</string>
     <string name="manage">إدارة</string>
     <string name="get_plus">احصل على TEBESA PLUS</string>
     <string name="super_likes_count">%1$s إعجابات مميّزة</string>
@@ -169,7 +169,7 @@
     <string name="school">المدرسة</string>
     <string name="add_school">إضافة مدرسة</string>
     <string name="preview_profile">معاينة الملف</string>
-    <string name="plus_settings_body">إعجابات غير محدودة وتراجع والمزيد</string>
+    <string name="plus_settings_body">إعجابات أكثر، وتراجع، والمزيد</string>
     <string name="tips_offers">نصائح وعروض</string>
     <string name="appearance">المظهر</string>
     <string name="theme_system">النظام</string>
@@ -329,7 +329,7 @@
     <string name="home_messages_none">لا رسائل جديدة</string>
     <string name="home_messages_some">%1$d رسائل غير مقروءة</string>
     <string name="home_messages_body">تابع من حيث بدأ التواصل.</string>
-    <string name="home_plus_body">اعرف من أعجب بك، إعجابات غير محدودة والمزيد.</string>
+    <string name="home_plus_body">اعرف من أعجب بك واحصل على إعجابات أكثر كل يوم.</string>
     <string name="home_upgrade">ترقية</string>
     <string name="home_activity">النشاط الأخير</string>
     <string name="view_all">عرض الكل</string>
@@ -423,7 +423,7 @@
     <string name="nomatch_plus">رقِّ إلى Tebesa Plus لإرسال ما يصل إلى %1$d رسائل يوميًا قبل التوافق.</string>
     <string name="nomatch_out">استخدمت رسائل اليوم الـ%1$d قبل التوافق. ستحصل على المزيد غدًا.</string>
     <string name="sent_before_match">أُرسلت قبل التوافق</string>
-    <string name="perk_unlimited_likes">إعجابات غير محدودة</string>
+    <string name="perk_unlimited_likes">إعجابات وتمريرات أكثر كل يوم</string>
     <string name="perk_messages">3 رسائل يوميًا دون توافق</string>
     <string name="unit_day">يوم</string>
     <string name="unit_week">أسبوع</string>
@@ -496,7 +496,7 @@
     <string name="loc_others_shown">الأشخاص الذين لم يشاركوا موقعهم يظهرون أيضًا، مع مدينتهم.</string>
     <string name="loc_denied_app">الموقع متوقف أو غير مسموح. شغّل الموقع لتطبيق Tebesa من إعدادات هاتفك، ثم حاول مرة أخرى.</string>
     <string name="code_wrong">هذا الرمز خاطئ أو منتهي الصلاحية.</string>
-    <string name="swipes_out">لقد استخدمت التمريرات المجانية لهذا اليوم. عُد غدًا، أو احصل على Tebesa Plus لإعجابات غير محدودة.</string>
+    <string name="swipes_out">لقد استخدمت التمريرات المجانية لهذا اليوم. عُد غدًا، أو احصل على Tebesa Plus لإعجابات أكثر.</string>
     <string name="waiting_telegram">في انتظار تيليجرام…</string>
     <string name="loc_blocked">الموقع محظور لتطبيق Tebesa. افتح الإعدادات، واضغط الأذونات ← الموقع، ثم اختر السماح.</string>
     <string name="open_settings">فتح الإعدادات</string>
@@ -505,4 +505,7 @@
     <string name="plus_start">ابدأ الاستكشاف</string>
     <string name="reply_allowed">%1$s راسلك أولًا، لذا يمكنك الرد مجانًا.</string>
     <string name="likes_swipe">اسحب لرؤية المزيد</string>
+    <string name="like_limit_free">لقد استخدمت إعجاباتك المجانية لهذا اليوم (%1$d). لا يزال بإمكانك التخطي، أو احصل على Tebesa Plus لإعجابات أكثر.</string>
+    <string name="like_limit_plus">لقد استخدمت إعجاباتك لهذا اليوم (%1$d). لا يزال بإمكانك التخطي. المزيد غدًا.</string>
+    <string name="swipe_limit_plus">لقد استخدمت تمريراتك لهذا اليوم (%1$d). المزيد غدًا.</string>
 </resources>

@@ -151,6 +151,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Daily rules (admin panel -> Rules): messages when today's swipes or likes are used up. */
+    private suspend fun limitText(plus: Boolean, max: Int?): String {
+        val r = getApplication<Application>()
+        if (!plus) return r.getString(app.sway.R.string.swipes_out)
+        val n = max ?: runCatching { LiveApi.social("limits").optInt("swipes_max") }.getOrNull() ?: 0
+        return r.getString(app.sway.R.string.swipe_limit_plus, n)
+    }
+    private fun likeLimitText(e: ApiError): String {
+        val r = getApplication<Application>(); val max = e.data?.optInt("max") ?: 0
+        return if (e.data?.optBoolean("plus") == true) r.getString(app.sway.R.string.like_limit_plus, max)
+            else r.getString(app.sway.R.string.like_limit_free, max)
+    }
     private fun notice(e: Throwable) { if ((e as? ApiError)?.code != "unauthorized") _state.update { it.copy(notice = LiveApi.errorText(e)) } }
     fun dismissNotice() = _state.update { it.copy(notice = null) }
 
@@ -493,12 +505,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             delay(150)
             if (live) {
-                runCatching { LiveApi.app("discover", JSONObject().put("filters", filters())) }
+                // tebesa-social applies the daily rules (admin panel -> Rules) and stops the deck at today's allowance.
+                runCatching { LiveApi.social("discover", JSONObject().put("filters", filters())) }
                     .onSuccess { out ->
                         val cards = out.optJSONArray("profiles").objects().map { People.from(it) }.filter(::kmOk)
                         _state.update { it.copy(deck = DeckState.Ready(cards)) }
                         loadCardDetails(cards.map { it.id })
-                        if (out.optBoolean("limitReached")) _state.update { it.copy(notice = getApplication<Application>().getString(app.sway.R.string.swipes_out)) }
+                        if (out.optBoolean("limitReached")) { val msg = limitText(out.optBoolean("plus"), null); _state.update { it.copy(notice = msg) } }
                     }
                     .onFailure { _state.update { s -> s.copy(deck = DeckState.Error) } }
                 return@launch
@@ -528,13 +541,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 runCatching {
                     if (action == SwipeAction.Star) LiveApi.social("superlike", JSONObject().put("target", profile.id))
                         .also { out -> _state.update { st -> st.copy(stars = out.optInt("left", st.stars)) } }.optBoolean("matched")
-                    else LiveApi.app("swipe", JSONObject().put("target", profile.id).put("dir", if (action == SwipeAction.Pass) "pass" else "like")).optBoolean("matched")
+                    else LiveApi.social("swipe", JSONObject().put("target", profile.id).put("dir", if (action == SwipeAction.Pass) "pass" else "like")).optBoolean("matched")
                 }
                     .getOrElse { e ->
                         if (action == SwipeAction.Star) _state.update { st -> st.copy(stars = if ((e as? ApiError)?.code == "super_limit") 0 else st.stars + 1) }
-                        if ((e as? ApiError)?.code != "swipe_limit")   // put the card back so nothing is lost
+                        val ae = e as? ApiError
+                        if (ae?.code != "swipe_limit")   // put the card back so nothing is lost (after like_limit they can still pass)
                             _state.update { st -> st.copy(deck = DeckState.Ready(listOf(profile) + ((st.deck as? DeckState.Ready)?.cards ?: emptyList())), lastSwiped = null) }
-                        notice(e); false
+                        when (ae?.code) {
+                            "like_limit" -> _state.update { it.copy(notice = likeLimitText(ae)) }
+                            "swipe_limit" -> { val msg = limitText(ae.data?.optBoolean("plus") == true, ae.data?.optInt("max")); _state.update { it.copy(notice = msg) } }
+                            else -> notice(e)
+                        }
+                        false
                     }
             if (matched) {
                 _state.update {
@@ -548,7 +567,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (live) refresh()
             }
             if (live && ((_state.value.deck as? DeckState.Ready)?.cards?.size ?: 0) < 3) {
-                runCatching { LiveApi.app("discover", JSONObject().put("filters", filters())) }.onSuccess { out ->
+                runCatching { LiveApi.social("discover", JSONObject().put("filters", filters())) }.onSuccess { out ->
                     _state.update { st -> val have = (st.deck as? DeckState.Ready)?.cards.orEmpty(); val ids = have.map { it.id }.toSet()
                         st.copy(deck = DeckState.Ready(have + out.optJSONArray("profiles").objects().map { People.from(it) }.filter(::kmOk).filterNot { it.id in ids || it.id == profile.id })) }
                     loadCardDetails((_state.value.deck as? DeckState.Ready)?.cards.orEmpty().map { it.id })
